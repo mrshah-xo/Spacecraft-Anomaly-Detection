@@ -39,6 +39,7 @@ server.log
 # local runtime artifacts
 /db/*.db-journal
 local-*
+skills/
 download/
 upload/
 examples/
