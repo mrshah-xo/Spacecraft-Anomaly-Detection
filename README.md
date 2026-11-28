@@ -1,3 +1,13 @@
+
+<p align="center">
+  <img
+    src="assets/“Spacecraft-Anomaly-Detection”.png"
+    alt="Spacecraft Anomaly Detection"
+    width="100%"
+  />
+</p>
+
+
 # Spacecraft Anomaly Detection
 
 LSTM-based anomaly detection over real NASA SMAP and MSL Curiosity rover telemetry, paired with explainable alerts and a browser-based mission dashboard.
