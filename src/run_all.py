@@ -1,0 +1,209 @@
+"""Evaluate every channel and build the results tables (guide build step 8).
+
+Run:
+    python3 -m src.run_all            # all 82 channels, skipping saved models
+    python3 -m src.run_all --retrain  # retrain every per-channel LSTM
+
+Outputs (results/):
+  runs/<chan>.<model>.json    full per-channel artifacts (gitignored)
+  metrics.csv                 per-channel counts for the baseline and the model
+  summary.json                pooled metrics, overall + per spacecraft + per class
+  summary.md                  the results table for the README
+
+Baseline first (guide rule #4): the z-score baseline is always evaluated so
+the LSTM has a bar to beat, using identical event-level scoring.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.config import ensure_dirs  # noqa: E402
+from src.data import load_labels  # noqa: E402
+
+
+def _eval_one(job: tuple[str, str, bool]) -> dict:
+    """Worker entry: evaluate one channel/model pair in its own process."""
+    chan_id, model, retrain = job
+    artifact_path = Path(__file__).resolve().parents[1] / "results" / "runs" / f"{chan_id}.{model}.json"
+    if artifact_path.exists() and not retrain:
+        # restart-safe: reuse the finished artifact instead of recomputing
+        artifact = json.loads(artifact_path.read_text())
+    else:
+        try:
+            import torch
+
+            torch.set_num_threads(1)
+        except ImportError:
+            pass
+        from src.evaluate import evaluate_channel
+
+        artifact = evaluate_channel(chan_id, model=model, retrain=retrain)
+        artifact_path.parent.mkdir(parents=True, exist_ok=True)
+        artifact_path.write_text(json.dumps(artifact))
+    return {
+        "chan_id": chan_id,
+        "spacecraft": artifact["spacecraft"],
+        "model": model,
+        "threshold": artifact["threshold"],
+        "tp": artifact["metrics"]["tp"],
+        "fp": artifact["metrics"]["fp"],
+        "fn": artifact["metrics"]["fn"],
+        "precision": artifact["metrics"]["precision"],
+        "recall": artifact["metrics"]["recall"],
+        "totalAnomalies": artifact["metrics"]["totalAnomalies"],
+        "pointTotal": artifact["metrics"]["perType"]["point"]["total"],
+        "pointTp": artifact["metrics"]["perType"]["point"]["tp"],
+        "pointFp": artifact["metrics"]["perType"]["point"]["fp"],
+        "contextualTotal": artifact["metrics"]["perType"]["contextual"]["total"],
+        "contextualTp": artifact["metrics"]["perType"]["contextual"]["tp"],
+        "contextualFp": artifact["metrics"]["perType"]["contextual"]["fp"],
+    }
+
+
+def pooled(rows: list[dict]) -> dict:
+    tp = sum(r["tp"] for r in rows)
+    fp = sum(r["fp"] for r in rows)
+    fn = sum(r["fn"] for r in rows)
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": round(precision, 4), "recall": round(recall, 4)}
+
+
+def write_summary(all_rows: list[dict]) -> dict:
+    models = ("baseline", "lstm")
+    summary: dict = {"overall": {}, "spacecraft": {}, "class": {}, "channels": len(all_rows) // 2}
+    for m in models:
+        rows = [r for r in all_rows if r["model"] == m]
+        summary["overall"][m] = pooled(rows)
+
+    spacecrafts = sorted({r["spacecraft"] for r in all_rows})
+    for sc in spacecrafts:
+        summary["spacecraft"][sc] = {
+            m: pooled([r for r in all_rows if r["model"] == m and r["spacecraft"] == sc])
+            for m in models
+        }
+
+    for cls, prefix in (("point", "point"), ("contextual", "contextual")):
+        per_model = {}
+        for m in models:
+            rows = [r for r in all_rows if r["model"] == m]
+            tp = sum(r[f"{prefix}Tp"] for r in rows)
+            fp = sum(r[f"{prefix}Fp"] for r in rows)
+            total = sum(r[f"{prefix}Total"] for r in rows)
+            per_model[m] = {
+                "tp": tp,
+                "fp": fp,
+                "total": total,
+                "precision": round(tp / (tp + fp), 4) if tp + fp else 0.0,
+                "recall": round(tp / total, 4) if total else 0.0,
+            }
+        summary["class"][cls] = per_model
+    return summary
+
+
+def write_markdown(summary: dict, path: Path) -> None:
+    def line(name: str, m: dict) -> str:
+        return f"| {name} | {m['precision'] * 100:.1f}% | {m['recall'] * 100:.1f}% | {m['tp']} | {m['fp']} | {m['fn']} |"
+
+    o = summary["overall"]
+    sc = summary["spacecraft"]
+    cl = summary["class"]
+    md = []
+    md.append("## Results")
+    md.append("")
+    md.append("Event-level precision and recall over all "
+              f"{summary['channels']} channels ({o['baseline']['tp'] + o['baseline']['fn']} labeled anomalies). "
+              "An anomaly counts as found when any flagged sequence overlaps it.")
+    md.append("")
+    md.append("| Detector | Precision | Recall | TP | FP | FN |")
+    md.append("| --- | --- | --- | --- | --- | --- |")
+    md.append(line("z-score baseline (3 sigma)", o["baseline"]))
+    md.append(line("LSTM + dynamic threshold", o["lstm"]))
+    md.append("")
+    md.append("### Per spacecraft")
+    md.append("")
+    md.append("| Spacecraft / Detector | Precision | Recall | TP | FP | FN |")
+    md.append("| --- | --- | --- | --- | --- | --- |")
+    for name, key in (("SMAP", "SMAP"), ("MSL (Curiosity rover)", "MSL")):
+        if key in sc:
+            md.append(f"| {name}, baseline | {sc[key]['baseline']['precision'] * 100:.1f}% | {sc[key]['baseline']['recall'] * 100:.1f}% | {sc[key]['baseline']['tp']} | {sc[key]['baseline']['fp']} | {sc[key]['baseline']['fn']} |")
+            md.append(f"| {name}, LSTM | {sc[key]['lstm']['precision'] * 100:.1f}% | {sc[key]['lstm']['recall'] * 100:.1f}% | {sc[key]['lstm']['tp']} | {sc[key]['lstm']['fp']} | {sc[key]['lstm']['fn']} |")
+    md.append("")
+    md.append("### Per anomaly class")
+    md.append("")
+    md.append("| Class / Detector | Precision | Recall | TP | FP | Total |")
+    md.append("| --- | --- | --- | --- | --- | --- |")
+    for cls in ("point", "contextual"):
+        for m in ("baseline", "lstm"):
+            c = cl[cls][m]
+            md.append(f"| {cls}, {m} | {c['precision'] * 100:.1f}% | {c['recall'] * 100:.1f}% | {c['tp']} | {c['fp']} | {c['total']} |")
+    path.write_text("\n".join(md) + "\n")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--retrain", action="store_true")
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--channels", type=str, default=None,
+                        help="comma-separated subset, e.g. P-1,T-1")
+    args = parser.parse_args()
+
+    ensure_dirs()
+    labels = load_labels()
+    channels = sorted(labels.chan_id.unique())
+    if args.channels:
+        keep = {c.strip() for c in args.channels.split(",")}
+        channels = [c for c in channels if c in keep]
+    channels = [c for c in channels if (Path(__file__).resolve().parents[1] / "data" / "test" / f"{c}.npy").exists()]
+    # smallest training files first: useful results land early, big channels last
+    channels.sort(key=lambda c: (Path(__file__).resolve().parents[1] / "data" / "train" / f"{c}.npy").stat().st_size)
+    print(f"evaluating {len(channels)} channels x 2 models on {args.workers} workers", flush=True)
+
+    jobs = [(c, m, args.retrain) for c in channels for m in ("baseline", "lstm")]
+    all_rows: list[dict] = []
+    done = 0
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        futures = {pool.submit(_eval_one, j): j for j in jobs}
+        for fut in as_completed(futures):
+            job = futures[fut]
+            try:
+                row = fut.result()
+                all_rows.append(row)
+                done += 1
+                print(f"[{done}/{len(jobs)}] {job[0]} {job[1]}: P={row['precision']:.3f} R={row['recall']:.3f}", flush=True)
+            except Exception as e:  # noqa: BLE001
+                done += 1
+                print(f"[{done}/{len(jobs)}] {job[0]} {job[1]} FAILED: {e}", flush=True)
+
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    results_dir.mkdir(exist_ok=True)
+
+    import csv
+
+    with (results_dir / "metrics.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()) if all_rows else ["chan_id"])
+        writer.writeheader()
+        writer.writerows(sorted(all_rows, key=lambda r: (r["model"], r["chan_id"])))
+
+    summary = write_summary(all_rows)
+    (results_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    write_markdown(summary, results_dir / "summary.md")
+
+    o = summary["overall"]
+    print(
+        f"BASELINE  precision={o['baseline']['precision']:.3f} recall={o['baseline']['recall']:.3f}\n"
+        f"LSTM      precision={o['lstm']['precision']:.3f} recall={o['lstm']['recall']:.3f}",
+        flush=True,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
