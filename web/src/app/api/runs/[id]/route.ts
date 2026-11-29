@@ -1,0 +1,68 @@
+import { NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params
+    const run = await db.run.findUnique({
+      where: { id },
+      include: { channel: { select: { id: true, spacecraft: true } } },
+    })
+    if (!run) {
+      return NextResponse.json({ error: 'Run not found' }, { status: 404 })
+    }
+
+    let metrics: unknown = null
+    if (run.metrics) {
+      try {
+        metrics = JSON.parse(run.metrics)
+      } catch {
+        metrics = null
+      }
+    }
+    let sequences: unknown = null
+    if (run.sequences) {
+      try {
+        sequences = JSON.parse(run.sequences)
+      } catch {
+        sequences = null
+      }
+    }
+    let config: unknown = {}
+    if (run.config) {
+      try {
+        config = JSON.parse(run.config)
+      } catch {
+        config = {}
+      }
+    }
+
+    return NextResponse.json({
+      id: run.id,
+      channelId: run.channelId,
+      spacecraft: run.channel.spacecraft,
+      model: run.model,
+      preset: run.preset,
+      status: run.status,
+      stage: run.stage,
+      progress: run.progress,
+      config,
+      threshold: run.threshold,
+      metrics,
+      sequences,
+      error: run.error,
+      createdAt: run.createdAt,
+    })
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : 'run lookup failed' },
+      { status: 500 },
+    )
+  }
+}

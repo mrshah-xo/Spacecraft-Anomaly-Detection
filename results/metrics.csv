@@ -1,0 +1,7 @@
+chan_id,spacecraft,model,threshold,tp,fp,fn,precision,recall,totalAnomalies,pointTotal,pointTp,pointFp,contextualTotal,contextualTp,contextualFp
+D-5,SMAP,baseline,3.0,1,0,0,1.0,1.0,1,1,1,0,0,0,0
+D-6,SMAP,baseline,3.0,0,0,1,0.0,0.0,1,1,0,0,0,0,0
+D-7,SMAP,baseline,3.0,0,0,1,0.0,0.0,1,1,0,0,0,0,0
+D-5,SMAP,lstm,9498.705035163757,0,0,1,0.0,0.0,1,1,0,0,0,0,0
+D-6,SMAP,lstm,0.8535984979644773,1,0,0,1.0,1.0,1,1,1,0,0,0,0
+D-7,SMAP,lstm,1.9292158428069495,1,0,0,1.0,1.0,1,1,1,0,0,0,0

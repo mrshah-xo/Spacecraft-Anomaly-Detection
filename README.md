@@ -1,81 +1,88 @@
-
-<p align="center">
-  <img
-    src="assets/“Spacecraft-Anomaly-Detection”.png"
-    alt="Spacecraft Anomaly Detection"
-    width="100%"
-  />
-</p>
-
-
 # Spacecraft Anomaly Detection
 
-LSTM-based anomaly detection over real NASA SMAP and MSL Curiosity rover telemetry, paired with explainable alerts and a browser-based mission dashboard.
+An LSTM anomaly detector with dynamic thresholding on real NASA SMAP satellite and Curiosity rover telemetry, with explainable alerts and a browser-based mission dashboard — built for mission-operations engineers who need to review every flagged event, not just a score.
 
-## Why
+Trained an LSTM to predict **normal** telemetry, then flagged the moments where reality stops matching the prediction. Evaluated with honest event-level scoring against 105 expert-labeled anomalies, against a z-score baseline that has to be beaten.
 
-Spacecraft produce enormous volumes of telemetry, and subtle faults hide in it easily. The usual approaches each fall short on their own:
+![Detection example](results/figures/A-8.png)
 
-- Simple limit checks only catch obvious threshold violations and miss slow drift.
-- Standard recurrent models flag deviations but never tell you *why* an alert fired, so every one of them needs manual investigation.
+## Results
 
-This project combines the two halves that are usually kept separate: **accurate detection** plus **clear explanation**, wrapped in a lightweight web interface so an engineer can review alerts and timelines without installing anything.
+<!-- RESULTS_TABLE -->
 
-## Approach
+## The method
 
-1. **Detection model** — a Long Short-Term Memory (LSTM) network is trained per telemetry channel on nominal data. Reconstruction error over sliding windows drives a dynamic threshold, and deviations are scored at the event level against the expert-labeled anomaly set rather than per noisy time step.
-2. **Explainable alerts** — every alert carries its score history, the channel statistics around the event window, and a short plain-language narrative, so a reviewer can accept or dismiss it in seconds.
-3. **Mission dashboard** — a Next.js dashboard with a channel explorer, detection charts, an alert feed with review actions, and aggregate metrics across runs.
+1. **Load and plot one channel** — raw `.npy` train/test telemetry per channel, labeled anomalies shaded ([notebook](notebooks/01_channel_exploration.ipynb)).
+2. **Sliding windows** — the model sees the last 250 steps of every column (telemetry + commands) and predicts the next telemetry value. 250 is the window length the NASA JPL paper used.
+3. **Baseline first** — flag every step where the raw value is more than 3 standard deviations from the training mean, score it exactly like the model. It catches spikes but misses most contextual anomalies.
+4. **One LSTM per channel** — two layers of 80 units with 0.3 dropout (the paper's settings), trained on normal data to predict the next value, with the last part of the training file held out for validation and early stopping.
+5. **Compute and smooth the errors** — absolute prediction error on the test file, smoothed with an exponentially weighted moving average (span 30) so single noisy steps do not trigger alarms.
+6. **Pick the threshold without labels** — scan thresholds of mean error + 2.5 up to 10 standard deviations and keep the one that removes the most extreme error mass while flagging as few points and separate sequences as possible. The paper's nonparametric dynamic threshold — never tuned on the labeled anomalies.
+7. **Prune false alarms** — sort flagged sequences by their highest error; when the drop from one to the next is under 13%, treat the smaller ones as normal.
+8. **Evaluate on every channel** — event-level precision and recall (an anomaly counts as found if any flagged sequence overlaps it), reported for SMAP and MSL separately and for point vs contextual anomalies.
+9. **Visualize it** — telemetry, prediction, smoothed error and the threshold line, with the true anomaly shaded.
 
-The detector is evaluated against `data/raw/labeled_anomalies.csv`, the 105 expert-labeled anomalies from the NASA SMAP/MSL corpus (82 channels).
+Every run is reproducible: random seeds are fixed and each channel's metrics land in [`results/metrics.csv`](results/metrics.csv).
 
 ## Repository layout
 
 ```
-data/raw/                 SMAP/MSL telemetry (.npy per channel) + labeled anomalies
-data/runs/                Detection run outputs: scores, alerts, narratives
-prisma/                   Database schema (SQLite)
-scripts/                  Training, validation and experiment utilities
-src/lib/telemetry/        .npy parsing, channel loading, label handling
-src/lib/anomaly/          LSTM model, detection pipeline, thresholding, explanations
-src/lib/                  Run persistence, job orchestration, alert service
-src/app/api/              REST endpoints for channels, runs, alerts, narratives
-src/components/           Dashboard UI (sections, charts, channel views)
-db/                       SQLite database file
+data/                     NASA SMAP/MSL telemetry — NOT in git (see below)
+  train/                  82 .npy files, one per channel (normal periods)
+  test/                   82 .npy files with the labeled anomalies
+  labeled_anomalies.csv   105 expert-labeled anomaly windows (62 point, 43 contextual)
+notebooks/                Exploration: point vs contextual anomalies, raw plots
+src/                      The pipeline (Python)
+  config.py               Paper settings, paths, seeds
+  data_processing.py      Labels, loading, train-only scaling, windows, event scoring
+  detection.py            EWMA smoothing, dynamic threshold, 13% pruning, baseline
+  model.py                Per-channel PyTorch LSTM (2 x 80, dropout 0.3)
+  evaluate.py             Full per-channel detection run
+  run_all.py              Sweep every channel, aggregate the results tables
+  run_channel.py          Single-channel CLI (also drives the dashboard)
+  visualize.py            Matplotlib figures for the README
+web/                      Live monitoring dashboard (Next.js) — reads the same
+                          data and spawns the same pipeline for on-demand runs
+results/                  metrics.csv, summary tables and figures (committed)
+models/                   Trained per-channel weights (gitignored)
 ```
 
 ## Getting started
 
-Requirements: [Bun](https://bun.sh) (or Node 20+ with npm), no external services — everything runs locally.
+Any laptop works — you train one small model per channel.
 
 ```bash
-bun install
-cp .env.example .env
-bun run db:push    # create the SQLite database
-bun run dev        # start the dashboard on http://localhost:3000
+# 1. Python environment
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Data — NASA SMAP/MSL telemetry (Kaggle, ~420 MB)
+python3 -c "import kagglehub; kagglehub.dataset_download('patrickfleith/nasa-anomaly-detection-dataset-smap-msl')"
+# then copy train/, test/ and labeled_anomalies.csv into data/
+# (train + test .npy per channel at data/train/<chan>.npy, data/test/<chan>.npy)
+
+# 3. Baseline + LSTM evaluation over all channels (writes results/)
+python3 -m src.run_all          # ~1-3 min per channel on CPU
+python3 src/visualize.py        # README figures
+
+# 4. The dashboard (optional, for alert review)
+cd web && bun install && bunx prisma db push && bun run dev
 ```
 
-From the dashboard, pick a channel in the explorer, run detection, and the results land in the alert feed with per-alert explanations. Run artifacts are written to `data/runs/` so past detections stay reviewable.
-
-## API
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/channels` | List telemetry channels with dataset metadata |
-| `POST /api/channels/:id/run` | Start a detection run for a channel |
-| `GET /api/runs/:id` | Run metadata, scores and summary |
-| `GET /api/runs/:id/alerts` | Alerts for a run, with explanations |
-| `GET /api/runs/:id/series` | Reconstruction error series for charts |
-| `POST /api/runs/:id/narrate` | Generate a plain-language narrative for a run |
-| `GET /api/alerts` | Cross-run alert feed for review |
-| `GET /api/status` | Service health and dataset status |
+The dashboard lets you browse every channel's raw telemetry and labeled anomalies, queue a detection run (it spawns `src/run_channel.py`), watch progress live, and review each flagged sequence with quantitative evidence: peak error vs the dynamic threshold, raw-value sigma from the training distribution, command activity around the event, recovery time, and a plain-language narrative per alert.
 
 ## Dataset
 
-The telemetry comes from the public NASA SMAP/MSL anomaly dataset (the corpus used for the Telemanom work): 82 channels from the Soil Moisture Active Passive satellite and the Curiosity rover, with expert-labeled anomalous ranges used as ground truth for evaluation. Channel arrays are stored as NumPy `.npy` files under `data/raw/train/`, and `labeled_anomalies.csv` maps each channel to its labeled anomaly windows.
+Real telemetry from NASA's SMAP satellite and the MSL Curiosity rover, released by NASA JPL for the Telemanom work (Hundman et al., 2018): 82 channels (55 SMAP, 27 MSL; the CSV ships P-2 twice, so 81 unique channels) with 105 anomalies labeled by mission experts — 62 point anomalies (values far outside the normal range) and 43 contextual ones (values that look normal on their own but are wrong for that moment). Each channel file has the telemetry value in column 0 and command columns alongside; `labeled_anomalies.csv` maps each channel to its labeled anomaly windows in the test file.
 
-## Status
+## Limitations
 
-- [x] Detection pipeline validated against expert labels
-- [x] Alert explanations with event-level scoring
-- [x] Browser dashboard with channel explorer and alert review
+- Two missions only — the per-channel models do not transfer to other spacecraft.
+- One model per channel: 81 separate LSTMs, no cross-channel or cross-mission transfer.
+- Event-level scoring credits any overlap, so flagged intervals can be much larger than the true anomaly span.
+- The threshold is picked from the error distribution itself (no labels), so channels with unusual-but-normal error profiles can drift toward over- or under-flagging.
+- The telemetry comes from two missions in the 2010s; no guarantee the dynamics represent current spacecraft.
+
+## Reference
+
+Hundman, K., Constantinou, V., Laporte, C., Colwell, I. and Soderstrom, T., "Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding" (NASA JPL, 2018). The paper reports 87.5% precision / 80.0% recall with this method; the Gaussian-threshold variant reaches 91.7% precision but only 62.9% recall.

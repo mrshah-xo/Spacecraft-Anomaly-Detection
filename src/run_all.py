@@ -39,7 +39,7 @@ def _eval_one(job: tuple[str, str, bool]) -> dict:
         try:
             import torch
 
-            torch.set_num_threads(1)
+            torch.set_num_threads(2)
         except ImportError:
             pass
         from src.evaluate import evaluate_channel

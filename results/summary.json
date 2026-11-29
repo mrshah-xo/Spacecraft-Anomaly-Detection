@@ -1,0 +1,71 @@
+{
+  "overall": {
+    "baseline": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.3333
+    },
+    "lstm": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.6667
+    }
+  },
+  "spacecraft": {
+    "SMAP": {
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.3333
+      },
+      "lstm": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667
+      }
+    }
+  },
+  "class": {
+    "point": {
+      "baseline": {
+        "tp": 1,
+        "fp": 0,
+        "total": 3,
+        "precision": 1.0,
+        "recall": 0.3333
+      },
+      "lstm": {
+        "tp": 2,
+        "fp": 0,
+        "total": 3,
+        "precision": 1.0,
+        "recall": 0.6667
+      }
+    },
+    "contextual": {
+      "baseline": {
+        "tp": 0,
+        "fp": 0,
+        "total": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "lstm": {
+        "tp": 0,
+        "fp": 0,
+        "total": 0,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    }
+  },
+  "channels": 3
+}
