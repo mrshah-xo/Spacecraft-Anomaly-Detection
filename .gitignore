@@ -1,12 +1,17 @@
 # dependencies
-node_modules
-/.pnp
-.pnp.*
-.yarn/*
+node_modules/
+web/node_modules/
 
-# next.js
-/.next/
-/out/
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# next.js build output
+.next/
+web/.next/
+web/out/
 
 # production
 /build
@@ -18,26 +23,49 @@ node_modules
 .env
 .env.*
 !.env.example
+web/.env
+!web/.env.example
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+web/next-env.d.ts
 
 # logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-dev.log
-server.log
+web/dev.log
 
 # misc
 .DS_Store
 *.pem
 .vercel
 
+# dataset - the guide keeps data/ out of git; fetch it with
+#   bash scripts/download_data.sh
+data/
+
+# trained per-channel weights and raw per-run artifacts
+models/
+results/runs/
+
+# local copies of the dashboard kept for the live preview
+# (the canonical app lives in web/)
+/src/app/
+/src/components/
+/src/hooks/
+/src/lib/
+/prisma/
+/public/
+/db/
+/next.config.ts
+/tsconfig.json
+/tailwind.config.ts
+/postcss.config.mjs
+/eslint.config.mjs
+/components.json
+/bun.lock
+
 # local runtime artifacts
-/db/*.db-journal
 local-*
 skills/
 download/
