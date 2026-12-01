@@ -7,7 +7,7 @@ import { runBaselineForChannel, TrueSequence } from './anomaly/pipeline'
 
 let seedPromise: Promise<void> | null = null
 
-/** Idempotent seeding: channels, anomalies, baseline runs, showcase LSTM runs. */
+/** Idempotent seeding: channels, anomalies, baseline runs. */
 export function ensureSeeded(): Promise<void> {
   if (!seedPromise) {
     seedPromise = doSeed().catch((e) => {
@@ -88,34 +88,7 @@ async function doSeed(): Promise<void> {
     })
   }
 
-  await ensureShowcaseRuns()
-}
-
-/**
- * Queue LSTM "turbo" runs for every channel with labeled anomalies
- * (smallest test files first, so early results land quickly).
- */
-async function ensureShowcaseRuns(): Promise<void> {
-  const channels = await db.channel.findMany({
-    where: { runs: { some: { model: 'baseline', status: 'done' } } },
-    orderBy: { testSteps: 'asc' },
-  })
-  const withAnomalies = channels.filter((c) => c.pointCount + c.contextualCount > 0)
-  for (const ch of withAnomalies) {
-    const existing = await db.run.findFirst({
-      where: { channelId: ch.id, model: 'lstm', preset: 'turbo', status: { in: ['queued', 'running', 'done'] } },
-    })
-    if (!existing) {
-      await db.run.create({
-        data: {
-          channelId: ch.id,
-          model: 'lstm',
-          preset: 'turbo',
-          status: 'queued',
-          stage: 'Queued',
-          config: '{}',
-        },
-      })
-    }
-  }
+  // NOTE: no automatic LSTM sweep here. LSTM runs are created only when a
+  // user explicitly requests them from the dashboard (checkpoint policy:
+  // never queue everything at once).
 }
