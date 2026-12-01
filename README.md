@@ -32,17 +32,19 @@ data/                     NASA SMAP/MSL telemetry — NOT in git (see below)
   test/                   82 .npy files with the labeled anomalies
   labeled_anomalies.csv   105 expert-labeled anomaly windows (62 point, 43 contextual)
 notebooks/                Exploration: point vs contextual anomalies, raw plots
-src/                      The pipeline (Python)
+src/                      The pipeline (Python + PyTorch)
   config.py               Paper settings, paths, seeds
-  data_processing.py      Labels, loading, train-only scaling, windows, event scoring
-  detection.py            EWMA smoothing, dynamic threshold, 13% pruning, baseline
+  data.py                 Labels, loading, train-only scaling, windows
+  baseline.py             The z-score baseline on the raw signal
+  detection.py            EWMA smoothing, dynamic threshold, 13% pruning, event scoring
   model.py                Per-channel PyTorch LSTM (2 x 80, dropout 0.3)
-  evaluate.py             Full per-channel detection run
+  train.py                Training with early stopping on a held-out tail
+  evaluate.py             Full per-channel detection run vs the labels
   run_all.py              Sweep every channel, aggregate the results tables
   run_channel.py          Single-channel CLI (also drives the dashboard)
   visualize.py            Matplotlib figures for the README
 web/                      Live monitoring dashboard (Next.js) — reads the same
-                          data and spawns the same pipeline for on-demand runs
+                          data and spawns src/run_channel.py for on-demand runs
 results/                  metrics.csv, summary tables and figures (committed)
 models/                   Trained per-channel weights (gitignored)
 ```
@@ -67,6 +69,8 @@ python3 src/visualize.py        # README figures
 
 # 4. The dashboard (optional, for alert review)
 cd web && bun install && bunx prisma db push && bun run dev
+# If torch is not on the default python3, point the dashboard at your venv:
+#   echo 'PYTHON_BIN=../.venv/bin/python' >> web/.env
 ```
 
 The dashboard lets you browse every channel's raw telemetry and labeled anomalies, queue a detection run (it spawns `src/run_channel.py`), watch progress live, and review each flagged sequence with quantitative evidence: peak error vs the dynamic threshold, raw-value sigma from the training distribution, command activity around the event, recovery time, and a plain-language narrative per alert.

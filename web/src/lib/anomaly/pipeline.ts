@@ -1,34 +1,22 @@
 /**
- * Detection pipeline for spacecraft telemetry anomaly detection.
+ * Detection pipeline glue for the dashboard.
  *
- * Implements the guide's build steps:
- *  1. Baseline: flag steps where the raw value is more than 3 std devs from
- *     the training mean (catches spikes, misses contextual anomalies).
- *  2. LSTM: windows of the last L steps of every column -> predict the next
- *     telemetry value; train one small model per channel on normal data.
- *  3. Errors = |prediction - reality| on the test file, smoothed with an EWMA
- *     (span 30) so single noisy steps do not trigger alarms.
- *  4. Nonparametric dynamic threshold picked WITHOUT labels (z in [2.5, 10]).
- *  5. False-alarm pruning: sort flagged sequences by peak error; when the
- *     drop to the next peak is under 13%, treat the smaller one as normal.
- *  6. Event-level scoring vs labeled anomalies (anomaly counts as found if
- *     any flagged sequence overlaps it).
+ * All MODEL work (training, prediction, thresholding) lives in the Python
+ * pipeline (src/) — this module keeps only:
+ *  - the trivial z-score baseline for instant seeding (3-sigma flags on the
+ *    raw signal — no ML, identical math to src/baseline.py);
+ *  - the event-level metric types shared by the UI;
+ *  - the preset table. Presets are TRAINING-BUDGET variants of the paper
+ *    architecture (2 x 80 LSTM units, dropout 0.3, window 250): the Python
+ *    CLI maps them to --quick / --epochs / full paper settings.
  */
 
 import {
-  computeColStats,
-  loadChannel,
   loadChannelValues,
-  scaleData,
 } from '../telemetry/data-source.ts'
-import { LstmPredictor } from './lstm.ts'
-import type { LstmConfig } from './lstm.ts'
 import {
-  dynamicThreshold,
-  ewma,
   meanStd,
   mulberry32,
-  pruneSequences,
   scoreEvents,
   toSequences,
   precisionRecall,
@@ -49,30 +37,34 @@ export interface DetectionConfig {
   seed: number
 }
 
-/** Presets: turbo (fast demo), fast (default), paper (guide's settings, slow). */
+/**
+ * Presets: turbo (quick demo, early stopping kicks in fast), fast (default),
+ * paper (the guide's exact settings, slow). Architecture is the paper's in
+ * all three; only the training budget changes.
+ */
 export const PRESETS: Record<'turbo' | 'fast' | 'paper', DetectionConfig> = {
   turbo: {
-    windowLength: 80,
-    units: 32,
+    windowLength: 250,
+    units: 80,
     layers: 2,
     dropout: 0.3,
-    epochs: 8,
+    epochs: 10,
     batchSize: 64,
     learningRate: 1e-3,
-    maxTrainWindows: 700,
+    maxTrainWindows: 600,
     smoothingSpan: 30,
     prunePercent: 0.13,
     seed: 42,
   },
   fast: {
-    windowLength: 100,
-    units: 32,
+    windowLength: 250,
+    units: 80,
     layers: 2,
     dropout: 0.3,
-    epochs: 12,
+    epochs: 15,
     batchSize: 64,
     learningRate: 1e-3,
-    maxTrainWindows: 1000,
+    maxTrainWindows: 600,
     smoothingSpan: 30,
     prunePercent: 0.13,
     seed: 42,
@@ -82,10 +74,10 @@ export const PRESETS: Record<'turbo' | 'fast' | 'paper', DetectionConfig> = {
     units: 80,
     layers: 2,
     dropout: 0.3,
-    epochs: 20,
+    epochs: 25,
     batchSize: 64,
     learningRate: 1e-3,
-    maxTrainWindows: 2500,
+    maxTrainWindows: 600,
     smoothingSpan: 30,
     prunePercent: 0.13,
     seed: 42,
@@ -174,154 +166,6 @@ export async function runBaselineForChannel(
     sequences: seqs,
     metrics: computeMetrics(seqs, trueSeqs),
     zSeries,
-  }
-}
-
-export type ProgressFn = (stage: string, progress: number) => void
-
-export interface LstmOutput {
-  config: DetectionConfig
-  sequences: Array<[number, number]>
-  unprunedSequences: Array<[number, number]>
-  threshold: number
-  metrics: DetectionMetrics
-  predictions: Float64Array // raw scale, aligned to test steps [T .. steps-1]
-  errors: Float64Array // scaled space
-  smoothed: Float64Array
-  trainLoss: number
-  valLoss: number
-  epochsRun: number
-}
-
-/** Full LSTM detection pipeline for one channel. */
-export async function runLstmForChannel(
-  channelId: string,
-  config: DetectionConfig,
-  trueSeqs: TrueSequence[],
-  onProgress?: ProgressFn,
-): Promise<LstmOutput> {
-  onProgress?.('Loading telemetry', 0.02)
-  const [trainFull, testFull] = await Promise.all([
-    loadChannel(channelId, 'train'),
-    loadChannel(channelId, 'test'),
-  ])
-  const F = trainFull.features
-  const T = config.windowLength
-
-  if (trainFull.steps <= T + 4 || testFull.steps <= T + 4) {
-    throw new Error(`Channel too short for window length ${T}`)
-  }
-
-  onProgress?.('Fitting scaler on training data', 0.05)
-  // Scaling is fitted on the TRAINING file only (guide's common mistake #4)
-  const stats = computeColStats(trainFull)
-  const scaledTrain = scaleData(trainFull, stats)
-  const scaledTest = scaleData(testFull, stats)
-
-  onProgress?.('Building training windows', 0.07)
-  const nPossible = trainFull.steps - T // window starts 0..nPossible-1
-  const stride = Math.max(1, Math.floor(nPossible / config.maxTrainWindows))
-  const starts: number[] = []
-  for (let s = 0; s < nPossible; s += stride) starts.push(s)
-  // always keep the most recent window
-  const lastStart = nPossible - 1
-  if (starts[starts.length - 1] !== lastStart) starts.push(lastStart)
-
-  const n = starts.length
-  const X = new Float32Array(n * T * F)
-  const y = new Float32Array(n)
-  for (let k = 0; k < n; k++) {
-    const s = starts[k]
-    const dst = k * T * F
-    for (let t = 0; t < T; t++) {
-      const src = (s + t) * F
-      X[dst + t * F] = scaledTrain[src]
-      for (let f = 1; f < F; f++) X[dst + t * F + f] = scaledTrain[src + f]
-    }
-    y[k] = scaledTrain[(s + T) * F] // predict the next telemetry value
-  }
-
-  const model = new LstmPredictor({
-    windowLength: T,
-    units: config.units,
-    layers: config.layers,
-    dropout: config.dropout,
-    epochs: config.epochs,
-    batchSize: config.batchSize,
-    learningRate: config.learningRate,
-    patience: 3,
-    seed: config.seed,
-  })
-
-  onProgress?.('Training LSTM on normal telemetry', 0.1)
-  const trainResult = model.train(X, F, y, n, (epoch, _tr, _vl) => {
-    const p = 0.1 + 0.65 * (epoch / config.epochs)
-    onProgress?.(`Training LSTM (epoch ${epoch}/${config.epochs})`, Math.min(0.75, p))
-  })
-
-  onProgress?.('Predicting test telemetry', 0.75)
-  const mWindows = testFull.steps - T // predicts steps T..steps-1
-  const chunkSize = 256
-  const predictions = new Float64Array(mWindows)
-  for (let cs = 0; cs < mWindows; cs += chunkSize) {
-    const ce = Math.min(mWindows, cs + chunkSize)
-    const cw = ce - cs
-    const Xc = new Float32Array(cw * T * F)
-    for (let k = 0; k < cw; k++) {
-      const s = cs + k
-      const dst = k * T * F
-      for (let t = 0; t < T; t++) {
-        const src = (s + t) * F
-        for (let f = 0; f < F; f++) Xc[dst + t * F + f] = scaledTest[src + f]
-      }
-    }
-    const preds = model.predict(Xc, F, cw)
-    for (let k = 0; k < cw; k++) predictions[cs + k] = preds[k]
-    onProgress?.(
-      'Predicting test telemetry',
-      Math.min(0.92, 0.75 + 0.17 * (ce / mWindows)),
-    )
-  }
-
-  onProgress?.('Smoothing errors', 0.93)
-  const errors = new Float64Array(mWindows)
-  for (let i = 0; i < mWindows; i++) {
-    const actual = scaledTest[(i + T) * F]
-    errors[i] = Math.abs(predictions[i] - actual)
-  }
-  const smoothed = ewma(errors, config.smoothingSpan)
-
-  onProgress?.('Choosing dynamic threshold (no labels)', 0.95)
-  const eps = dynamicThreshold(smoothed)
-  const flags = new Uint8Array(mWindows)
-  for (let i = 0; i < mWindows; i++) if (smoothed[i] > eps) flags[i] = 1
-  // window offset: errors start L steps into the test file (guide's mistake #1)
-  const unpruned = toSequences(flags, T)
-
-  onProgress?.('Pruning false alarms (13% rule)', 0.97)
-  const seqs = pruneSequences(unpruned, smoothed, T, config.prunePercent)
-
-  onProgress?.('Scoring against labeled anomalies', 0.99)
-  const metrics = computeMetrics(seqs, trueSeqs)
-
-  // unscale predictions for display (column 0 stats)
-  const mean0 = stats.mean[0]
-  const std0 = stats.std[0] || 1
-  const predictionsRaw = new Float64Array(mWindows)
-  for (let i = 0; i < mWindows; i++) predictionsRaw[i] = predictions[i] * std0 + mean0
-
-  return {
-    config,
-    sequences: seqs,
-    unprunedSequences: unpruned,
-    threshold: eps,
-    metrics,
-    predictions: predictionsRaw,
-    errors,
-    smoothed,
-    trainLoss: trainResult.trainLoss,
-    valLoss: trainResult.valLoss,
-    epochsRun: trainResult.epochsRun,
   }
 }
 

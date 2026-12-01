@@ -75,3 +75,6 @@ mini-services/
 tests/
 .zscripts/
 Caddyfile
+
+# agent tooling scratch output
+tool-results/

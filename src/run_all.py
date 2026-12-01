@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import ensure_dirs  # noqa: E402
+from src.config import MAX_TORCH_THREADS, ensure_dirs  # noqa: E402
 from src.data import load_labels  # noqa: E402
 
 
@@ -39,7 +39,7 @@ def _eval_one(job: tuple[str, str, bool]) -> dict:
         try:
             import torch
 
-            torch.set_num_threads(2)
+            torch.set_num_threads(MAX_TORCH_THREADS)
         except ImportError:
             pass
         from src.evaluate import evaluate_channel

@@ -24,6 +24,7 @@ import numpy as np
 from . import detection
 from .data import (WINDOW, anomaly_classes, anomaly_sequences, apply_scaling,
                    fit_scaling, load_labels, load_test, load_train, make_windows)
+from .evaluate import build_metrics
 from .model import predict as model_predict
 from .train import load_model, models_dir, save_model, train_channel
 
@@ -92,7 +93,7 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
     row = labels[labels["chan_id"] == chan_id].iloc[0]
     spacecraft = row["spacecraft"]
     true_seqs = anomaly_sequences(row)
-    classes = anomaly_classes(row)
+    classes = anomaly_classes(row, n_sequences=len(true_seqs))
     train = load_train(chan_id, data_dir)
     test = load_test(chan_id, data_dir)
     signal = test[:, 0]
@@ -109,10 +110,7 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         unpruned = detection.to_sequences(z > 3.0, offset=0)
         peaks = [float(z[s:e + 1].max()) for s, e in unpruned]
         pred_seqs = detection.prune_sequences(unpruned, peaks) if unpruned else []
-        tp, fp, fn = detection.event_score(pred_seqs, true_seqs)
-        per_type = detection.event_score_by_class(pred_seqs, true_seqs, classes)
-        metrics = {"tp": tp, "fp": fp, "fn": fn,
-                   **detection.rates(tp, fp, fn), "perType": per_type}
+        metrics = build_metrics(pred_seqs, true_seqs, classes)
         run_json = {
             "offset": 0, "predictions": [], "errors": [float(v) for v in z],
             "smoothed": [float(v) for v in smoothed_z],
@@ -161,13 +159,12 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         pred_seqs = detection.prune_sequences(unpruned, peaks)
         progress(90, "writing artifacts")
 
-        tp, fp, fn = detection.event_score(pred_seqs, true_seqs)
-        per_type = detection.event_score_by_class(pred_seqs, true_seqs, classes)
-        metrics = {"tp": tp, "fp": fp, "fn": fn,
-                   **detection.rates(tp, fp, fn), "perType": per_type}
+        metrics = build_metrics(pred_seqs, true_seqs, classes)
+        # raw-scale predictions so dashboard charts overlay the raw telemetry
+        preds_raw = prediction * float(std[0]) + float(mean[0])
         run_json = {
             "offset": window,
-            "predictions": [round(float(v), 6) for v in prediction],
+            "predictions": [round(float(v), 6) for v in preds_raw],
             "errors": [round(float(v), 6) for v in errors],
             "smoothed": [round(float(v), 6) for v in smoothed],
             "flagged": pred_seqs, "unpruned": unpruned,
@@ -185,7 +182,9 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         extra = {"model": "lstm", "preset": "paper"}
 
     (artifacts / f"{run_id}.json").write_text(json.dumps(run_json))
-    (artifacts / f"{run_id}.alerts.json").write_text(json.dumps({
+    # NOTE: `.pipeline-alerts.json` on purpose - the dashboard keeps its own
+    # `.alerts.json` sidecar (enriched review alerts) under the same run id.
+    (artifacts / f"{run_id}.pipeline-alerts.json").write_text(json.dumps({
         "runId": run_id, "channelId": chan_id, "spacecraft": spacecraft,
         **extra, "threshold": threshold, "windowLength": window,
         "alerts": alerts, "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

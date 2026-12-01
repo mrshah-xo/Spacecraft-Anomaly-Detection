@@ -1,10 +1,9 @@
 import { db } from '@/lib/db'
-import { writeRunSeries } from './telemetry/data-source'
 import {
   runBaselineForChannel,
   TrueSequence,
 } from './anomaly/pipeline'
-import { runLstmInWorker } from './anomaly/worker-entry'
+import { runLstmViaPython } from './anomaly/python-runner'
 
 const g = globalThis as unknown as { __anomalyWorker?: boolean }
 
@@ -103,13 +102,10 @@ async function executeRun(runId: string): Promise<void> {
 
   const preset = (run.preset as 'turbo' | 'fast' | 'paper') in PRESET_KEYS ? (run.preset as 'turbo' | 'fast' | 'paper') : 'turbo'
 
-  // CPU-heavy LSTM training runs inside a worker thread so the Next.js
-  // event loop stays responsive; progress streams back via messages.
-  const result = await runLstmInWorker(run.channelId, preset, trueSeqs, onProgress)
+  // CPU-heavy LSTM training runs in the PYTHON pipeline (PyTorch, src/);
+  // this process only spawns it, streams progress and reads the artifacts.
+  const result = await runLstmViaPython(run.channelId, preset, runId, onProgress)
   const config = result.config
-
-  // persist full-resolution series for charts (raw-scale predictions)
-  await writeRunSeries(runId, result.series)
 
   await db.run.update({
     where: { id: runId },

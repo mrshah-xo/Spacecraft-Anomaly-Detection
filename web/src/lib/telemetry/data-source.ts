@@ -2,8 +2,16 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import { parseNpy, readNpyHeader } from './npy.ts'
 
-export const DATA_ROOT = path.join(process.cwd(), 'data', 'raw')
-export const RUNS_DIR = path.join(process.cwd(), 'data', 'runs')
+// The dataset lives at the REPOSITORY ROOT (guide layout: data/ next to src/),
+// while the Next.js app runs with cwd = web/. Env override keeps it flexible:
+//   DATA_ROOT=/path/to/data  (must contain train/, test/, labeled_anomalies.csv)
+export const DATA_ROOT = process.env.DATA_ROOT
+  ? path.resolve(process.env.DATA_ROOT)
+  : path.join(process.cwd(), '..', 'data')
+// Detection-run artifacts (series JSON written by src/run_channel.py)
+export const RUNS_DIR = process.env.RUNS_DIR
+  ? path.resolve(process.env.RUNS_DIR)
+  : path.join(DATA_ROOT, 'runs')
 
 export interface ChannelData {
   steps: number
