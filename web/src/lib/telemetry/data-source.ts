@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs'
 import path from 'path'
-import { parseNpy, readNpyHeader } from './npy.ts'
+import { parseNpy, readNpyHeader } from './npy'
 
 // The dataset lives at the REPOSITORY ROOT (guide layout: data/ next to src/),
 // while the Next.js app runs with cwd = web/. Env override keeps it flexible:

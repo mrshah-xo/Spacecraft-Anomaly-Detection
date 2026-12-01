@@ -22,8 +22,8 @@ import type {
   AlertSeverity,
   AlertShape,
   AnomalyClass,
-} from '../types.ts'
-import { overlap } from './math.ts'
+} from '../types'
+import { overlap } from './math'
 
 export interface LabeledInterval {
   start: number
@@ -516,7 +516,7 @@ export function toFeedAlert(
     model: 'lstm' | 'baseline'
     preset: string
   },
-): import('../types.ts').FeedAlert {
+): import('../types').FeedAlert {
   return {
     runId: meta.runId,
     channelId: meta.channelId,

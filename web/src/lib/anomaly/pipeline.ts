@@ -13,15 +13,15 @@
 
 import {
   loadChannelValues,
-} from '../telemetry/data-source.ts'
+} from '../telemetry/data-source'
 import {
   meanStd,
   mulberry32,
   scoreEvents,
   toSequences,
   precisionRecall,
-} from './math.ts'
-import type { EventCounts } from './math.ts'
+} from './math'
+import type { EventCounts } from './math'
 
 export interface DetectionConfig {
   windowLength: number

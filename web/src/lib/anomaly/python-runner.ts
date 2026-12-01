@@ -17,12 +17,12 @@
 import { spawn } from 'child_process'
 import path from 'path'
 import { promises as fs } from 'fs'
-import { DATA_ROOT, RUNS_DIR } from '../telemetry/data-source.ts'
+import { DATA_ROOT, RUNS_DIR } from '../telemetry/data-source'
 import {
   PRESETS,
   type DetectionConfig,
   type DetectionMetrics,
-} from './pipeline.ts'
+} from './pipeline'
 
 // src/run_channel.py runs from the repository root (cwd of the web app is web/)
 const REPO_ROOT = path.join(process.cwd(), '..')
