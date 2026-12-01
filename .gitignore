@@ -78,3 +78,6 @@ Caddyfile
 
 # agent tooling scratch output
 tool-results/
+
+# local sqlite database - rebuilt by seed (see web/.env.example)
+web/db/
