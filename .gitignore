@@ -42,11 +42,11 @@ web/dev.log
 
 # dataset - the guide keeps data/ out of git; fetch it with
 #   bash scripts/download_data.sh
-data/
+/data/
 
 # trained per-channel weights and raw per-run artifacts
-models/
-results/runs/
+/models/
+/results/runs/
 
 # local copies of the dashboard kept for the live preview
 # (the canonical app lives in web/)

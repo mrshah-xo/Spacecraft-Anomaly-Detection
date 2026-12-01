@@ -77,13 +77,11 @@ export function parseLabeledAnomalies(csv: string): LabeledAnomalyRow[] {
       kinds: parseKinds(f[3]),
       numValues: parseInt(f[4] ?? '0', 10) || 0,
     }
-    // the dataset contains one duplicate row (P-2): merge its labels
-    const existing = byId.get(row.chanId)
-    if (existing) {
-      existing.sequences.push(...row.sequences)
-      existing.kinds.push(...row.kinds)
-      existing.numValues = Math.max(existing.numValues, row.numValues)
-    } else {
+    // the mirror's CSV lists P-2 twice with conflicting sequence bounds
+    // ([[5350,6575]] and [[5300,6420]]). The first row matches the canonical
+    // Kaggle labels; later duplicates are dropped, not merged, so channels
+    // never gain phantom labeled intervals.
+    if (!byId.has(row.chanId)) {
       byId.set(row.chanId, row)
       order.push(row.chanId)
     }
