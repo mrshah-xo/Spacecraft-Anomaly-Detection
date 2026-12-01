@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "#channels", label: "Channels" },
   { href: "#results", label: "Results" },
   { href: "#method", label: "Method" },
+  { href: "#design", label: "Design" },
   { href: "#readme", label: "README" },
 ];
 

@@ -8,6 +8,7 @@ import { ChannelExplorer } from "@/components/sections/channel-explorer";
 import { ResultsDashboard } from "@/components/sections/results-dashboard";
 import { MethodSection } from "@/components/sections/method-section";
 import { ReadmeGenerator } from "@/components/sections/readme-generator";
+import { DesignDirections } from "@/components/sections/design-directions";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
         <ResultsDashboard />
         <MethodSection />
         <ReadmeGenerator />
+        <DesignDirections />
       </main>
       <SiteFooter />
     </div>
