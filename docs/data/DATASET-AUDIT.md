@@ -9,11 +9,26 @@ discrepancy found between the mirror we can fetch and the canonical Kaggle packa
 | Item | Value |
 | --- | --- |
 | Canonical dataset | [patrickfleith/nasa-anomaly-detection-dataset-smap-msl](https://www.kaggle.com/datasets/patrickfleith/nasa-anomaly-detection-dataset-smap-msl) |
-| Actually fetched from | HuggingFace mirror `appleparan/telemanom` (`scripts/download_data.sh`) |
+| Actually fetched from | HuggingFace mirror `appleparan/telemanom` (`scripts/download_data.sh`); see the 2026-12-02 re-acquisition note below |
 | Labels file | `data/labeled_anomalies.csv`, sha256 head `057ce2d6c8875982` |
 | Downloaded | 2026-12-01 (restore after sandbox data loss; re-downloadable any time) |
 | Original producers | NASA/JPL Telemanom team; Hundman et al., "Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding" (2018) |
 | Storage | `data/` is gitignored; raw telemetry never committed (SYSTEM-ARCHITECTURE-DOC section 9) |
+
+### 2026-12-02 re-acquisition note
+
+The sandbox reset wiped `data/` again; the HuggingFace mirror answered
+HTTP 429 to every request (both direct and via a proxy), so the dataset
+was re-acquired from the `imperial-qore/TranAD` repository (branch
+`main`, path `data/SMAP_MSL/`), which vendors the raw canonical files:
+
+- `labeled_anomalies.csv`: 82 rows, identical content to the previous
+  copy (P-2 duplicated with conflicting bounds — first row wins).
+- 162 npy files fetched (81 unique channels x 2 splits); every file
+  validated: 2-D, finite, feature width 25 or 55 per channel, train
+  length >= 312 steps. D-12's short train split (312 steps, 62 KB) is a
+  legitimate short channel, not a truncated download.
+- Channel inventory and label counts are unchanged from the audit below.
 
 ## Inventory
 
