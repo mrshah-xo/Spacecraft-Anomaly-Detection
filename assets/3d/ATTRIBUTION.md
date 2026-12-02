@@ -6,10 +6,10 @@
 - Original NASA file: `Curiosity Rover (MSL) (Clean).blend` (the "Clean" variant;
   the "Dirty" dust variant was not used)
 - SHA256 of the shipped GLB:
-  `d3a49687a5c022bcefc1124b58ce26486cea526ebadceed4965e2ff3586ae99e`
-- Size: 6.77 MB; ~56k unique vertices, ~146k render vertices, 95 named mesh
-  objects, 5 embedded 1024x1024 PNG base-color textures, glTF 2.0 with no
-  required extensions.
+  `cf7c415062bab103f9debd63586664ae8ac2af393cbef4f41c5a7013fe9dfb50`
+- Size: 6.76 MB; ~56k unique vertices, ~146k render vertices, 89 named mesh
+  nodes (79 deduplicated meshes), 5 embedded 1024x1024 PNG base-color
+  textures, glTF 2.0 with no required extensions.
 
 ## Provenance and license
 
@@ -33,18 +33,31 @@
 
 1. Headless export with Blender 4.2.3 LTS (`blender -b ... --python-expr`),
    glTF exporter settings: GLB format, Y-up, animations/cameras/lights
-   excluded. Blender reported 95 mesh objects; node names are the original
+   excluded. Blender reported 95 mesh objects in the source scene; after the exclusions below the GLB carries 89 named nodes; names are the original
    engineering object names (examples: `antenna_HG_01`, `APXS`, `arm_01.001`,
    `body`, `Chassis`, `ChemCam`, `CheMin`, `DAN_L`, `Drill`,
    `Dust Removal Tool`, `HazCam - front`, `MAHLI`).
-2. `gltf-transform prune` (6.94 MB to 6.89 MB) and `gltf-transform dedup`
-   (6.89 MB to 6.77 MB).
+   Six rigging aids found in the source scene are excluded from the export
+   because they are presentation placeholders, not flight hardware (their
+   utility materials name them directly): `_root_p` (1 m pivot cube),
+   `Cube_01_p`..`Cube_04_p` (0.15 m pivot cubes), `shadow_arm` (baked
+   shadow-catcher plane, material `shadow2`). NASA's own preview render of
+   the model shows none of these objects.
+2. `gltf-transform prune` and `gltf-transform dedup` (6.93 MB to 6.76 MB).
 3. Textures kept at their original 1024x1024 PNG resolution; no texture
    recompression applied (no Draco/meshopt/KTX codecs are used, so the viewer
    needs no decoder extensions).
 
 Steps NOT performed: no polygon reduction, no texture resizing, no node
-renaming, no material edits. The shipped geometry and names are NASA's.
+renaming, no material edits on hardware geometry. The shipped geometry and
+names are NASA's, minus the six rigging aids listed above.
+
+Orientation note: the first export (which still contained the `_root_p`
+pivot object) presented the rover belly-up in glTF Y-up, so the pivot's
+transform affected the whole hierarchy. Excluding the pivot object restored
+the correct orientation (wheels down), verified in the browser against
+NASA's own preview render. No runtime rotation is applied; the viewer only
+normalizes scale and grounds the bounding box.
 
 ## Registry boundary
 

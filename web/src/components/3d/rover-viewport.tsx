@@ -185,12 +185,12 @@ export function RoverViewport({
         args={[24, 24]}
         cellSize={0.5}
         cellThickness={0.5}
-        cellColor="#94a3b8"
+        cellColor="#475569"
         sectionSize={2}
         sectionThickness={0.8}
         sectionColor="#64748b"
-        fadeDistance={17}
-        fadeStrength={1.2}
+        fadeDistance={16}
+        fadeStrength={1.4}
         infiniteGrid
       />
       <ContactShadows

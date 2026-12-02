@@ -28,9 +28,9 @@ channel-to-component mapping can exist today.
    from github.com/nasa/NASA-3D-Resources @ `11ebb4e`, whose README states the
    collection is "free and without copyright". Converted headless with Blender
    4.2.3 LTS (GLB export, mesh-only), then `gltf-transform prune` + `dedup`.
-   Shipped at `web/public/models/curiosity.glb` (6.77 MB, SHA256
-   `d3a49687a5c022bcefc1124b58ce26486cea526ebadceed4965e2ff3586ae99e`,
-   ~146k render vertices, 95 named mesh objects, 5x 1024x1024 PNG textures).
+   Shipped at `web/public/models/curiosity.glb` (6.76 MB, SHA256
+   `cf7c415062bab103f9debd63586664ae8ac2af393cbef4f41c5a7013fe9dfb50`,
+   ~146k render vertices, 89 named mesh nodes, 5x 1024x1024 PNG textures).
    Full provenance: `assets/3d/ATTRIBUTION.md`.
 3. Mapping honesty: the component-mapping registry
    (`web/src/lib/component-mappings.ts`, served by `GET /api/mappings`)
