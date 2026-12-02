@@ -290,3 +290,41 @@
     transparent
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Horizon hero (DESIGN.md section 13). Near-black space scene with an  */
+/* amber atmosphere arc; theme-independent and anchored on the dark     */
+/* token #0b131e so the scene meets the dark-mode canvas exactly.       */
+/* ------------------------------------------------------------------ */
+.hero-space {
+  background-image: linear-gradient(to bottom, #030507 0%, #05080d 52%, #0b131e 100%);
+}
+
+/* Faint lattice that fades out before mid-scene, as in the reference. */
+.horizon-grid {
+  background-image:
+    linear-gradient(to right, rgba(226, 232, 240, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
+  -webkit-mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
+}
+
+/* A handful of stars breathe; disabled under prefers-reduced-motion. */
+.star-twinkle {
+  animation: star-twinkle 3.8s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-twinkle {
+    animation: none;
+  }
+}

@@ -1,298 +1,196 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Activity,
-  ArrowDown,
-  Gauge,
-  Radar,
-  Satellite,
-  Sparkles,
-  Waves,
-} from "lucide-react";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { LiquidGlass } from "@/components/ui/liquid-glass";
+import { Orbit } from "lucide-react";
 import { MagneticButton } from "@/components/ui/magnetic-button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useStatus } from "@/hooks/use-mission-data";
 
-function StatCard({
-  icon,
-  value,
-  label,
-  sub,
-  loading,
-}: {
-  icon: React.ReactNode;
-  value: string;
-  label: string;
-  sub: string;
-  loading: boolean;
-}) {
-  return (
-    <Card className="glow-hover group relative overflow-hidden bg-card/60 backdrop-blur-sm">
-      {/* hover-only corner wash, tint of the primary token */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(150px_90px_at_18%_0%,rgba(76,201,212,0.10),transparent)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-      />
-      <CardContent className="relative px-4 py-4 sm:px-5">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border/70 bg-background/50">
-            {icon}
-          </span>
-          <span className="text-[11px] font-medium uppercase tracking-wider">{label}</span>
-        </div>
-        {loading ? (
-          <Skeleton className="mt-2 h-8 w-24" aria-hidden />
-        ) : (
-          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">
-            {value}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
-      </CardContent>
-    </Card>
-  );
+/**
+ * Horizon hero (DESIGN.md section 13) — rebuilt at user direction to match
+ * the Aceternity "planet horizon" reference: a near-black space scene with
+ * a starfield, a faint console lattice, and an amber atmosphere arc glowing
+ * over a dark planet body, closed by a giant watermark that bleeds off the
+ * bottom edge.
+ *
+ * Palette discipline: the glow is alpha tints of the Direction A amber token
+ * #d9a03f and the canvas lands on the dark token #0b131e — no new hues.
+ * The scene is theme-independent (space is always dark); every section below
+ * keeps the theme surfaces. Decorative layers are aria-hidden and
+ * pointer-inert, and nothing here decorates telemetry — chrome only.
+ */
+
+/* Deterministic starfield: a module-level seeded PRNG so the server and the
+   client render the identical star list (no hydration mismatch). Stars are
+   confined to the sky band; the planet body below stays dark. */
+function seededStars(count: number, seed: number) {
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    left: rnd() * 100,
+    top: rnd() * 64,
+    size: rnd() > 0.94 ? 3 : rnd() > 0.62 ? 2 : 1,
+    opacity: 0.14 + rnd() * 0.7,
+    twinkle: rnd() > 0.84,
+    delay: Math.round(rnd() * 40) / 10,
+  }));
 }
 
-function ReferenceStrip({ loading }: { loading: boolean }) {
-  const items = [
-    {
-      icon: <Sparkles className="h-3.5 w-3.5 text-cyan-400" aria-hidden />,
-      title: "Telemanom LSTM (paper)",
-      value: "87.5% P · 80.0% R",
-    },
-    {
-      icon: <Gauge className="h-3.5 w-3.5 text-zinc-400" aria-hidden />,
-      title: "Gaussian threshold",
-      value: "91.7% P · 62.9% R",
-    },
-    {
-      icon: <Activity className="h-3.5 w-3.5 text-amber-400" aria-hidden />,
-      title: "Recall by mission",
-      value: "SMAP 85.5% · MSL 69.4%",
-    },
-  ];
-  return (
-    <div className="rounded-xl border border-border bg-card/50 p-4 backdrop-blur-sm sm:p-5">
-      <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5 text-cyan-400" aria-hidden />
-        Reference results — Hundman et al. 2018 (NASA JPL)
-      </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {items.map((item) => (
-          <div
-            key={item.title}
-            className="rounded-lg border border-border/60 bg-background/40 px-3 py-2.5 transition-colors hover:border-cyan-400/30"
-          >
-            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              {item.icon}
-              {item.title}
-            </p>
-            {loading ? (
-              <Skeleton className="mt-1.5 h-5 w-32" aria-hidden />
-            ) : (
-              <p className="mt-1 font-mono text-sm font-semibold tabular-nums">{item.value}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const STARS = seededStars(130, 20261202);
 
 export function Hero() {
-  const { data: status, isLoading } = useStatus();
-  const d = status?.dataset;
-
   return (
-    <section id="overview" className="relative overflow-hidden border-b border-border/60">
-      {/* Depth backdrop: console lattice + aurora washes + top spotlight.
-          All transparent layers behind the content, aria-hidden. */}
-      <div aria-hidden className="mission-grid absolute inset-0" />
-      <div aria-hidden className="page-aurora absolute inset-0" />
-      <div aria-hidden className="hero-spotlight absolute inset-0" />
-      <div aria-hidden className="hairline-gradient absolute inset-x-0 top-0" />
+    <section
+      aria-label="Mission hero"
+      className="hero-space relative min-h-[94svh] overflow-hidden -mt-14"
+    >
+      {/* Faint console lattice, fading out before mid-scene. */}
+      <div aria-hidden className="horizon-grid pointer-events-none absolute inset-0" />
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:py-28">
-        <div className="grid gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            className="max-w-3xl"
-          >
-            {/* Live status pill */}
-            <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-card/50 px-3.5 py-1.5 backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span
-                  aria-hidden
-                  className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-60"
-                />
-                <span
-                  aria-hidden
-                  className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"
-                />
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300 dark:text-cyan-400">
-                {isLoading || !d
-                  ? "Syncing dataset…"
-                  : `Live dataset · ${d.channels} channels · ${d.labeledAnomalies} labeled events`}
-              </span>
-            </div>
+      {/* Starfield, masked so it dissolves into the atmosphere band. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          maskImage: "linear-gradient(to bottom, black 55%, transparent 84%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 84%)",
+        }}
+      >
+        {STARS.map((star) => (
+          <span
+            key={star.id}
+            className={
+              star.twinkle
+                ? "star-twinkle absolute rounded-full bg-white"
+                : "absolute rounded-full bg-white"
+            }
+            style={{
+              left: `${star.left}%`,
+              top: `${star.top}%`,
+              width: star.size,
+              height: star.size,
+              opacity: star.opacity,
+              animationDelay: `${star.delay}s`,
+            }}
+          />
+        ))}
+      </div>
 
-            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
-              Predict normal telemetry.{" "}
-              <span className="text-gradient">Flag where reality stops matching.</span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              A per-channel LSTM trained only on <span className="text-foreground">normal</span>{" "}
-              telemetry predicts the next value of every NASA spacecraft channel. Where the
-              prediction error spikes — smoothed, thresholded without labels, and pruned of
-              false alarms — an anomaly is flagged and scored against expert labels at the
-              event level.
-            </p>
+      {/* Faint observation windows — an echo of the reference layout. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-[6%] top-[9%] hidden h-24 w-24 border border-white/[0.06] bg-white/[0.015] md:block"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[26%] hidden h-11 w-11 -translate-x-[220px] bg-white/[0.03] shadow-[0_0_44px_rgba(217,160,63,0.10)] md:block"
+      />
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <MagneticButton
-                showField={false}
-                strength={0.4}
-                maxDistance={42}
-                contentClassName="rounded-full"
-              >
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-11 rounded-full px-6 font-semibold shadow-[0_0_28px_-6px_rgba(76,201,212,0.55)] transition-shadow hover:shadow-[0_0_38px_-4px_rgba(76,201,212,0.7)]"
-                >
-                  <a href="#channels">
-                    <Radar className="mr-2 h-4 w-4" aria-hidden />
-                    Explore channels
-                  </a>
-                </Button>
-              </MagneticButton>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-11 rounded-full border-border bg-card/50 px-6 backdrop-blur-sm hover:bg-card/80"
-              >
-                <a href="#results">
-                  <ArrowDown className="mr-2 h-4 w-4" aria-hidden />
-                  View results
-                </a>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="ghost"
-                className="h-11 rounded-full px-5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
-              >
-                <a href="#explorer">
-                  <Satellite className="mr-2 h-4 w-4" aria-hidden />
-                  3D rover
-                </a>
-              </Button>
-            </div>
+      {/* The horizon: atmosphere wash, planet body with a layered amber rim,
+          and a hotspot where the light grazes the arc. A single huge circle
+          whose top edge is the only visible part. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[52vh]">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 66% at 50% 100%, rgba(217,160,63,0.15) 0%, rgba(217,160,63,0.06) 38%, transparent 72%)",
+          }}
+        />
+        <div
+          className="absolute left-1/2 top-[30%] h-[3600px] w-[3600px] -translate-x-1/2 rounded-full"
+          style={{
+            backgroundColor: "#04070b",
+            boxShadow:
+              "0 -1px 5px 0 rgba(255,226,180,0.62), 0 -3px 16px 1px rgba(233,178,92,0.42), 0 -12px 52px 6px rgba(217,160,63,0.24), 0 -40px 130px 22px rgba(217,160,63,0.12), 0 -100px 300px 70px rgba(217,160,63,0.06)",
+          }}
+        />
+        <div className="absolute left-1/2 top-[30%] h-20 w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,rgba(255,214,150,0.20),transparent_72%)] blur-xl" />
+      </div>
 
-            <ul className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <Sparkles className="h-3 w-3 text-cyan-400/80" aria-hidden />
-                Hundman et al. 2018 — NASA JPL
-              </li>
-              <li aria-hidden className="hidden h-3 w-px bg-border sm:block" />
-              <li>Event-level scoring</li>
-              <li aria-hidden className="hidden h-3 w-px bg-border sm:block" />
-              <li>Thresholds picked without labels</li>
-            </ul>
-          </motion.div>
+      {/* Giant watermark bleeding off the bottom edge, over the dark planet
+          body like the reference. */}
+      <p
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-[30%] select-none text-center font-sans text-[21vw] font-bold leading-none tracking-[-0.05em] text-white/[0.06]"
+      >
+        ANOMALY
+      </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
-            className="relative"
-          >
-            {/* glow bed behind the image frame */}
-            <div
-              aria-hidden
-              className="absolute -inset-4 rounded-3xl bg-[radial-gradient(60%_60%_at_50%_42%,rgba(76,201,212,0.16),transparent_72%)] blur-xl"
-            />
-            <div className="relative overflow-hidden rounded-xl border border-border/70 shadow-[0_28px_70px_-28px_rgba(2,8,20,0.85)]">
-              <Image
-                src="/hero.jpg"
-                alt="Satellite orbiting Earth with telemetry waveform overlay, illustrating spacecraft anomaly detection"
-                width={1344}
-                height={768}
-                priority
-                unoptimized
-                sizes="(max-width: 1024px) 100vw, 420px"
-                className="h-auto w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-              {/* Liquid-glass caption bar: refracts the image's bottom edge
-                  through the vendored Snell's-law primitive. */}
-              <div className="absolute inset-x-0 bottom-0">
-                <LiquidGlass
-                  radius={0}
-                  bevelDepth={8}
-                  scale={14}
-                  aberration={1}
-                  frost={0.8}
-                  tint={0.06}
-                  className="pointer-events-none absolute inset-0 bg-background/60"
-                  aria-hidden
-                />
-                <p className="relative px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
-                  SMAP · Earth observation · telemetry watch
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+      {/* Content: badge + display heading on the left, short paragraph and
+          the amber-chip CTA on the right, as in the reference layout. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pb-[36vh] pt-[8.5rem] sm:px-6 lg:flex-row lg:items-start lg:gap-14 lg:pb-[30vh]">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="min-w-0 flex-1"
+        >
+          <div className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-white/[0.12] bg-white/[0.05] px-3.5 py-2 backdrop-blur-sm">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/85">
+              NASA SMAP · MSL
+            </span>
+            <span aria-hidden className="hidden h-3.5 w-px bg-white/20 sm:block" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/50">
+              Per-channel LSTM anomaly detection
+            </span>
+          </div>
+
+          <h1 className="mt-6 text-balance font-sans text-[2.6rem] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
+            <span className="block">Watch the spacecraft.</span>
+            <span className="block">Catch the anomaly.</span>
+            <span className="block">Protect the mission.</span>
+          </h1>
+        </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.14, ease: "easeOut" }}
-          className="mt-12 space-y-4"
+          transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+          className="w-full max-w-md shrink-0 lg:pt-24"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              icon={<Satellite className="h-4 w-4 text-cyan-400" aria-hidden />}
-              value={d ? String(d.channels) : "--"}
-              label="Channels"
-              sub="real telemetry streams"
-              loading={isLoading}
-            />
-            <StatCard
-              icon={<Radar className="h-4 w-4 text-rose-400" aria-hidden />}
-              value={d ? String(d.labeledAnomalies) : "--"}
-              label="Labeled anomalies"
-              sub="expert-verified events"
-              loading={isLoading}
-            />
-            <StatCard
-              icon={<Waves className="h-4 w-4 text-cyan-400" aria-hidden />}
-              value={d ? `${d.point} + ${d.contextual}` : "--"}
-              label="Point + contextual"
-              sub="by anomaly class"
-              loading={isLoading}
-            />
-            <StatCard
-              icon={<Activity className="h-4 w-4 text-amber-400" aria-hidden />}
-              value={d ? `${d.spacecraft.SMAP} + ${d.spacecraft.MSL}` : "--"}
-              label="SMAP + MSL"
-              sub="satellite + rover"
-              loading={isLoading}
-            />
+          <p className="text-sm leading-relaxed text-white/70 md:text-[15px]">
+            One home for NASA&rsquo;s SMAP and MSL telemetry. Per-channel LSTMs learn what
+            normal looks like, flag where reality stops matching, and score every event
+            against expert labels. No hand-tuned thresholds. No noise. Just the anomalies
+            that matter.
+          </p>
+
+          <div className="mt-6">
+            <MagneticButton
+              showField={false}
+              strength={0.35}
+              maxDistance={36}
+              contentClassName="rounded-xl"
+            >
+              <a
+                href="#explorer"
+                className="flex w-fit items-center gap-2.5 rounded-xl border border-white/[0.15] bg-white/[0.06] py-2 pl-2 pr-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/[0.1]"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#d9a03f] text-[#0b131e] shadow-[0_0_20px_-2px_rgba(217,160,63,0.85)]">
+                  <Orbit className="h-4 w-4" aria-hidden />
+                </span>
+                Explore the mission
+              </a>
+            </MagneticButton>
           </div>
-          <ReferenceStrip loading={isLoading} />
+
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
+            Monitored, not diagnosed — thresholds picked without labels
+          </p>
+          <a
+            href="#guide"
+            className="mt-2 inline-block text-xs text-white/50 transition-colors hover:text-white"
+          >
+            New here? Start with the newcomer guide
+          </a>
         </motion.div>
       </div>
+
+      {/* Bottom frame hairline: echoes the console chrome at the scene edge. */}
+      <div aria-hidden className="hairline-gradient absolute inset-x-0 bottom-0" />
     </section>
   );
 }
