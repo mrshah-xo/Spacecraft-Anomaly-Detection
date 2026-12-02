@@ -81,3 +81,6 @@ tool-results/
 
 # local sqlite database - rebuilt by seed (see web/.env.example)
 web/db/
+
+# design method references (cloned skill repos, not part of the app)
+.design-refs/

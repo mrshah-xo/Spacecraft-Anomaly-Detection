@@ -1,4 +1,6 @@
-# Spacecraft Anomaly Detection
+# Armstrong — Spacecraft Anomaly Detection
+
+![Armstrong banner](docs/assets/armstrong-banner.png)
 
 An LSTM anomaly detector with dynamic thresholding on real NASA SMAP satellite and Curiosity rover telemetry, with explainable alerts and a browser-based mission dashboard — built for mission-operations engineers who need to review every flagged event, not just a score.
 
