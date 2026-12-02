@@ -50,16 +50,23 @@ interface RegistryResponse {
 function useWebglAvailable(): boolean | null {
   const [available, setAvailable] = useState<boolean | null>(null);
   useEffect(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl2") ||
-        canvas.getContext("webgl") ||
-        canvas.getContext("experimental-webgl");
-      setAvailable(Boolean(gl));
-    } catch {
-      setAvailable(false);
-    }
+    // Probe one frame after mount so the result is a client-only fact; the
+    // rAF callback keeps setState out of the effect body (react-hooks rule).
+    let raf = 0;
+    const probe = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        const gl =
+          canvas.getContext("webgl2") ||
+          canvas.getContext("webgl") ||
+          canvas.getContext("experimental-webgl");
+        setAvailable(Boolean(gl));
+      } catch {
+        setAvailable(false);
+      }
+    };
+    raf = requestAnimationFrame(probe);
+    return () => cancelAnimationFrame(raf);
   }, []);
   return available;
 }

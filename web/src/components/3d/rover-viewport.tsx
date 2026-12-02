@@ -101,6 +101,7 @@ function ExplorerRig({
     // Let vertical one-finger page scrolls pass through the canvas on touch
     // devices (DESIGN-DOC section 6.1: never trap page scrolling). Horizontal
     // drags still rotate; wheel/pinch and the zoom buttons cover zooming.
+    // eslint-disable-next-line react-hooks/immutability -- domElement styling is imperative WebGL interop; there is no reactive API for touch-action.
     gl.domElement.style.touchAction = "pan-y";
   }, [gl]);
 
@@ -118,6 +119,7 @@ function ExplorerRig({
 
     camera.position.copy(pos);
     controls.target.copy(target);
+    // eslint-disable-next-line react-hooks/immutability -- OrbitControls is an imperative three.js object; mutating its camera bounds is the documented interop path.
     controls.minDistance = min;
     controls.maxDistance = max;
     controls.update();
