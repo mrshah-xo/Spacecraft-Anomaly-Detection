@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus, Scale, PenLine } from "lucide-react";
+import { Check, Minus, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   ConsoleDesktop,
@@ -193,15 +193,18 @@ export function DesignDirections() {
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <Badge
             variant="outline"
-            className="border-amber-500/40 bg-amber-500/10 font-mono text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400"
+            className="border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400"
           >
-            <PenLine className="mr-1 h-3 w-3" aria-hidden />
-            Pending decision
+            <Check className="mr-1 h-3 w-3" aria-hidden />
+            Selected: A — Mission Console
           </Badge>
           <p className="text-sm text-muted-foreground">
-            Review A, B and C below — reply with a letter in chat and the
-            chosen tokens get frozen into{" "}
-            <span className="font-mono text-[12px]">docs/DESIGN.md</span>.
+            Decision made 2026-12-01; tokens frozen in{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
+              docs/DESIGN.md
+            </code>
+            . The comparison below is kept as process evidence; concepts are
+            not mixed.
           </p>
         </div>
 
