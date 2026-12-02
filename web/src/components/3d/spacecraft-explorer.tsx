@@ -22,6 +22,8 @@ import {
 import { useProgress } from "@react-three/drei";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
+import { SectionHeading } from "@/components/sections/section-heading";
 import type { RoverMetrics, ViewportHandle } from "./rover-viewport";
 
 const RoverViewport = dynamic(
@@ -136,7 +138,7 @@ function SchematicFallback({ reason }: { reason: string }) {
 
 function LoadingOverlay({ progress }: { progress: number }) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/70">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/60 backdrop-blur-md">
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
         Loading Curiosity model
       </p>
@@ -201,21 +203,13 @@ export function SpacecraftExplorer() {
   return (
     <section id="explorer" className="scroll-mt-16 py-16 sm:py-20" aria-labelledby="explorer-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-400">
-            Spacecraft explorer // MSL Curiosity
-          </p>
-          <h2 id="explorer-title" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Inspect the rover in context
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            The 3D model is an explanatory instrument for MSL channels, not a
-            live spacecraft feed and not a diagnostic tool. Channels in this
-            dataset are anonymized, so no physical part is ever highlighted:
-            the explorer shows the rover in context while investigation stays
-            at channel level.
-          </p>
-        </div>
+        <SectionHeading
+          id="explorer-title"
+          kicker="Spacecraft explorer // MSL Curiosity"
+          title="Inspect the rover in context"
+          className="mb-8"
+          description="The 3D model is an explanatory instrument for MSL channels, not a live spacecraft feed and not a diagnostic tool. Channels in this dataset are anonymized, so no physical part is ever highlighted: the explorer shows the rover in context while investigation stays at channel level."
+        />
 
         {/* Mission selector */}
         <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Mission selector">
@@ -244,7 +238,7 @@ export function SpacecraftExplorer() {
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Viewport card */}
-          <Card className="overflow-hidden">
+          <Card className="glow-hover overflow-hidden">
             <div className="relative h-[380px] sm:h-[480px] lg:h-[540px]">
               {mission === "SMAP" ? (
                 <MissionNotice />
@@ -271,7 +265,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/90"
+                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
                     aria-label="Zoom in"
                     onClick={() => handle?.zoomIn()}
                   >
@@ -280,7 +274,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/90"
+                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
                     aria-label="Zoom out"
                     onClick={() => handle?.zoomOut()}
                   >
@@ -289,7 +283,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/90"
+                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
                     aria-label="Reset camera"
                     onClick={() => handle?.reset()}
                   >
@@ -298,19 +292,32 @@ export function SpacecraftExplorer() {
                 </div>
               ) : null}
 
-              {/* Hover readout: mesh names only, never a component claim */}
+              {/* Hover readout: mesh names only, never a component claim.
+                  Liquid glass refracts the 3D scene behind the bar. */}
               {showViewport ? (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 px-4 py-2 backdrop-blur">
-                  {hoverMesh ? (
-                    <p className="truncate font-mono text-[10px] tabular-nums text-muted-foreground">
-                      <span className="text-cyan-400">MESH</span> {hoverMesh}
-                      {" — model geometry name; not a verified component mapping"}
-                    </p>
-                  ) : (
-                    <p className="truncate font-mono text-[10px] tabular-nums text-muted-foreground">
-                      Drag to rotate · wheel/pinch to zoom · buttons operate the camera
-                    </p>
-                  )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+                  <LiquidGlass
+                    radius={0}
+                    bevelDepth={8}
+                    scale={16}
+                    aberration={1}
+                    frost={0.9}
+                    tint={0.08}
+                    className="absolute inset-0 bg-background/80"
+                    aria-hidden
+                  />
+                  <p className="relative border-t border-border/60 px-4 py-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+                    {hoverMesh ? (
+                      <span className="block truncate">
+                        <span className="text-cyan-400">MESH</span> {hoverMesh}
+                        {" — model geometry name; not a verified component mapping"}
+                      </span>
+                    ) : (
+                      <span className="block truncate">
+                        Drag to rotate · wheel/pinch to zoom · buttons operate the camera
+                      </span>
+                    )}
+                  </p>
                 </div>
               ) : null}
             </div>
@@ -326,7 +333,7 @@ export function SpacecraftExplorer() {
 
           {/* Right rail */}
           <div className="flex flex-col gap-4">
-            <Card>
+            <Card className="glow-hover">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                   <Scan className="h-4 w-4 text-cyan-400" aria-hidden />
@@ -362,7 +369,7 @@ export function SpacecraftExplorer() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glow-hover">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                   <MousePointer2 className="h-4 w-4 text-cyan-400" aria-hidden />

@@ -2,6 +2,7 @@
 
 import { Check, Minus, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SectionHeading } from "@/components/sections/section-heading";
 import {
   ConsoleDesktop,
   ConsoleMobile,
@@ -171,24 +172,25 @@ export function DesignDirections() {
   return (
     <section id="design" className="border-t border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          Design process — DESIGN-DOC §3
-        </p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Three directions, one decision
-        </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-          Before any design token is frozen, the DESIGN-DOC requires three
-          clearly different visual directions, compared with desktop and mobile
-          previews and an honest account of strengths, weaknesses, and
-          trade-offs. All frames below are illustrative mocks of the same
-          canonical content — they are not live telemetry. Once a direction is
-          selected, its tokens are committed to{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
-            docs/DESIGN.md
-          </code>{" "}
-          and concepts are not mixed.
-        </p>
+        <SectionHeading
+          kicker="Design process — DESIGN-DOC §3"
+          title="Three directions, one decision"
+          className="mb-6 max-w-3xl"
+          description={
+            <>
+              Before any design token is frozen, the DESIGN-DOC requires three
+              clearly different visual directions, compared with desktop and mobile
+              previews and an honest account of strengths, weaknesses, and
+              trade-offs. All frames below are illustrative mocks of the same
+              canonical content — they are not live telemetry. Once a direction is
+              selected, its tokens are committed to{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
+                docs/DESIGN.md
+              </code>{" "}
+              and concepts are not mixed.
+            </>
+          }
+        />
 
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <Badge

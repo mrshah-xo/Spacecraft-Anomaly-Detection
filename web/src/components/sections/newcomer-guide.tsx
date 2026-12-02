@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SectionHeading } from "@/components/sections/section-heading";
 
 /**
  * Newcomer's guide (site mirror of docs/GETTING-STARTED.md):
@@ -72,33 +73,32 @@ export function NewcomerGuide() {
   return (
     <section id="guide" className="border-b border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-8 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
-            New here?
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            What this project is, and why
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-            A five-minute orientation for newcomers: what the pipeline does,
-            why the project exists, and the shortest path through the
-            dashboard. The long-form version lives in{" "}
-            <Link
-              href="https://github.com/mrshah-xo/Spacecraft-Anomaly-Detection/blob/main/docs/GETTING-STARTED.md"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1 text-cyan-400 underline-offset-4 hover:underline sm:min-h-0"
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden />
-              docs/GETTING-STARTED.md
-            </Link>
-            .
-          </p>
-        </div>
+        <SectionHeading
+          kicker="New here?"
+          title="What this project is, and why"
+          className="mb-8"
+          description={
+            <>
+              A five-minute orientation for newcomers: what the pipeline does,
+              why the project exists, and the shortest path through the
+              dashboard. The long-form version lives in{" "}
+              <Link
+                href="https://github.com/mrshah-xo/Spacecraft-Anomaly-Detection/blob/main/docs/GETTING-STARTED.md"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 text-cyan-400 underline-offset-4 hover:underline sm:min-h-0"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                docs/GETTING-STARTED.md
+              </Link>
+              .
+            </>
+          }
+        />
 
         <div className="grid gap-4 md:grid-cols-3">
           {WHY.map((item) => (
-            <Card key={item.title} className="bg-card/70">
+            <Card key={item.title} className="glow-hover bg-card/70 backdrop-blur-sm">
               <CardHeader className="gap-2 pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <item.icon className="h-4 w-4 text-cyan-400" aria-hidden />
@@ -112,7 +112,7 @@ export function NewcomerGuide() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg border border-border bg-card/50 p-4 sm:p-5">
+        <div className="mt-8 rounded-lg border border-border bg-card/50 p-4 backdrop-blur-sm sm:p-5">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" aria-hidden />
             The five-minute tour

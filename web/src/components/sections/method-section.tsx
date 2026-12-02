@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SectionHeading } from "@/components/sections/section-heading";
 
 const STEPS: Array<{ icon: React.ReactNode; title: string; body: string }> = [
   {
@@ -106,19 +107,12 @@ const LIMITATIONS = [
 export function MethodSection() {
   return (
     <section id="method" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="mb-6 max-w-2xl">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
-          Method
-        </p>
-        <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-          The detection pipeline, step by step
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Nine stages, straight from the Telemanom approach (Hundman et al.,
-          KDD 2018) — every stage is implemented in this pipeline and each run you
-          trigger walks through them live.
-        </p>
-      </div>
+      <SectionHeading
+        kicker="Method"
+        title="The detection pipeline, step by step"
+        className="mb-6"
+        description="Nine stages, straight from the Telemanom approach (Hundman et al., KDD 2018) — every stage is implemented in this pipeline and each run you trigger walks through them live."
+      />
 
       <motion.ol
         initial={{ opacity: 0, y: 8 }}
@@ -129,7 +123,7 @@ export function MethodSection() {
       >
         {STEPS.map((step, i) => (
           <li key={step.title} className="list-none">
-            <Card className="h-full bg-card/70 transition-colors hover:border-cyan-500/30">
+            <Card className="glow-hover h-full bg-card/70">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2.5 text-sm">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted/40 font-mono text-xs tabular-nums text-muted-foreground">

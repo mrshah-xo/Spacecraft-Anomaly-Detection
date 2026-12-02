@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { AlertTriangle, Copy, Download, FileText, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/sections/section-heading";
 import { useResults, useStatus } from "@/hooks/use-mission-data";
 
 function fmtPct(v: number | null | undefined): string {
@@ -161,27 +161,15 @@ export function ReadmeGenerator() {
 
   return (
     <section id="readme" className="mx-auto w-full max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-      >
-        <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
-            README Generator
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            Ship the write-up with your project
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A markdown README assembled from the live pipeline results — summary,
-            results tables, method notes and honest limitations. Copy it or download
-            the .md file.
-          </p>
-        </div>
+      <SectionHeading
+        kicker="README Generator"
+        title="Ship the write-up with your project"
+        className="mb-6"
+        description="A markdown README assembled from the live pipeline results — summary, results tables, method notes and honest limitations. Copy it or download the .md file."
+      />
 
-        <Card>
+      <div>
+        <Card className="glow-hover">
           <CardHeader className="pb-3">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
               <FileText className="h-4 w-4 text-cyan-400" aria-hidden />
@@ -244,7 +232,7 @@ export function ReadmeGenerator() {
             )}
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </section>
   );
 }

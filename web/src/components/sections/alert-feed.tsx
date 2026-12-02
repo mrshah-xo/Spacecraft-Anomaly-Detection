@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAlertFeed } from "@/hooks/use-mission-data";
+import { SectionHeading } from "@/components/sections/section-heading";
 import { useMissionStore } from "@/lib/store";
 import type { AlertSeverity, AlertVerdict, FeedAlert } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -122,19 +123,12 @@ export function AlertFeed() {
   return (
     <section id="alerts" className="scroll-mt-16">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
-            Alert Review Board
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            Every detection, explained and reviewable
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A live feed of alerts across the whole fleet — each with its evidence
-            (signal ratio, raw deviation, command context), a verdict against expert
-            labels, and severity ranking. Click any row to inspect the channel.
-          </p>
-        </div>
+        <SectionHeading
+          kicker="Alert Review Board"
+          title="Every detection, explained and reviewable"
+          className="mb-6"
+          description="A live feed of alerts across the whole fleet — each with its evidence (signal ratio, raw deviation, command context), a verdict against expert labels, and severity ranking. Click any row to inspect the channel."
+        />
 
         {feedQuery.isError ? (
           <Card>

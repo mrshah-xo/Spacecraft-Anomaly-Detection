@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AggregateBars } from "@/components/charts/aggregate-bars";
+import { SectionHeading } from "@/components/sections/section-heading";
 import { useResults, useStatus } from "@/hooks/use-mission-data";
 import type { Aggregate } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -143,19 +144,12 @@ export function ResultsDashboard() {
   return (
     <section id="results" className="border-y border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
-            Results Dashboard
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            Baseline vs LSTM, across the whole fleet
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Event-level precision and recall aggregated over every evaluated channel —
-            grouped by spacecraft and anomaly class — plus the per-channel breakdown
-            behind the numbers.
-          </p>
-        </div>
+        <SectionHeading
+          kicker="Results Dashboard"
+          title="Baseline vs LSTM, across the whole fleet"
+          className="mb-6"
+          description="Event-level precision and recall aggregated over every evaluated channel — grouped by spacecraft and anomaly class — plus the per-channel breakdown behind the numbers."
+        />
 
         {resultsQuery.isError ? (
           <Card>

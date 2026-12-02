@@ -25,7 +25,10 @@ function MissionClock() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border bg-background">
+    <footer className="mt-auto bg-background/80 backdrop-blur-md">
+      {/* Gradient hairline replaces the flat border (premium reskin, DESIGN.md
+          section 12): teal core warming to amber, fading at both ends. */}
+      <div aria-hidden className="hairline-gradient w-full" />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Satellite className="h-3.5 w-3.5 text-cyan-400/80" aria-hidden />

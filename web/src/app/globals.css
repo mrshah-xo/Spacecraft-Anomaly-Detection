@@ -44,6 +44,11 @@
 }
 
 :root {
+  /* Gradient text stops (premium reskin, DESIGN.md section 12).
+     Tints of the Direction A palette: dark-cyan core warming to amber. */
+  --gradient-from: #0e7c8c;
+  --gradient-via: #12a5b5;
+  --gradient-to: #a56d13;
   /*
    * Direction A "Mission Console" — daylight (light) mode.
    * docs/DESIGN.md section 2.2 is the source of truth for these values.
@@ -94,6 +99,11 @@
 }
 
 .dark {
+  /* Gradient text stops (premium reskin, DESIGN.md section 12).
+     Light tints so the gradient glows on the deep navy canvas. */
+  --gradient-from: #a5f3fc;
+  --gradient-via: #4cc9d4;
+  --gradient-to: #e0b25c;
   /*
    * Direction A "Mission Console" — control-room (dark) mode, default.
    * docs/DESIGN.md section 2.1 is the source of truth for these values.
@@ -197,4 +207,86 @@
     linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Premium depth layer (DESIGN.md section 12 revision).                */
+/* Restrained depth for the reskin: aurora glows, gradient text,       */
+/* glow-on-hover cards, hairline gradient edges. All tints of the      */
+/* Direction A palette — no new hues.                                  */
+/* ------------------------------------------------------------------ */
+
+/* Fixed page backdrop: teal aurora above the fold, faint amber ember
+   at the right edge, soft teal wash at the bottom. Rendered behind
+   page content so transparent sections let it through. */
+.page-aurora {
+  background:
+    radial-gradient(1100px 520px at 18% -8%, rgba(76, 201, 212, 0.12), transparent 60%),
+    radial-gradient(900px 460px at 88% 6%, rgba(217, 160, 63, 0.06), transparent 55%),
+    radial-gradient(1000px 600px at 50% 110%, rgba(76, 201, 212, 0.05), transparent 62%);
+}
+
+/* Extra aurora sheet that drifts very slowly (reduced-motion safe). */
+.aurora-drift {
+  animation: aurora-drift 16s ease-in-out infinite;
+}
+@keyframes aurora-drift {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-drift {
+    animation: none;
+  }
+}
+
+/* Spotlight cone behind the hero headline. */
+.hero-spotlight {
+  background: radial-gradient(640px 340px at 50% -60px, rgba(76, 201, 212, 0.14), transparent 72%);
+}
+
+/* Gradient headline span — teal core warming to amber. */
+.text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--gradient-from) 0%,
+    var(--gradient-via) 45%,
+    var(--gradient-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glow-on-hover treatment shared by instrument cards. Pairs with the
+   existing Card border; adds a cyan edge and a soft outer glow. */
+.glow-hover {
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.glow-hover:hover {
+  border-color: rgba(76, 201, 212, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(76, 201, 212, 0.1),
+    0 14px 44px -20px rgba(76, 201, 212, 0.32);
+}
+
+/* Gradient hairline used as a top/bottom edge accent (footer, hero). */
+.hairline-gradient {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    rgba(76, 201, 212, 0.45),
+    rgba(217, 160, 63, 0.28),
+    transparent
+  );
 }

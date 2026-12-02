@@ -14,7 +14,14 @@ import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      {/* Fixed aurora backdrop for the premium reskin (DESIGN.md section 12):
+          teal/amber washes behind every transparent section, aria-hidden and
+          pointer-inert so it never intercepts scroll or clicks. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 page-aurora"
+      />
       <SiteHeader />
       <main className="flex-1">
         <Hero />

@@ -44,7 +44,7 @@ function PipelinePill() {
   if (isLoading || !status) {
     return (
       <div
-        className="hidden h-7 items-center gap-2 rounded-full border border-border px-3 text-[11px] text-muted-foreground sm:flex"
+        className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 text-[11px] text-muted-foreground sm:flex"
         aria-hidden
       >
         <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
@@ -61,7 +61,7 @@ function PipelinePill() {
 
   return (
     <div
-      className="hidden h-7 items-center gap-2 rounded-full border border-border bg-muted/40 px-3 text-[11px] font-medium text-muted-foreground sm:flex"
+      className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-muted/40 px-3 text-[11px] font-medium text-muted-foreground xl:flex"
       title={`LSTM pipeline: ${lstmDone} done, ${lstmQueued} queued, ${lstmRunning} running`}
     >
       <span className="relative flex h-1.5 w-1.5">
@@ -92,7 +92,7 @@ export function SiteHeader() {
         className="pointer-events-none absolute inset-0 bg-background/75"
         aria-hidden
       />
-      <div className="relative mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
+      <div className="relative mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="#overview"
           className="flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -102,21 +102,21 @@ export function SiteHeader() {
             <Satellite className="h-4 w-4 text-cyan-400" aria-hidden />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-semibold tracking-tight">
+            <span className="block truncate text-[13px] font-semibold tracking-tight">
               Spacecraft Anomaly Detection
             </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
-              TELEMANOM // Mission Control
+            <span className="hidden truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
+              Mission Control
             </span>
           </span>
         </Link>
 
-        <nav aria-label="Sections" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Sections" className="ml-2 hidden items-center gap-0.5 lg:flex">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="relative rounded-md px-1.5 py-1.5 text-sm text-muted-foreground transition-colors after:absolute after:inset-x-2 after:bottom-0.5 after:h-px after:bg-gradient-to-r after:from-cyan-400/80 after:to-transparent after:opacity-0 after:transition-opacity hover:bg-accent hover:text-foreground hover:after:opacity-100"
             >
               {item.label}
             </Link>
@@ -126,7 +126,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <Badge
             variant="outline"
-            className="hidden border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400 md:flex md:items-center md:gap-1.5 h-7"
+            className="hidden border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400 xl:flex xl:items-center xl:gap-1.5 h-7 whitespace-nowrap"
           >
             <Radio className="h-3 w-3" aria-hidden />
             REAL NASA TELEMETRY
