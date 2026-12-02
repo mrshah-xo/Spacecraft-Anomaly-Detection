@@ -254,3 +254,34 @@ Honesty constraints unchanged: gradient text, aurora washes, and glow
 hovers decorate chrome only — never telemetry, verdicts, or the 3D rover.
 No part of the model glows; the hover readout content and mapping-registry
 language are byte-identical to section 10's contract.
+
+## 13. Horizon hero (revision at user direction, 2026-12-03)
+
+The hero was rebuilt to match a user-supplied reference (Aceternity
+"planet horizon" landing): a near-black space scene with a starfield, a
+faint console lattice, an amber atmosphere arc over a dark planet body,
+and a giant watermark bleeding off the bottom edge. Replaces the split
+text/image hero of section 12. Decision record:
+`docs/decisions/0007-horizon-hero-space-scene.md`.
+
+1. Palette discipline: the arc glow is alpha tints of the Direction A
+   amber token #d9a03f (rim highlight, three glow layers, sky wash); the
+   canvas gradient lands on the dark token #0b131e so dark mode is
+   seamless and the scene is theme-independent — space is always dark;
+   every section below keeps the theme surfaces. No new hues.
+2. Deterministic starfield: a module-level seeded PRNG renders the
+   identical star list on server and client (no hydration mismatch);
+   a few stars twinkle via a reduced-motion-safe keyframe. Stars, grid,
+   windows, watermark, and the planet arc are aria-hidden decorative
+   chrome — nothing telemetry-bearing is decorated.
+3. Content layout follows the reference: badge pill (NASA SMAP · MSL |
+   per-channel LSTM), a three-line display heading, and a right column
+   with a short paragraph plus the primary CTA — the vendored magnetic
+   button wrapped around an amber-chip link (the only amber-fill element,
+   echoing the reference's accent chip). "Monitored, not diagnosed"
+   remains the visible microcopy.
+4. The dataset stat cards and reference-results strip moved out of the
+   hero into a new `MissionOverview` band directly below (the `#overview`
+   anchor now lands on the numbers). The hero keeps the scene clean.
+5. The scene extends behind the sticky liquid-glass header via a -3.5rem
+   pull-up, so the bar refracts the starfield as in the reference.
