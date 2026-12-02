@@ -165,3 +165,12 @@ explorer) require an attribution note in this file and in the component's
 directory, mirroring the stageshow NOTICE pattern
 (`docs/design-references/REFERENCE-REVIEW.md` section 1). Nothing from
 the reference repositories is copied into the app.
+
+Recorded asset: Curiosity Rover (MSL) "(Clean)" by NASA/JPL-Caltech, from
+NASA 3D Resources (github.com/nasa/NASA-3D-Resources @ 11ebb4e), whose README
+states the collection is "free and without copyright" (usage guidelines:
+https://www.nasa.gov/nasa-brand-center/images-and-media). Shipped as
+`web/public/models/curiosity.glb` (SHA256 d3a49687a5c022bcefc1124b58ce26486cea526ebadceed4965e2ff3586ae99e).
+Full provenance and processing record: `assets/3d/ATTRIBUTION.md`;
+in-app note rendered under the explorer viewport; component-directory note in
+`web/src/components/3d/ATTRIBUTION.md`.

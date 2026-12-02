@@ -10,6 +10,7 @@ import { MethodSection } from "@/components/sections/method-section";
 import { ReadmeGenerator } from "@/components/sections/readme-generator";
 import { DesignDirections } from "@/components/sections/design-directions";
 import { NewcomerGuide } from "@/components/sections/newcomer-guide";
+import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <NewcomerGuide />
+        <SpacecraftExplorer />
         <AlertFeed />
         <ChannelExplorer />
         <ResultsDashboard />
