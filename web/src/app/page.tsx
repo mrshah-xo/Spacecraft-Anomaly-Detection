@@ -9,6 +9,7 @@ import { ResultsDashboard } from "@/components/sections/results-dashboard";
 import { MethodSection } from "@/components/sections/method-section";
 import { ReadmeGenerator } from "@/components/sections/readme-generator";
 import { DesignDirections } from "@/components/sections/design-directions";
+import { NewcomerGuide } from "@/components/sections/newcomer-guide";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
+        <NewcomerGuide />
         <AlertFeed />
         <ChannelExplorer />
         <ResultsDashboard />

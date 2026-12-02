@@ -9,6 +9,7 @@ import { useStatus } from "@/hooks/use-mission-data";
 
 const NAV_ITEMS = [
   { href: "#overview", label: "Overview" },
+  { href: "#guide", label: "Guide" },
   { href: "#alerts", label: "Alerts" },
   { href: "#channels", label: "Channels" },
   { href: "#results", label: "Results" },
