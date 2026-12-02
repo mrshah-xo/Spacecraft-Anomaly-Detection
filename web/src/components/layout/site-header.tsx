@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { Satellite, Sun, Moon, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { useStatus } from "@/hooks/use-mission-data";
 
 const NAV_ITEMS = [
@@ -75,8 +76,23 @@ function PipelinePill() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-border">
+      {/* Real liquid glass replaces the generic backdrop-blur bar (DESIGN.md
+          section 11 revision). Refraction bends only what scrolls behind the
+          bar; text above it stays crisp. Fallbacks are handled by the
+          primitive: frosted glass without url() backdrop-filter support, an
+          opaque surface under prefers-reduced-transparency. */}
+      <LiquidGlass
+        radius={0}
+        bevelDepth={10}
+        scale={22}
+        aberration={1.5}
+        frost={1.0}
+        tint={0.06}
+        className="pointer-events-none absolute inset-0 bg-background/75"
+        aria-hidden
+      />
+      <div className="relative mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Link
           href="#overview"
           className="flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"

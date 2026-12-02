@@ -170,7 +170,39 @@ Recorded asset: Curiosity Rover (MSL) "(Clean)" by NASA/JPL-Caltech, from
 NASA 3D Resources (github.com/nasa/NASA-3D-Resources @ 11ebb4e), whose README
 states the collection is "free and without copyright" (usage guidelines:
 https://www.nasa.gov/nasa-brand-center/images-and-media). Shipped as
-`web/public/models/curiosity.glb` (SHA256 d3a49687a5c022bcefc1124b58ce26486cea526ebadceed4965e2ff3586ae99e).
+`web/public/models/curiosity.glb` (SHA256 cf7c415062bab103f9debd63586664ae8ac2af393cbef4f41c5a7013fe9dfb50).
 Full provenance and processing record: `assets/3d/ATTRIBUTION.md`;
 in-app note rendered under the explorer viewport; component-directory note in
 `web/src/components/3d/ATTRIBUTION.md`.
+
+## 11. Revision 2026-12-02 — liquid glass header (user direction)
+
+The project owner directed replacing the generic `backdrop-blur`
+glassmorphism on the sticky header with the real liquid-glass material:
+the Aceternity primitive from the shadcn registry
+(`@aceternity/liquid-glass-demo`), vendored as
+`web/src/components/ui/liquid-glass.tsx` (code ownership, shadcn model).
+Decision record: `docs/decisions/0005-liquid-glass-header.md`.
+
+Scope of the revision: the sticky header surface only. Everything else in
+section 4 stands unchanged — panels, cards, charts, and the 3D explorer
+viewport remain flat hairline instruments; anti-pattern 4 continues to ban
+glassmorphism on all non-header surfaces.
+
+Constraints carried over unchanged:
+
+1. Color discipline (section 2.3): the glass is a neutral material; no red,
+   green, or amber decoration; tokens unchanged.
+2. Legibility: refraction bends only what scrolls behind the bar; text on
+   the bar stays crisp; the hairline border is retained.
+3. Motion (section 6): the effect is static refraction. No autonomous
+   animation, no pulsing; the primitive animates nothing on its own.
+4. Accessibility: the primitive falls back to frosted glass where
+   `backdrop-filter: url(#…)` is unsupported (Safari, Firefox) and to an
+   opaque surface under `prefers-reduced-transparency: reduce`. Its authored
+   fallback tones (white/70, neutral-900/60) serve those accessibility paths
+   only and are not new design tokens.
+5. Header parameters are restrained (scale 22, aberration 1.5, bevel 10,
+   frost 1.0, tint 0.06, radius 0) plus a `bg-background/75` tone layer so
+   the bar keeps token-true contrast on both themes while content refracts
+   beneath it: an instrument bezel, not an effect show.
