@@ -206,3 +206,51 @@ Constraints carried over unchanged:
    frost 1.0, tint 0.06, radius 0) plus a `bg-background/75` tone layer so
    the bar keeps token-true contrast on both themes while content refracts
    beneath it: an instrument bezel, not an effect show.
+
+## 12. Revision 2026-12-02 — premium reskin (user direction)
+
+The project owner directed installing the Aceternity magnetic button
+(`@aceternity/magnetic-button-demo` via the shadcn registry) and redesigning
+the entire interface to a premium finish. The `ai-visibility-landing-page`
+template was requested in the same instruction but is a licensed Aceternity
+product behind registry authentication; it was not installed and no attempt
+was made to bypass the license. Decision record:
+`docs/decisions/0006-premium-reskin-aceternity-primitives.md`.
+
+This revision supersedes the "header-only" scope of section 11 and extends
+the restrained depth language to the whole page, without touching any token
+in section 2:
+
+1. Depth layer (page backdrop): a fixed `.page-aurora` wash — teal aurora
+   above the fold, faint amber ember right, soft teal wash at the bottom —
+   plus a slow-drifting second sheet that is disabled under
+   `prefers-reduced-motion`. Both are alpha tints of the existing palette
+   (cyan #4cc9d4, amber #d9a03f); no new hues.
+2. Gradient headline: `.text-gradient` (teal core warming to amber) on the
+   hero span, with light-mode stops (`#0e7c8c → #a56d13`) and dark-mode
+   stops (`#a5f3fc → #e0b25c`) defined as CSS variables so the gradient is
+   a tint system, not a new color.
+3. Glow-on-hover: `.glow-hover` adds a cyan edge plus a soft outer shadow on
+   instrument cards (guide, method, explorer rails, README). Elevation is
+   feedback on interaction, not resting decoration — anti-pattern 3 stands.
+4. Liquid glass instances (vendored primitive, restrained parameters):
+   sticky header (unchanged), hero image caption bar, 3D explorer hover
+   readout. Both new instances are caption/readout bars whose refraction
+   bends imagery or the WebGL scene behind them; text on them stays crisp.
+5. Magnetic button: vendored Aceternity primitive, adapted (className
+   passthrough, optional hover field, token color). Used once — the hero
+   primary CTA — with the demo's dashed hover field disabled; motion is
+   pointer-driven (spring 150/25/0.1), never autonomous.
+6. Section rhythm: every section header now uses one shared `SectionHeading`
+   (hairline tick + mono kicker + tracking-tight title, whileInView reveal).
+7. Footer: flat top border replaced by a gradient hairline; frosted tone
+   layer. Sticky-footer behavior (mt-auto) unchanged.
+8. The `motion` package returns as a runtime dependency: the magnetic
+   button primitive imports `motion/react`. ADR-0005 step 2 removed it for
+   the liquid-glass demo; ADR-0006 reinstates it with a used-by justification
+   (SYSTEM-ARCHITECTURE-DOC section 12).
+
+Honesty constraints unchanged: gradient text, aurora washes, and glow
+hovers decorate chrome only — never telemetry, verdicts, or the 3D rover.
+No part of the model glows; the hover readout content and mapping-registry
+language are byte-identical to section 10's contract.
