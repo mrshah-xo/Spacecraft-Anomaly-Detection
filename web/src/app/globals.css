@@ -6,8 +6,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Armstrong type system (DESIGN.md section 4): three roles, no overlap —
+     Poppins (display + headings), IBM Plex Sans (body + interface),
+     IBM Plex Mono (telemetry, indexes, figures). */
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-poppins);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,111 +48,102 @@
 }
 
 :root {
-  /* Gradient text stops (premium reskin, DESIGN.md section 12).
-     Tints of the Direction A palette: dark-cyan core warming to amber. */
-  --gradient-from: #0e7c8c;
-  --gradient-via: #12a5b5;
-  --gradient-to: #a56d13;
   /*
-   * Direction A "Mission Console" — daylight (light) mode.
-   * docs/DESIGN.md section 2.2 is the source of truth for these values.
-   * Slate workspace, white panels, dark-cyan primary; amber caution,
-   * red reserved for anomalies, green reserved for healthy states.
+   * Armstrong — "Flight Drawing" daylight (light) mode.
+   * docs/DESIGN.md section 3 is the source of truth.
+   * Warm drafting paper, near-black ink, white panels. One accent: the
+   * banner red, reserved for anomaly semantics and the section index.
+   * All other chrome is neutral — color lives in the data, not the surfaces.
    */
-  --radius: 0.25rem;
-  --background: #f2f4f6;
-  --foreground: #1f2937;
+  --radius: 0.375rem;
+  --background: #f3f2ef;
+  --foreground: #141312;
   --card: #ffffff;
-  --card-foreground: #1f2937;
+  --card-foreground: #141312;
   --popover: #ffffff;
-  --popover-foreground: #1f2937;
-  --primary: #0e7c8c;
-  --primary-foreground: #ffffff;
-  --secondary: #e8ecf0;
-  --secondary-foreground: #1f2937;
-  --muted: #e8ecf0;
-  --muted-foreground: #5b6670;
-  --accent: #e8ecf0;
-  --accent-foreground: #1f2937;
-  --destructive: #c0362c;
-  --destructive-foreground: #faf9f5;
-  --border: #dce1e6;
-  --input: #d0d7dd;
-  --ring: rgba(14, 124, 140, 0.5);
-  --chart-1: #0e7c8c;
-  --chart-2: #96650d;
-  --chart-3: #64748b;
-  --chart-4: #c0362c;
-  --chart-5: #94a3b8;
+  --popover-foreground: #141312;
+  --primary: #141312;
+  --primary-foreground: #f6f5f3;
+  --secondary: #e7e5e1;
+  --secondary-foreground: #141312;
+  --muted: #e7e5e1;
+  --muted-foreground: #6e6b66;
+  --accent: #e7e5e1;
+  --accent-foreground: #141312;
+  --destructive: #a9352d;
+  --destructive-foreground: #faf9f7;
+  --border: #dddad4;
+  --input: #d1cec8;
+  --ring: rgba(20, 19, 18, 0.45);
+  --chart-1: #141312;
+  --chart-2: #77746e;
+  --chart-3: #b5b2ac;
+  --chart-4: #a9352d;
+  --chart-5: #dbd9d5;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1f2937;
-  --sidebar-primary: #0e7c8c;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8ecf0;
-  --sidebar-accent-foreground: #1f2937;
-  --sidebar-border: #dce1e6;
-  --sidebar-ring: rgba(14, 124, 140, 0.5);
-  --scrollbar-thumb: rgba(91, 102, 112, 0.35);
-  --scrollbar-thumb-hover: rgba(91, 102, 112, 0.6);
+  --sidebar-foreground: #141312;
+  --sidebar-primary: #141312;
+  --sidebar-primary-foreground: #f6f5f3;
+  --sidebar-accent: #e7e5e1;
+  --sidebar-accent-foreground: #141312;
+  --sidebar-border: #dddad4;
+  --sidebar-ring: rgba(20, 19, 18, 0.45);
+  --scrollbar-thumb: rgba(110, 107, 102, 0.35);
+  --scrollbar-thumb-hover: rgba(110, 107, 102, 0.6);
   /* chart chrome (light) */
-  --chart-axis: #e3e7eb;
-  --chart-splitline: rgba(31, 41, 55, 0.06);
-  --chart-text: #5b6670;
-  --chart-tooltip-bg: rgba(255, 255, 255, 0.96);
-  --chart-tooltip-border: #dce1e6;
+  --chart-axis: #e3e1dc;
+  --chart-splitline: rgba(20, 19, 18, 0.06);
+  --chart-text: #6e6b66;
+  --chart-tooltip-bg: rgba(255, 255, 255, 0.97);
+  --chart-tooltip-border: #dddad4;
 }
 
 .dark {
-  /* Gradient text stops (premium reskin, DESIGN.md section 12).
-     Light tints so the gradient glows on the deep navy canvas. */
-  --gradient-from: #a5f3fc;
-  --gradient-via: #4cc9d4;
-  --gradient-to: #e0b25c;
   /*
-   * Direction A "Mission Console" — control-room (dark) mode, default.
-   * docs/DESIGN.md section 2.1 is the source of truth for these values.
-   * Deep navy surfaces, hairline borders, cyan navigation/telemetry.
+   * Armstrong — "Mission Console" control-room (dark) mode, default.
+   * The uploaded brand banner is the source of truth: near-black canvas,
+   * engineering white line work, a single red accent (ANOMALY DETECTED).
    */
-  --background: #0b131e;
-  --foreground: #d6dee8;
-  --card: #101b2a;
-  --card-foreground: #d6dee8;
-  --popover: #0e1826;
-  --popover-foreground: #d6dee8;
-  --primary: #4cc9d4;
-  --primary-foreground: #0b131e;
-  --secondary: #152233;
-  --secondary-foreground: #d6dee8;
-  --muted: #152233;
-  --muted-foreground: #8ca0b3;
-  --accent: #152233;
-  --accent-foreground: #d6dee8;
-  --destructive: #e35d5d;
-  --destructive-foreground: #faf9f5;
-  --border: rgba(148, 163, 184, 0.14);
-  --input: rgba(148, 163, 184, 0.18);
-  --ring: rgba(76, 201, 212, 0.5);
-  --chart-1: #4cc9d4;
-  --chart-2: #d9a03f;
-  --chart-3: #94a3b8;
-  --chart-4: #e35d5d;
-  --chart-5: #64748b;
-  --sidebar: #101b2a;
-  --sidebar-foreground: #d6dee8;
-  --sidebar-primary: #4cc9d4;
-  --sidebar-primary-foreground: #0b131e;
-  --sidebar-accent: #152233;
-  --sidebar-accent-foreground: #d6dee8;
-  --sidebar-border: rgba(148, 163, 184, 0.14);
-  --sidebar-ring: rgba(76, 201, 212, 0.5);
-  --scrollbar-thumb: rgba(148, 163, 184, 0.18);
-  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.32);
+  --background: #0a0a0b;
+  --foreground: #edebe8;
+  --card: #131314;
+  --card-foreground: #edebe8;
+  --popover: #171718;
+  --popover-foreground: #edebe8;
+  --primary: #edebe8;
+  --primary-foreground: #0a0a0b;
+  --secondary: #1b1b1d;
+  --secondary-foreground: #edebe8;
+  --muted: #1b1b1d;
+  --muted-foreground: #999690;
+  --accent: #1b1b1d;
+  --accent-foreground: #edebe8;
+  --destructive: #d2453b;
+  --destructive-foreground: #faf9f7;
+  --border: rgba(237, 235, 232, 0.1);
+  --input: rgba(237, 235, 232, 0.14);
+  --ring: rgba(237, 235, 232, 0.4);
+  --chart-1: #edebe8;
+  --chart-2: #8b8880;
+  --chart-3: #55524e;
+  --chart-4: #d2453b;
+  --chart-5: #33322f;
+  --sidebar: #131314;
+  --sidebar-foreground: #edebe8;
+  --sidebar-primary: #edebe8;
+  --sidebar-primary-foreground: #0a0a0b;
+  --sidebar-accent: #1b1b1d;
+  --sidebar-accent-foreground: #edebe8;
+  --sidebar-border: rgba(237, 235, 232, 0.1);
+  --sidebar-ring: rgba(237, 235, 232, 0.4);
+  --scrollbar-thumb: rgba(237, 235, 232, 0.16);
+  --scrollbar-thumb-hover: rgba(237, 235, 232, 0.3);
   /* chart chrome (dark) */
-  --chart-axis: #1c2a3a;
-  --chart-splitline: rgba(148, 163, 184, 0.08);
-  --chart-text: #8ca0b3;
-  --chart-tooltip-bg: rgba(14, 24, 38, 0.95);
-  --chart-tooltip-border: rgba(148, 163, 184, 0.2);
+  --chart-axis: #1d1d1f;
+  --chart-splitline: rgba(237, 235, 232, 0.07);
+  --chart-text: #999690;
+  --chart-tooltip-bg: rgba(23, 23, 24, 0.96);
+  --chart-tooltip-border: rgba(237, 235, 232, 0.16);
 }
 
 @layer base {
@@ -156,13 +151,19 @@
     @apply border-border outline-ring/50;
   }
   html {
-    scroll-behavior: smooth;
+    /* Anchors jump instantly: section navigation is high-frequency, and
+       smooth scrolling starves on software-rendered displays (Kowalski
+       frequency rule — no animation on frequent actions). */
+    scroll-behavior: auto;
   }
   body {
     @apply bg-background text-foreground;
+    /* next/font defines --font-plex-sans on <body>, so the body sets the
+       family itself (html-level preflight can't see the variable). */
+    font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   }
   ::selection {
-    background: rgba(76, 201, 212, 0.3);
+    background: rgba(210, 69, 59, 0.28);
   }
   section[id] {
     scroll-margin-top: 4.5rem;
@@ -201,110 +202,18 @@
   outline: none;
 }
 
-/* Subtle grid texture for the hero backdrop (console panel lattice) */
-.mission-grid {
+/* ------------------------------------------------------------------ */
+/* Armstrong scene utilities (DESIGN.md sections 3 and 10).            */
+/* Quiet drawing-sheet textures: a faint plotting lattice and the       */
+/* deterministic starfield breathing used by the hero. Nothing here    */
+/* decorates telemetry — chrome only, always paired with aria-hidden.  */
+/* ------------------------------------------------------------------ */
+
+/* Drafting lattice: hairline grid that fades before mid-scene. */
+.plot-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Premium depth layer (DESIGN.md section 12 revision).                */
-/* Restrained depth for the reskin: aurora glows, gradient text,       */
-/* glow-on-hover cards, hairline gradient edges. All tints of the      */
-/* Direction A palette — no new hues.                                  */
-/* ------------------------------------------------------------------ */
-
-/* Fixed page backdrop: teal aurora above the fold, faint amber ember
-   at the right edge, soft teal wash at the bottom. Rendered behind
-   page content so transparent sections let it through. */
-.page-aurora {
-  background:
-    radial-gradient(1100px 520px at 18% -8%, rgba(76, 201, 212, 0.12), transparent 60%),
-    radial-gradient(900px 460px at 88% 6%, rgba(217, 160, 63, 0.06), transparent 55%),
-    radial-gradient(1000px 600px at 50% 110%, rgba(76, 201, 212, 0.05), transparent 62%);
-}
-
-/* Extra aurora sheet that drifts very slowly (reduced-motion safe). */
-.aurora-drift {
-  animation: aurora-drift 16s ease-in-out infinite;
-}
-@keyframes aurora-drift {
-  0%,
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    opacity: 0.72;
-    transform: translate3d(0, -14px, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .aurora-drift {
-    animation: none;
-  }
-}
-
-/* Spotlight cone behind the hero headline. */
-.hero-spotlight {
-  background: radial-gradient(640px 340px at 50% -60px, rgba(76, 201, 212, 0.14), transparent 72%);
-}
-
-/* Gradient headline span — teal core warming to amber. */
-.text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--gradient-from) 0%,
-    var(--gradient-via) 45%,
-    var(--gradient-to) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Glow-on-hover treatment shared by instrument cards. Pairs with the
-   existing Card border; adds a cyan edge and a soft outer glow. */
-.glow-hover {
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
-}
-.glow-hover:hover {
-  border-color: rgba(76, 201, 212, 0.35);
-  box-shadow:
-    0 0 0 1px rgba(76, 201, 212, 0.1),
-    0 14px 44px -20px rgba(76, 201, 212, 0.32);
-}
-
-/* Gradient hairline used as a top/bottom edge accent (footer, hero). */
-.hairline-gradient {
-  height: 1px;
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    rgba(76, 201, 212, 0.45),
-    rgba(217, 160, 63, 0.28),
-    transparent
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Horizon hero (DESIGN.md section 13). Near-black space scene with an  */
-/* amber atmosphere arc; theme-independent and anchored on the dark     */
-/* token #0b131e so the scene meets the dark-mode canvas exactly.       */
-/* ------------------------------------------------------------------ */
-.hero-space {
-  background-image: linear-gradient(to bottom, #030507 0%, #05080d 52%, #0b131e 100%);
-}
-
-/* Faint lattice that fades out before mid-scene, as in the reference. */
-.horizon-grid {
-  background-image:
-    linear-gradient(to right, rgba(226, 232, 240, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 232, 240, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(237, 235, 232, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 235, 232, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
   -webkit-mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);

@@ -150,7 +150,7 @@ function ComparisonList({
 }) {
   return (
     <div>
-      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h4 className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         {icon}
         {title}
       </h4>
@@ -173,35 +173,24 @@ export function DesignDirections() {
     <section id="design" className="border-t border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <SectionHeading
-          kicker="Design process — DESIGN-DOC §3"
-          title="Three directions, one decision"
+          index="09"
+          kicker="Colophon"
+          title="How this page is designed"
           className="mb-6 max-w-3xl"
-          description={
-            <>
-              Before any design token is frozen, the DESIGN-DOC requires three
-              clearly different visual directions, compared with desktop and mobile
-              previews and an honest account of strengths, weaknesses, and
-              trade-offs. All frames below are illustrative mocks of the same
-              canonical content — they are not live telemetry. Once a direction is
-              selected, its tokens are committed to{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
-                docs/DESIGN.md
-              </code>{" "}
-              and concepts are not mixed.
-            </>
-          }
+          description="The Armstrong system: black drawing sheet, one red accent for anomalies, Poppins for headings, IBM Plex for everything else — documented in docs/DESIGN.md."
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <Badge
             variant="outline"
-            className="border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400"
+            className="border-border bg-muted font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
           >
             <Check className="mr-1 h-3 w-3" aria-hidden />
-            Selected: A — Mission Console
+            Selected: Armstrong system
           </Badge>
           <p className="text-sm text-muted-foreground">
-            Decision made 2026-12-01; tokens frozen in{" "}
+            Direction A (teal/amber) retired 2026-12-03; the Armstrong tokens are
+            frozen in{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[12px]">
               docs/DESIGN.md
             </code>
@@ -224,7 +213,7 @@ export function DesignDirections() {
                   {d.key}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold tracking-tight">
+                  <h3 className="font-display text-lg font-semibold tracking-tight">
                     {d.name}
                   </h3>
                   <p className="text-xs text-muted-foreground">{d.typeChip}</p>
@@ -233,6 +222,9 @@ export function DesignDirections() {
                   className="ml-auto flex items-center gap-2"
                   aria-label={`Color swatches for ${d.name}`}
                 >
+                  <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70">
+                    Retired palette
+                  </span>
                   {d.swatches.map((s) => (
                     <span
                       key={s.hex}
@@ -254,23 +246,23 @@ export function DesignDirections() {
               <div className="grid gap-6 border-t border-border px-5 py-5 sm:px-6 md:grid-cols-3">
                 <ComparisonList
                   title="Strengths"
-                  icon={<Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden />}
+                  icon={<Check className="h-3.5 w-3.5 text-emerald-500/80" aria-hidden />}
                   items={d.strengths}
                 />
                 <ComparisonList
                   title="Weaknesses"
-                  icon={<Minus className="h-3.5 w-3.5 text-red-500" aria-hidden />}
+                  icon={<Minus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
                   items={d.weaknesses}
                 />
                 <ComparisonList
                   title="Trade-offs and best fit"
-                  icon={<Scale className="h-3.5 w-3.5 text-amber-500" aria-hidden />}
+                  icon={<Scale className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
                   items={d.tradeoffs}
                 />
               </div>
 
               <div className="border-t border-border px-5 py-4 sm:px-6">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   What changes in this direction
                 </h4>
                 <ul className="mt-2 space-y-1">

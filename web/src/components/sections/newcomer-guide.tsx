@@ -74,7 +74,8 @@ export function NewcomerGuide() {
     <section id="guide" className="border-b border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
-          kicker="New here?"
+          index="07"
+          kicker="Guide"
           title="What this project is, and why"
           className="mb-8"
           description={
@@ -86,9 +87,9 @@ export function NewcomerGuide() {
                 href="https://github.com/mrshah-xo/Spacecraft-Anomaly-Detection/blob/main/docs/GETTING-STARTED.md"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 text-cyan-400 underline-offset-4 hover:underline sm:min-h-0"
+                className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-4 hover:underline sm:min-h-0"
               >
-                <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                <BookOpen className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                 docs/GETTING-STARTED.md
               </Link>
               .
@@ -98,10 +99,10 @@ export function NewcomerGuide() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {WHY.map((item) => (
-            <Card key={item.title} className="glow-hover bg-card/70 backdrop-blur-sm">
+            <Card key={item.title}>
               <CardHeader className="gap-2 pb-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <item.icon className="h-4 w-4 text-cyan-400" aria-hidden />
+                <CardTitle className="flex items-center gap-2 font-display text-base">
+                  <item.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
                   {item.title}
                 </CardTitle>
               </CardHeader>
@@ -112,26 +113,26 @@ export function NewcomerGuide() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg border border-border bg-card/50 p-4 backdrop-blur-sm sm:p-5">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <MousePointerClick className="h-3.5 w-3.5 text-cyan-400" aria-hidden />
+        <div className="mt-8 rounded-lg border border-border bg-card p-4 sm:p-5">
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <MousePointerClick className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             The five-minute tour
           </p>
-          <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-4 space-y-4">
             {STEPS.map((step, i) => (
               <li key={step.title}>
                 <a
                   href={step.anchor}
-                  className="group flex h-full flex-col gap-1.5 rounded-md border border-border/60 bg-background/40 p-3 transition-colors hover:border-cyan-500/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex flex-col gap-1 border-l-2 border-l-foreground/20 py-0.5 pl-4 transition-colors hover:border-l-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-baseline gap-3">
                     <span
-                      className="flex h-5 w-5 items-center justify-center rounded-sm border border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] font-semibold text-cyan-400"
+                      className="font-mono text-xs tabular-nums text-destructive"
                       aria-hidden
                     >
-                      {i + 1}
+                      {String(i + 1).padStart(2, "0")}.
                     </span>
-                    <span className="text-[13px] font-semibold text-foreground">
+                    <span className="font-display text-sm font-semibold text-foreground">
                       {step.title}
                     </span>
                   </span>
@@ -145,7 +146,7 @@ export function NewcomerGuide() {
         </div>
 
         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Satellite className="h-3 w-3 shrink-0 text-cyan-400/70" aria-hidden />
+          <Satellite className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
           One caution before you dive in: an anomaly here is a statistical
           event on a channel, not a diagnosis that a component failed.
         </p>

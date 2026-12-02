@@ -28,7 +28,7 @@ function Delta({ value }: { value: number }) {
     <span
       className={cn(
         "inline-flex items-center gap-0.5 font-mono text-[11px] tabular-nums",
-        up ? "text-cyan-400" : "text-rose-400",
+        up ? "text-emerald-500/80" : "text-destructive",
       )}
     >
       {up ? (
@@ -56,11 +56,9 @@ function MetricCard({
   ariaLabel?: string;
 }) {
   return (
-    <Card className="bg-card/60">
+    <Card>
       <CardContent className="px-4 py-3">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <p
           className={cn("mt-1 font-mono text-xl font-semibold tabular-nums", valueClass)}
           aria-label={ariaLabel}
@@ -102,14 +100,12 @@ export function MetricsCards({
         <MetricCard
           label="Precision"
           value={pct(metrics?.precision ?? null)}
-          valueClass="text-cyan-400"
           sub={baselineSub("precision")}
           ariaLabel={`Event-level precision ${pct(metrics?.precision ?? null)}`}
         />
         <MetricCard
           label="Recall"
           value={pct(metrics?.recall ?? null)}
-          valueClass="text-cyan-400"
           sub={baselineSub("recall")}
           ariaLabel={`Event-level recall ${pct(metrics?.recall ?? null)}`}
         />
@@ -120,9 +116,9 @@ export function MetricsCards({
           }
           sub={
             <span className="text-[11px] text-muted-foreground">
-              <span className="text-cyan-400">found</span> ·{" "}
-              <span className="text-rose-400">false alarms</span> ·{" "}
-              <span className="text-amber-400">missed</span>
+              <span className="text-foreground">found</span> ·{" "}
+              <span className="text-destructive">false alarms</span> ·{" "}
+              <span className="text-destructive">missed</span>
             </span>
           }
           ariaLabel={

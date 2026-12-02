@@ -168,6 +168,10 @@ export function RoverViewport({
   return (
     <Canvas
       dpr={[1, 2]}
+      /* frameloop="demand": the scene is static — render only on interaction
+         (orbit, hover, camera commands). Continuous 60fps rasterization pegs
+         software-rendered (swiftshader) machines even when off-screen. */
+      frameloop="demand"
       camera={{ fov: 38, position: [5, 4, 6], near: 0.1, far: 200 }}
       gl={{ antialias: true, alpha: true }}
       aria-label="Interactive 3D view of the Curiosity rover model. Drag to rotate, use the zoom and reset buttons to operate the camera."

@@ -6,6 +6,7 @@ import {
   Component,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -22,7 +23,6 @@ import {
 import { useProgress } from "@react-three/drei";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { SectionHeading } from "@/components/sections/section-heading";
 import type { RoverMetrics, ViewportHandle } from "./rover-viewport";
 
@@ -138,13 +138,13 @@ function SchematicFallback({ reason }: { reason: string }) {
 
 function LoadingOverlay({ progress }: { progress: number }) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/60 backdrop-blur-md">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card">
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
         Loading Curiosity model
       </p>
       <div className="h-1 w-44 overflow-hidden rounded-sm bg-muted" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Model download progress">
         <div
-          className="h-full bg-cyan-500 transition-[width] duration-200"
+          className="h-full bg-foreground transition-[width] duration-200"
           style={{ width: `${Math.max(4, Math.round(progress))}%` }}
         />
       </div>
@@ -158,10 +158,10 @@ function LoadingOverlay({ progress }: { progress: number }) {
 function MissionNotice() {
   return (
     <div className="flex h-full flex-col items-start justify-center gap-3 px-6 sm:px-10">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-cyan-500/30 bg-cyan-500/10">
-        <Satellite className="h-5 w-5 text-cyan-400" aria-hidden />
+      <span className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-muted">
+        <Satellite className="h-5 w-5 text-muted-foreground" aria-hidden />
       </span>
-      <h3 className="text-base font-semibold">SMAP is a satellite mission</h3>
+      <h3 className="font-display text-base font-semibold">SMAP is a satellite mission</h3>
       <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
         No SMAP 3D model is bundled in this demo, and showing the Curiosity
         rover here would misrepresent the mission identity. SMAP telemetry
@@ -179,7 +179,39 @@ function MissionNotice() {
   );
 }
 
+/**
+ * True once the section has approached the viewport (600px margin, latched).
+ * The WebGL scene mounts only then — an off-screen canvas initialized at page
+ * load pins a software rasterizer at 100% CPU for every visitor.
+ */
+function useNearViewport(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      // No observer support: activate via rAF so setState stays out of the
+      // effect body (same pattern as the WebGL probe below).
+      const raf = requestAnimationFrame(() => setNear(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return near;
+}
+
 export function SpacecraftExplorer() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const nearViewport = useNearViewport(sectionRef);
   const [mission, setMission] = useState<Mission>("MSL");
   const [metrics, setMetrics] = useState<RoverMetrics | null>(null);
   const [handle, setHandle] = useState<ViewportHandle | null>(null);
@@ -201,11 +233,12 @@ export function SpacecraftExplorer() {
   );
 
   return (
-    <section id="explorer" className="scroll-mt-16 py-16 sm:py-20" aria-labelledby="explorer-title">
+    <section id="explorer" ref={sectionRef} className="scroll-mt-16 py-16 sm:py-20" aria-labelledby="explorer-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading
           id="explorer-title"
-          kicker="Spacecraft explorer // MSL Curiosity"
+          index="06"
+          kicker="Explorer"
           title="Inspect the rover in context"
           className="mb-8"
           description="The 3D model is an explanatory instrument for MSL channels, not a live spacecraft feed and not a diagnostic tool. Channels in this dataset are anonymized, so no physical part is ever highlighted: the explorer shows the rover in context while investigation stays at channel level."
@@ -238,7 +271,7 @@ export function SpacecraftExplorer() {
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Viewport card */}
-          <Card className="glow-hover overflow-hidden">
+          <Card className="overflow-hidden">
             <div className="relative h-[380px] sm:h-[480px] lg:h-[540px]">
               {mission === "SMAP" ? (
                 <MissionNotice />
@@ -246,6 +279,10 @@ export function SpacecraftExplorer() {
                 <SchematicFallback reason="WebGL is unavailable in this browser, so the interactive model cannot be displayed." />
               ) : loadFailed ? (
                 <SchematicFallback reason="The 3D model failed to load. The rover data itself is unaffected; retry may restore the interactive view." />
+              ) : !nearViewport ? (
+                <p className="flex h-full items-center justify-center px-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  3D module on standby &mdash; scroll to activate
+                </p>
               ) : (
                 <SceneBoundary onError={() => setLoadFailed(true)} key={attempt}>
                   <RoverViewport
@@ -265,7 +302,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
+                    className="h-11 w-11 bg-card"
                     aria-label="Zoom in"
                     onClick={() => handle?.zoomIn()}
                   >
@@ -274,7 +311,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
+                    className="h-11 w-11 bg-card"
                     aria-label="Zoom out"
                     onClick={() => handle?.zoomOut()}
                   >
@@ -283,7 +320,7 @@ export function SpacecraftExplorer() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 bg-card/70 backdrop-blur-md"
+                    className="h-11 w-11 bg-card"
                     aria-label="Reset camera"
                     onClick={() => handle?.reset()}
                   >
@@ -293,23 +330,13 @@ export function SpacecraftExplorer() {
               ) : null}
 
               {/* Hover readout: mesh names only, never a component claim.
-                  Liquid glass refracts the 3D scene behind the bar. */}
+                  Solid background bar; no glass or blur in the chrome. */}
               {showViewport ? (
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-                  <LiquidGlass
-                    radius={0}
-                    bevelDepth={8}
-                    scale={16}
-                    aberration={1}
-                    frost={0.9}
-                    tint={0.08}
-                    className="absolute inset-0 bg-background/80"
-                    aria-hidden
-                  />
-                  <p className="relative border-t border-border/60 px-4 py-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+                  <p className="border-t border-border bg-background px-4 py-2 font-mono text-[10px] tabular-nums text-muted-foreground">
                     {hoverMesh ? (
                       <span className="block truncate">
-                        <span className="text-cyan-400">MESH</span> {hoverMesh}
+                        <span className="text-foreground">MESH</span> {hoverMesh}
                         {" — model geometry name; not a verified component mapping"}
                       </span>
                     ) : (
@@ -333,16 +360,16 @@ export function SpacecraftExplorer() {
 
           {/* Right rail */}
           <div className="flex flex-col gap-4">
-            <Card className="glow-hover">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <Scan className="h-4 w-4 text-cyan-400" aria-hidden />
+                <CardTitle className="flex items-center gap-2 font-display text-sm font-semibold">
+                  <Scan className="h-4 w-4 text-muted-foreground" aria-hidden />
                   Component mapping status
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-amber-400">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     <AlertTriangle className="h-3 w-3" aria-hidden />
                     Not verified
                   </span>
@@ -369,10 +396,10 @@ export function SpacecraftExplorer() {
               </CardContent>
             </Card>
 
-            <Card className="glow-hover">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                  <MousePointer2 className="h-4 w-4 text-cyan-400" aria-hidden />
+                <CardTitle className="flex items-center gap-2 font-display text-sm font-semibold">
+                  <MousePointer2 className="h-4 w-4 text-muted-foreground" aria-hidden />
                   How to operate
                 </CardTitle>
               </CardHeader>

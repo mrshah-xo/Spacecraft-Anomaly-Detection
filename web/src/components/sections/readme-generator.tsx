@@ -162,17 +162,18 @@ export function ReadmeGenerator() {
   return (
     <section id="readme" className="mx-auto w-full max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
       <SectionHeading
-        kicker="README Generator"
+        index="08"
+        kicker="Handoff"
         title="Ship the write-up with your project"
         className="mb-6"
         description="A markdown README assembled from the live pipeline results — summary, results tables, method notes and honest limitations. Copy it or download the .md file."
       />
 
       <div>
-        <Card className="glow-hover">
+        <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-              <FileText className="h-4 w-4 text-cyan-400" aria-hidden />
+            <CardTitle className="flex flex-wrap items-center gap-2 font-display text-base">
+              <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
               README.md
               <span className="ml-auto flex flex-wrap gap-2">
                 <Button
@@ -205,7 +206,7 @@ export function ReadmeGenerator() {
           <CardContent>
             {resultsQuery.isError ? (
               <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+                <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
                 <p className="text-sm text-muted-foreground">
                   Failed to load results: {resultsQuery.error?.message}
                 </p>

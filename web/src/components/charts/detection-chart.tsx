@@ -93,8 +93,8 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
         symbol: "none",
         sampling: "lttb",
         animation: false,
-        lineStyle: { color: SERIES_COLORS.amber, width: 1.2 },
-        itemStyle: { color: SERIES_COLORS.amber },
+        lineStyle: { color: t.error, width: 1.2 },
+        itemStyle: { color: t.error },
         emphasis: { disabled: true },
       });
     }

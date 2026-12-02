@@ -29,16 +29,16 @@ import type { AlertSeverity, AlertVerdict, FeedAlert } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const SEVERITY_DOT: Record<AlertSeverity, string> = {
-  critical: "bg-rose-500",
-  high: "bg-orange-500",
-  medium: "bg-amber-400",
-  low: "bg-zinc-400",
+  critical: "bg-destructive",
+  high: "bg-destructive/80",
+  medium: "bg-destructive/60",
+  low: "bg-muted-foreground/50",
 };
 
 const VERDICT_BADGE: Record<AlertVerdict, string> = {
-  confirmed: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
-  "false-alarm": "border-rose-500/40 bg-rose-500/10 text-rose-400",
-  missed: "border-amber-500/40 bg-amber-500/10 text-amber-400",
+  confirmed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500/80",
+  "false-alarm": "border-destructive/40 bg-destructive/10 text-destructive",
+  missed: "border-destructive/40 bg-destructive/10 text-destructive",
 };
 
 const VERDICT_LABEL: Record<AlertVerdict, string> = {
@@ -70,15 +70,13 @@ function SummaryChip({
       onClick={onClick}
       className={cn(
         "flex min-h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-left transition-colors",
-        onClick && "hover:border-cyan-500/40 hover:bg-accent",
-        active && "border-cyan-500/50 bg-cyan-500/10",
+        onClick && "hover:bg-accent",
+        active && "border-foreground/40 bg-accent",
       )}
       aria-label={`${label}: ${value}`}
     >
       <span className="font-mono text-lg font-semibold tabular-nums">{value}</span>
-      <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-[11px] text-muted-foreground">{label}</span>
     </Comp>
   );
 }
@@ -124,7 +122,8 @@ export function AlertFeed() {
     <section id="alerts" className="scroll-mt-16">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
-          kicker="Alert Review Board"
+          index="04"
+          kicker="Alerts"
           title="Every detection, explained and reviewable"
           className="mb-6"
           description="A live feed of alerts across the whole fleet — each with its evidence (signal ratio, raw deviation, command context), a verdict against expert labels, and severity ranking. Click any row to inspect the channel."
@@ -133,7 +132,7 @@ export function AlertFeed() {
         {feedQuery.isError ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-              <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+              <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
               <p className="text-sm text-muted-foreground">
                 Failed to load the alert feed: {feedQuery.error?.message}
               </p>
@@ -171,7 +170,7 @@ export function AlertFeed() {
               <SummaryChip
                 label="confirmed"
                 value={summary?.confirmed ?? 0}
-                className="border-cyan-500/30"
+                className="border-emerald-500/30"
                 onClick={() =>
                   setVerdictFilter((v) => (v === "confirmed" ? "all" : "confirmed"))
                 }
@@ -180,7 +179,7 @@ export function AlertFeed() {
               <SummaryChip
                 label="false alarms"
                 value={summary?.falseAlarms ?? 0}
-                className="border-rose-500/30"
+                className="border-destructive/30"
                 onClick={() =>
                   setVerdictFilter((v) => (v === "false-alarm" ? "all" : "false-alarm"))
                 }
@@ -189,7 +188,7 @@ export function AlertFeed() {
               <SummaryChip
                 label="missed"
                 value={summary?.missed ?? 0}
-                className="border-amber-500/30"
+                className="border-destructive/30"
                 onClick={() => setVerdictFilter((v) => (v === "missed" ? "all" : "missed"))}
                 active={verdictFilter === "missed"}
               />
@@ -335,12 +334,7 @@ export function AlertFeed() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className={cn(
-                                  "px-1.5 py-0 text-[10px]",
-                                  a.spacecraft === "SMAP"
-                                    ? "border-cyan-500/40 text-cyan-400"
-                                    : "border-zinc-500/40 text-zinc-400",
-                                )}
+                                className="px-1.5 py-0 text-[10px] text-muted-foreground"
                               >
                                 {a.spacecraft}
                               </Badge>
@@ -348,12 +342,7 @@ export function AlertFeed() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className={cn(
-                                  "px-1.5 py-0 text-[10px] uppercase",
-                                  a.model === "lstm"
-                                    ? "border-cyan-500/40 text-cyan-400"
-                                    : "border-zinc-500/40 text-zinc-400",
-                                )}
+                                className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                               >
                                 {a.model}
                               </Badge>
@@ -365,14 +354,7 @@ export function AlertFeed() {
                               </span>
                             </TableCell>
                             <TableCell>
-                              <span
-                                className={cn(
-                                  "text-xs",
-                                  a.nature === "contextual"
-                                    ? "text-amber-400"
-                                    : "text-cyan-400",
-                                )}
-                              >
+                              <span className="text-xs text-muted-foreground">
                                 {a.nature}
                               </span>
                             </TableCell>
@@ -414,7 +396,7 @@ export function AlertFeed() {
             </Card>
 
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <BellRing className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+              <BellRing className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               Feed covers every completed run — LSTM and z-score baseline — ranked by a
               composite severity score (signal ratio, duration, raw deviation, verdict).
               Alerts are cached per run, so review boards stay reproducible.

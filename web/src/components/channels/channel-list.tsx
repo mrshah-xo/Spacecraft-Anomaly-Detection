@@ -23,16 +23,10 @@ type SpacecraftFilter = "all" | Spacecraft;
 type AnomalyFilter = "all" | "point" | "contextual" | "none";
 
 function SpacecraftBadge({ spacecraft }: { spacecraft: Spacecraft }) {
-  const isSmap = spacecraft === "SMAP";
   return (
     <Badge
       variant="outline"
-      className={cn(
-        "px-1.5 py-0 text-[10px] font-semibold tracking-wide",
-        isSmap
-          ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
-          : "border-zinc-500/40 bg-zinc-500/10 text-zinc-400",
-      )}
+      className="border-border bg-muted/40 px-1.5 py-0 text-[10px] font-semibold tracking-wide text-muted-foreground"
     >
       {spacecraft}
     </Badge>
@@ -45,19 +39,19 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
   const anyError = channel.lstmRuns.some((r) => r.status === "error");
 
   const lstmClass = anyActive
-    ? "bg-amber-400"
+    ? "bg-muted-foreground"
     : anyDone
-      ? "bg-emerald-400"
+      ? "bg-emerald-500/80"
       : anyError
-        ? "bg-rose-500"
-        : "bg-zinc-600";
+        ? "bg-destructive"
+        : "bg-muted-foreground/50";
 
   return (
     <span className="flex items-center gap-1.5" aria-hidden>
       <span
         title="z-score baseline available"
         aria-label="Baseline status"
-        className={cn("h-1.5 w-1.5 rounded-full", channel.baseline ? "bg-emerald-400" : "bg-zinc-600")}
+        className={cn("h-1.5 w-1.5 rounded-full", channel.baseline ? "bg-emerald-500/80" : "bg-muted-foreground/50")}
       />
       <span
         title={
@@ -102,7 +96,7 @@ export function ChannelList() {
     <Card className="flex h-fit flex-col">
       <CardHeader className="gap-3 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Radar className="h-4 w-4 text-cyan-400" aria-hidden />
+          <Radar className="h-4 w-4 text-muted-foreground" aria-hidden />
           Channel Explorer
           {channels && (
             <span className="ml-auto font-mono text-xs font-normal tabular-nums text-muted-foreground">
@@ -156,7 +150,7 @@ export function ChannelList() {
           </div>
         ) : channelsQuery.isError ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
-            <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
             <p className="text-sm text-muted-foreground">
               Failed to load channels: {channelsQuery.error.message}
             </p>
@@ -203,7 +197,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
             className={cn(
               "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
               selected
-                ? "border-cyan-500/40 bg-cyan-500/10"
+                ? "border-foreground/40 bg-accent"
                 : "border-transparent hover:border-border hover:bg-accent",
             )}
           >
@@ -213,7 +207,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
               {ch.pointCount > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-rose-500/40 bg-rose-500/10 px-1.5 text-[10px] tabular-nums text-rose-400"
+                  className="border-destructive/40 bg-destructive/10 px-1.5 text-[10px] tabular-nums text-destructive"
                 >
                   {ch.pointCount} P
                 </Badge>
@@ -221,7 +215,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
               {ch.contextualCount > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-cyan-500/40 bg-cyan-500/10 px-1.5 text-[10px] tabular-nums text-cyan-400"
+                  className="border-border bg-muted/40 px-1.5 text-[10px] tabular-nums text-muted-foreground"
                 >
                   {ch.contextualCount} C
                 </Badge>

@@ -26,7 +26,6 @@ import { AggregateBars } from "@/components/charts/aggregate-bars";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { useResults, useStatus } from "@/hooks/use-mission-data";
 import type { Aggregate } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 function pct(v: number | null | undefined): string {
   return v === null || v === undefined ? "--" : `${(v * 100).toFixed(1)}%`;
@@ -46,19 +45,14 @@ function AggregateCard({
   note?: string;
 }) {
   return (
-    <Card className={cn(tone === "lstm" && "border-cyan-500/30")}>
+    <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           {icon}
           {title}
           <Badge
             variant="outline"
-            className={cn(
-              "ml-auto px-1.5 py-0 font-mono text-[10px]",
-              tone === "lstm"
-                ? "border-cyan-500/40 text-cyan-400"
-                : "border-zinc-500/40 text-zinc-400",
-            )}
+            className="ml-auto px-1.5 py-0 font-mono text-[10px] text-muted-foreground"
           >
             {tone === "lstm" ? "LSTM" : "z > 3σ"}
           </Badge>
@@ -74,26 +68,22 @@ function AggregateCard({
           <div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Precision
-                </p>
-                <p className="font-mono text-2xl font-semibold tabular-nums text-cyan-400">
+                <p className="text-xs text-muted-foreground">Precision</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums">
                   {pct(aggregate.precision)}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Recall
-                </p>
-                <p className="font-mono text-2xl font-semibold tabular-nums text-cyan-400">
+                <p className="text-xs text-muted-foreground">Recall</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums">
                   {pct(aggregate.recall)}
                 </p>
               </div>
             </div>
             <p className="mt-3 font-mono text-xs tabular-nums text-muted-foreground">
-              TP <span className="text-emerald-400">{aggregate.tp}</span> · FP{" "}
-              <span className="text-rose-400">{aggregate.fp}</span> · FN{" "}
-              <span className="text-amber-400">{aggregate.fn}</span>
+              TP <span className="text-foreground">{aggregate.tp}</span> · FP{" "}
+              <span className="text-destructive">{aggregate.fp}</span> · FN{" "}
+              <span className="text-destructive">{aggregate.fn}</span>
             </p>
           </div>
         ) : (
@@ -145,7 +135,8 @@ export function ResultsDashboard() {
     <section id="results" className="border-y border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
-          kicker="Results Dashboard"
+          index="03"
+          kicker="Results"
           title="Baseline vs LSTM, across the whole fleet"
           className="mb-6"
           description="Event-level precision and recall aggregated over every evaluated channel — grouped by spacecraft and anomaly class — plus the per-channel breakdown behind the numbers."
@@ -154,7 +145,7 @@ export function ResultsDashboard() {
         {resultsQuery.isError ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-              <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+              <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
               <p className="text-sm text-muted-foreground">
                 Failed to load results: {resultsQuery.error?.message}
               </p>
@@ -181,14 +172,14 @@ export function ResultsDashboard() {
             >
               <AggregateCard
                 title="z-score baseline"
-                icon={<Gauge className="h-4 w-4 text-zinc-400" aria-hidden />}
+                icon={<Gauge className="h-4 w-4 text-muted-foreground" aria-hidden />}
                 aggregate={results?.baseline ?? null}
                 tone="baseline"
                 note="Loading baseline aggregates…"
               />
               <AggregateCard
                 title="LSTM + dynamic threshold"
-                icon={<BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />}
+                icon={<BrainCircuit className="h-4 w-4 text-muted-foreground" aria-hidden />}
                 aggregate={results?.lstm ?? null}
                 tone="lstm"
                 note="Waiting for the first LSTM run to complete…"
@@ -271,12 +262,7 @@ export function ResultsDashboard() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className={cn(
-                                  "px-1.5 py-0 text-[10px]",
-                                  row.spacecraft === "SMAP"
-                                    ? "border-cyan-500/40 text-cyan-400"
-                                    : "border-zinc-500/40 text-zinc-400",
-                                )}
+                                className="px-1.5 py-0 text-[10px] text-muted-foreground"
                               >
                                 {row.spacecraft}
                               </Badge>
@@ -284,12 +270,7 @@ export function ResultsDashboard() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className={cn(
-                                  "px-1.5 py-0 text-[10px] uppercase",
-                                  row.model === "lstm"
-                                    ? "border-cyan-500/40 text-cyan-400"
-                                    : "border-zinc-500/40 text-zinc-400",
-                                )}
+                                className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                               >
                                 {row.model}
                               </Badge>
@@ -297,13 +278,13 @@ export function ResultsDashboard() {
                             <TableCell className="font-mono text-xs text-muted-foreground">
                               {row.preset}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm tabular-nums text-cyan-400">
+                            <TableCell className="text-right font-mono text-sm tabular-nums text-foreground">
                               {row.tp}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm tabular-nums text-rose-400">
+                            <TableCell className="text-right font-mono text-sm tabular-nums text-destructive">
                               {row.fp}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm tabular-nums text-amber-400">
+                            <TableCell className="text-right font-mono text-sm tabular-nums text-destructive">
                               {row.fn}
                             </TableCell>
                             <TableCell className="text-right font-mono text-sm tabular-nums">
@@ -322,7 +303,7 @@ export function ResultsDashboard() {
             </Card>
 
             {/* Resume line generator */}
-            <Card className="border-cyan-500/30">
+            <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Resume line</CardTitle>
                 <CardDescription>

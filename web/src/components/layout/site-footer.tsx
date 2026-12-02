@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Satellite } from "lucide-react";
 
 function MissionClock() {
   const [utc, setUtc] = useState<string | null>(null);
@@ -17,26 +16,31 @@ function MissionClock() {
 
   return (
     <span className="font-mono text-xs tabular-nums text-muted-foreground">
-      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />
       {utc ?? "--:--:--"} UTC
     </span>
   );
 }
 
+/*
+ * Armstrong footer (DESIGN.md section 6): a hairline sheet edge with the
+ * attribution line, the live UTC clock and the credit — nothing else.
+ */
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-background/80 backdrop-blur-md">
-      {/* Gradient hairline replaces the flat border (premium reskin, DESIGN.md
-          section 12): teal core warming to amber, fading at both ends. */}
-      <div aria-hidden className="hairline-gradient w-full" />
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Satellite className="h-3.5 w-3.5 text-cyan-400/80" aria-hidden />
+    <footer className="mt-auto border-t border-border bg-background">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] py-4 sm:flex-row sm:items-center sm:px-6">
+        <p className="flex items-baseline gap-2 text-xs text-muted-foreground">
+          <span className="font-display text-[13px] font-semibold text-foreground">
+            Armstrong
+          </span>
+          <span aria-hidden className="text-border">
+            |
+          </span>
           Telemetry: NASA JPL SMAP + MSL (Telemanom dataset) — Hundman et al. 2018
         </p>
         <div className="flex items-center gap-4">
           <MissionClock />
-          <span className="text-xs text-muted-foreground">Built with Next.js 16</span>
+          <span className="text-xs text-muted-foreground">mrshah-xo</span>
         </div>
       </div>
     </footer>

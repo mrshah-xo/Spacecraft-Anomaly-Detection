@@ -5,7 +5,12 @@ import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import type { EChartsOption } from "echarts";
 import type { Aggregate } from "@/lib/types";
-import { getChartTokens, tooltipStyle, SERIES_COLORS } from "./chart-theme";
+import {
+  getChartTokens,
+  tooltipStyle,
+  SERIES_COLORS,
+  type ChartTokens,
+} from "./chart-theme";
 
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
   ssr: false,
@@ -48,7 +53,13 @@ function seriesData(agg: Aggregate | null): BarDatum[] {
   }));
 }
 
-function barSeries(name: string, color: string, data: BarDatum[], isLstm: boolean) {
+/** Ink-step bars: the LSTM series is bright ink, the baseline is dim ink. */
+function barSeries(
+  name: string,
+  data: BarDatum[],
+  isLstm: boolean,
+  tokens: ChartTokens,
+) {
   return {
     name,
     type: "bar" as const,
@@ -62,11 +73,11 @@ function barSeries(name: string, color: string, data: BarDatum[], isLstm: boolea
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: SERIES_COLORS.cyan },
-              { offset: 1, color: SERIES_COLORS.cyanDeep },
+              { offset: 0, color: tokens.test },
+              { offset: 1, color: tokens.error },
             ],
           }
-        : "rgba(161,161,170,0.85)",
+        : tokens.train,
       borderRadius: [4, 4, 0, 0] as [number, number, number, number],
     },
     data,
@@ -142,7 +153,7 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
       },
       series: [
         {
-          ...barSeries("z-score baseline", SERIES_COLORS.zinc, seriesData(baseline), false),
+          ...barSeries("z-score baseline", seriesData(baseline), false, t),
           markLine: baseline
             ? {
                 symbol: "none",
@@ -152,14 +163,14 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
                   show: true,
                   position: "insideEndTop",
                   formatter: "Telemanom paper recall 80.0%",
-                  color: "#fb7185",
+                  color: "#c23a32",
                   fontSize: 10,
                 },
                 data: [{ yAxis: 0.8 }],
               }
             : undefined,
         },
-        barSeries(hasLstm ? "LSTM" : "LSTM (running)", SERIES_COLORS.cyan, seriesData(lstm), true),
+        barSeries(hasLstm ? "LSTM" : "LSTM (running)", seriesData(lstm), true, t),
       ],
     };
   }, [baseline, lstm, resolvedTheme]);

@@ -1,67 +1,47 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Activity,
-  AlertTriangle,
-  BrainCircuit,
-  Database,
-  ExternalLink,
-  Gauge,
-  LayoutGrid,
-  LineChart,
-  ShieldAlert,
-  SlidersHorizontal,
-  Target,
-  Waves,
-} from "lucide-react";
+import { AlertTriangle, Database, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/sections/section-heading";
+import { cn } from "@/lib/utils";
 
-const STEPS: Array<{ icon: React.ReactNode; title: string; body: string }> = [
+const STEPS: Array<{ title: string; body: string; keyStep?: boolean }> = [
   {
-    icon: <Waves className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Load & plot",
     body: "Read each channel's .npy train and test files and plot the raw telemetry — 81 channels with 25+ feature columns each.",
   },
   {
-    icon: <LayoutGrid className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Sliding windows, L steps",
     body: "Chunk each channel into windows of the last L steps across every feature column (L=250 in the paper).",
   },
   {
-    icon: <Gauge className="h-4 w-4 text-zinc-400" aria-hidden />,
     title: "z-score baseline",
     body: "Flag any raw value more than 3 standard deviations from the train mean — the simple bar the LSTM must beat.",
   },
   {
-    icon: <BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "One LSTM per channel",
     body: "A small 2-layer LSTM (80 units, dropout 0.3), trained only on normal telemetry, predicts the next value of the channel.",
   },
   {
-    icon: <Activity className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Smooth the errors",
     body: "EWMA smoothing (span 30) over |prediction − actual| so a single noisy step cannot trigger an alarm.",
   },
   {
-    icon: <SlidersHorizontal className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Dynamic threshold, no labels",
     body: "Scan z ∈ [2.5, 10] for the threshold that maximizes dropped sequences — picked without ever seeing test labels.",
+    keyStep: true,
   },
   {
-    icon: <ShieldAlert className="h-4 w-4 text-amber-400" aria-hidden />,
     title: "Prune false alarms",
     body: "Drop flagged sequences whose peak drops more than 13% from the smoothed error — this kills most false positives.",
   },
   {
-    icon: <Target className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Event-level evaluation",
     body: "A labeled anomaly counts as found if ANY flagged sequence overlaps it. Precision and recall are computed per event, not per point.",
   },
   {
-    icon: <LineChart className="h-4 w-4 text-amber-400" aria-hidden />,
     title: "Visualize",
     body: "Overlay predictions, errors, the threshold and flagged regions on the raw telemetry to eyeball every detection.",
   },
@@ -108,6 +88,7 @@ export function MethodSection() {
   return (
     <section id="method" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
+        index="02"
         kicker="Method"
         title="The detection pipeline, step by step"
         className="mb-6"
@@ -123,14 +104,18 @@ export function MethodSection() {
       >
         {STEPS.map((step, i) => (
           <li key={step.title} className="list-none">
-            <Card className="glow-hover h-full bg-card/70">
+            <Card
+              className={cn(
+                "h-full border-l-2 bg-card",
+                step.keyStep ? "border-l-destructive" : "border-l-foreground/20",
+              )}
+            >
               <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2.5 text-sm">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted/40 font-mono text-xs tabular-nums text-muted-foreground">
-                    {i + 1}
+                <CardTitle className="flex items-baseline gap-2.5 text-sm">
+                  <span className="font-mono text-sm tabular-nums text-destructive">
+                    {String(i + 1).padStart(2, "0")}.
                   </span>
-                  {step.icon}
-                  <span className="font-semibold">{step.title}</span>
+                  <span className="font-display font-semibold">{step.title}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
@@ -143,10 +128,10 @@ export function MethodSection() {
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_360px]">
         {/* Common mistakes */}
-        <Card className="border-amber-500/30">
+        <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <AlertTriangle className="h-4 w-4 text-amber-400" aria-hidden />
+              <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden />
               Common mistakes to avoid
             </CardTitle>
           </CardHeader>
@@ -154,7 +139,7 @@ export function MethodSection() {
             {MISTAKES.map((m) => (
               <div
                 key={m.title}
-                className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3.5"
+                className="rounded-lg border border-border bg-muted/30 p-3.5"
               >
                 <p className="text-sm font-semibold">{m.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{m.body}</p>
@@ -167,7 +152,7 @@ export function MethodSection() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Database className="h-4 w-4 text-cyan-400" aria-hidden />
+              <Database className="h-4 w-4 text-muted-foreground" aria-hidden />
               Dataset & references
             </CardTitle>
           </CardHeader>
@@ -179,7 +164,7 @@ export function MethodSection() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm text-cyan-400 underline-offset-4 hover:underline"
+                    className="flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm text-foreground underline-offset-4 hover:underline"
                   >
                     {link.label}
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />

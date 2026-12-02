@@ -60,12 +60,12 @@ const PRESETS: Array<{
 
 function statusIcon(status: string) {
   if (status === "done") {
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden />;
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500/80" aria-hidden />;
   }
   if (status === "error") {
-    return <XCircle className="h-4 w-4 shrink-0 text-rose-500" aria-hidden />;
+    return <XCircle className="h-4 w-4 shrink-0 text-destructive" aria-hidden />;
   }
-  return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-400" aria-hidden />;
+  return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />;
 }
 
 export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
@@ -101,7 +101,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Zap className="h-4 w-4 text-cyan-400" aria-hidden />
+            <Zap className="h-4 w-4 text-muted-foreground" aria-hidden />
             Run detection
             <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
               one LSTM per channel
@@ -125,7 +125,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   className={cn(
                     "min-h-11 rounded-lg border p-3 text-left transition-colors",
                     selected
-                      ? "border-cyan-500/50 bg-cyan-500/10"
+                      ? "border-foreground/40 bg-accent"
                       : "border-border hover:bg-accent",
                   )}
                 >
@@ -139,7 +139,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     {p.hint}
                   </span>
                   {p.warn && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] text-amber-400">
+                    <span className="mt-1 flex items-center gap-1 text-[11px] text-destructive">
                       <AlertTriangle className="h-3 w-3" aria-hidden />
                       {p.warn}
                     </span>
@@ -178,17 +178,17 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
           {/* Active run progress */}
           {activeRun && (
             <div
-              className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"
+              className="rounded-lg border border-border bg-muted/30 p-3"
               role="status"
               aria-live="polite"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-2 font-medium text-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" aria-hidden />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden />
                   {activeRun.stage || "Working"}
                   <Badge
                     variant="outline"
-                    className="border-amber-500/40 px-1.5 py-0 text-[10px] uppercase text-amber-400"
+                    className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                   >
                     {activeRun.preset}
                   </Badge>
@@ -211,7 +211,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Gauge className="h-4 w-4 text-zinc-400" aria-hidden />
+            <Gauge className="h-4 w-4 text-muted-foreground" aria-hidden />
             z-score baseline
             <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
               |x − μ| &gt; 3σ
@@ -225,9 +225,9 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                 [
                   ["P", channelItem.baseline.precision, "text-foreground"],
                   ["R", channelItem.baseline.recall, "text-foreground"],
-                  ["TP", channelItem.baseline.tp, "text-cyan-400"],
-                  ["FP", channelItem.baseline.fp, "text-rose-400"],
-                  ["FN", channelItem.baseline.fn, "text-amber-400"],
+                  ["TP", channelItem.baseline.tp, "text-foreground"],
+                  ["FP", channelItem.baseline.fp, "text-destructive"],
+                  ["FN", channelItem.baseline.fn, "text-destructive"],
                 ] as Array<[string, number, string]>
               ).map(([label, value, color]) => (
                 <div key={label} className="rounded-md bg-muted/40 px-1 py-2">
@@ -280,7 +280,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
                       selected
-                        ? "border-cyan-500/40 bg-cyan-500/10"
+                        ? "border-foreground/40 bg-accent"
                         : "border-transparent hover:border-border hover:bg-accent",
                     )}
                     aria-label={`LSTM run ${run.preset}, status ${run.status}`}

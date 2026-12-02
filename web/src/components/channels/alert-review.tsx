@@ -34,23 +34,23 @@ import type { AlertExplanation, AlertSeverity, AlertVerdict } from "@/lib/types"
 import { cn } from "@/lib/utils";
 
 const SEVERITY_STYLES: Record<AlertSeverity, { dot: string; text: string }> = {
-  critical: { dot: "bg-rose-500", text: "text-rose-400" },
-  high: { dot: "bg-orange-500", text: "text-orange-400" },
-  medium: { dot: "bg-amber-400", text: "text-amber-400" },
-  low: { dot: "bg-zinc-400", text: "text-zinc-400" },
+  critical: { dot: "bg-destructive", text: "text-destructive" },
+  high: { dot: "bg-destructive/80", text: "text-destructive" },
+  medium: { dot: "bg-destructive/60", text: "text-destructive/80" },
+  low: { dot: "bg-muted-foreground/50", text: "text-muted-foreground" },
 };
 
 const VERDICT_BADGE: Record<AlertVerdict, { className: string; label: string }> = {
   confirmed: {
-    className: "border-cyan-500/40 bg-cyan-500/10 text-cyan-400",
+    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500/80",
     label: "Confirmed",
   },
   "false-alarm": {
-    className: "border-rose-500/40 bg-rose-500/10 text-rose-400",
+    className: "border-destructive/40 bg-destructive/10 text-destructive",
     label: "False alarm",
   },
   missed: {
-    className: "border-amber-500/40 bg-amber-500/10 text-amber-400",
+    className: "border-destructive/40 bg-destructive/10 text-destructive",
     label: "Missed",
   },
 };
@@ -58,7 +58,7 @@ const VERDICT_BADGE: Record<AlertVerdict, { className: string; label: string }> 
 function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-border/70 bg-muted/30 px-2.5 py-2">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[10px] text-muted-foreground">{label}</p>
       <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
@@ -151,7 +151,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
     <div
       className={cn(
         "rounded-lg border transition-colors",
-        expanded ? "border-cyan-500/30 bg-cyan-500/[0.03]" : "border-border",
+        expanded ? "border-foreground/30 bg-muted/30" : "border-border",
       )}
     >
       {/* Collapsed header */}
@@ -169,15 +169,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           #{alert.index}
         </span>
         <VerdictChip verdict={alert.verdict} />
-        <Badge
-          variant="outline"
-          className={cn(
-            "px-1.5 py-0 text-[10px]",
-            alert.nature === "contextual"
-              ? "border-amber-500/40 text-amber-400"
-              : "border-cyan-500/40 text-cyan-400",
-          )}
-        >
+        <Badge variant="outline" className="px-1.5 py-0 text-[10px] text-muted-foreground">
           {alert.nature}
         </Badge>
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -197,12 +189,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
         {reviewStatus && (
           <Badge
             variant="outline"
-            className={cn(
-              "px-1.5 py-0 text-[10px]",
-              reviewStatus === "acknowledged"
-                ? "border-cyan-500/40 text-cyan-400"
-                : "border-zinc-500/40 text-zinc-400",
-            )}
+            className="px-1.5 py-0 text-[10px] text-muted-foreground"
           >
             {reviewStatus === "acknowledged" ? "acknowledged" : "dismissed"}
           </Badge>
@@ -231,14 +218,14 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           <ul className="space-y-1.5" aria-label="Quantitative evidence">
             {alert.evidence.map((ev, i) => (
               <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
                 <span>{ev}</span>
               </li>
             ))}
           </ul>
 
           <div className="rounded-md border border-border/70 bg-muted/20 p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
               <ScanSearch className="h-3 w-3" aria-hidden />
               Deterministic summary
             </p>
@@ -246,8 +233,8 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           </div>
 
           {narrative && (
-            <div className="rounded-md border border-cyan-500/30 bg-cyan-500/[0.05] p-3">
-              <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
+            <div className="rounded-md border border-border bg-muted/30 p-3">
+              <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
                 <Sparkles className="h-3 w-3" aria-hidden />
                 AI incident note
                 {narrativeAt && (
@@ -273,7 +260,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
               {pendingKey === `alert:${alert.index}` ? (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <Bot className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
+                <Bot className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               )}
               AI incident note
             </Button>
@@ -296,7 +283,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
                   onClick={() => setReviewStatus(runId, alert.index, "acknowledged")}
                   aria-label={`Acknowledge alert ${alert.index}`}
                 >
-                  <CheckCheck className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
+                  <CheckCheck className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                   Acknowledge
                 </Button>
                 <Button
@@ -306,7 +293,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
                   onClick={() => setReviewStatus(runId, alert.index, "dismissed")}
                   aria-label={`Dismiss alert ${alert.index}`}
                 >
-                  <XCircle className="mr-2 h-3.5 w-3.5 text-zinc-400" aria-hidden />
+                  <XCircle className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                   Dismiss
                 </Button>
               </>
@@ -375,7 +362,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          <ScanSearch className="h-4 w-4 text-cyan-400" aria-hidden />
+          <ScanSearch className="h-4 w-4 text-muted-foreground" aria-hidden />
           Explainable alerts
           <Badge variant="outline" className="px-1.5 py-0 text-[10px] uppercase text-muted-foreground">
             {model}
@@ -392,7 +379,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
               {logPending ? (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <FileText className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
+                <FileText className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
               )}
               AI mission log
             </Button>
@@ -406,8 +393,8 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
       <CardContent className="space-y-3">
         {/* Mission log output */}
         {logText && (
-          <div className="rounded-md border border-cyan-500/30 bg-cyan-500/[0.05] p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
+          <div className="rounded-md border border-border bg-muted/30 p-3">
+            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
               <Sparkles className="h-3 w-3" aria-hidden />
               AI mission log — run {runId.slice(0, 8)}
               {logAt && (
@@ -422,7 +409,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
 
         {alertsQuery.isError ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
             <p className="text-sm text-muted-foreground">
               Failed to load alerts: {alertsQuery.error?.message}
             </p>

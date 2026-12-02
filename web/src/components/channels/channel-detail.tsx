@@ -63,9 +63,9 @@ function RunErrorAlert({ run }: { run: RunDetail }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-4"
+      className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
       <div>
         <p className="text-sm font-medium text-foreground">Detection run failed</p>
         <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -121,7 +121,7 @@ export function ChannelDetail() {
       <Card className="flex min-h-[420px] items-center justify-center">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-muted/40">
-            <Radar className="h-5 w-5 text-cyan-400" aria-hidden />
+            <Radar className="h-5 w-5 text-muted-foreground" aria-hidden />
           </span>
           <p className="text-base font-medium">Select a channel to explore</p>
           <p className="max-w-xs text-sm text-muted-foreground">
@@ -148,7 +148,7 @@ export function ChannelDetail() {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-          <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+          <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
           <p className="text-sm text-muted-foreground">
             Failed to load channel {selectedId}:{" "}
             {detailQuery.error?.message ?? "not found"}
@@ -184,7 +184,7 @@ export function ChannelDetail() {
       detectionBody = (
         <div className="space-y-3">
           <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <BrainCircuit className="h-4 w-4 text-amber-400" aria-hidden />
+            <BrainCircuit className="h-4 w-4 text-muted-foreground" aria-hidden />
             {run.stage || "Training"} — {Math.round(run.progress * 100)}%. Charts load
             automatically when the run completes.
           </p>
@@ -212,18 +212,18 @@ export function ChannelDetail() {
           />
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <LineChart className="h-4 w-4 text-amber-400" aria-hidden />
+              <LineChart className="h-4 w-4 text-muted-foreground" aria-hidden />
               Detection overlay — test telemetry vs LSTM prediction
             </p>
             <DetectionChart detail={detail} series={lstmSeries} />
             <p className="mt-2 text-xs text-muted-foreground">
-              Rose regions: expert-labeled anomalies. Amber regions: sequences the
+              Red regions: expert-labeled anomalies. Gray regions: sequences the
               detector flagged (thresholded, pruned).
             </p>
           </div>
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
+              <Activity className="h-4 w-4 text-muted-foreground" aria-hidden />
               Smoothed error vs dynamic threshold
             </p>
             <ErrorChart detail={detail} series={lstmSeries} />
@@ -274,14 +274,14 @@ export function ChannelDetail() {
           />
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Gauge className="h-4 w-4 text-zinc-400" aria-hidden />
+              <Gauge className="h-4 w-4 text-muted-foreground" aria-hidden />
               Baseline detection overlay — flag |x − μ| &gt; 3σ
             </p>
             <DetectionChart detail={detail} series={baselineSeries} />
           </div>
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
+              <Activity className="h-4 w-4 text-muted-foreground" aria-hidden />
               z-score signal vs fixed threshold
             </p>
             <ErrorChart detail={detail} series={baselineSeries} />
@@ -297,7 +297,7 @@ export function ChannelDetail() {
     } else if (baselineSeriesQuery.isError) {
       detectionBody = (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <AlertTriangle className="h-5 w-5 text-rose-500" aria-hidden />
+          <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden />
           <p className="text-sm text-muted-foreground">
             Failed to load baseline series: {baselineSeriesQuery.error?.message}
           </p>
@@ -324,18 +324,14 @@ export function ChannelDetail() {
       <Card>
         <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-6">
           <span className="flex items-center gap-2.5">
-            <Satellite className="h-4 w-4 text-cyan-400" aria-hidden />
+            <Satellite className="h-4 w-4 text-muted-foreground" aria-hidden />
             <span className="font-mono text-lg font-semibold tracking-tight">
               {channel.id}
             </span>
           </span>
           <Badge
             variant="outline"
-            className={
-              channel.spacecraft === "SMAP"
-                ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
-                : "border-amber-500/40 bg-amber-500/10 text-amber-400"
-            }
+            className="border-border bg-muted/40 text-muted-foreground"
           >
             {channel.spacecraft}
           </Badge>
@@ -346,7 +342,7 @@ export function ChannelDetail() {
             {channel.pointCount > 0 && (
               <Badge
                 variant="outline"
-                className="border-rose-500/40 bg-rose-500/10 text-rose-400"
+                className="border-destructive/40 bg-destructive/10 text-destructive"
               >
                 {channel.pointCount} point anomal{channel.pointCount === 1 ? "y" : "ies"}
               </Badge>
@@ -354,7 +350,7 @@ export function ChannelDetail() {
             {channel.contextualCount > 0 && (
               <Badge
                 variant="outline"
-                className="border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
+                className="border-border bg-muted/40 text-muted-foreground"
               >
                 {channel.contextualCount} contextual
               </Badge>
@@ -370,7 +366,7 @@ export function ChannelDetail() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
+            <Activity className="h-4 w-4 text-muted-foreground" aria-hidden />
             Raw telemetry
           </CardTitle>
         </CardHeader>
@@ -378,7 +374,7 @@ export function ChannelDetail() {
           <TelemetryChart detail={detail} />
           <p className="mt-2 text-xs text-muted-foreground">
             Train window (dim) used to fit scaling and the LSTM; test window (bright)
-            holds the evaluation data. Rose regions mark expert-labeled anomalies.
+            holds the evaluation data. Red regions mark expert-labeled anomalies.
           </p>
         </CardContent>
       </Card>
@@ -394,7 +390,7 @@ export function ChannelDetail() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex flex-wrap items-center gap-3 text-base">
-            <BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />
+            <BrainCircuit className="h-4 w-4 text-muted-foreground" aria-hidden />
             Detection results
             <Tabs
               value={detectionView}
