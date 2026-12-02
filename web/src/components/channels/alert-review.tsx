@@ -42,7 +42,7 @@ const SEVERITY_STYLES: Record<AlertSeverity, { dot: string; text: string }> = {
 
 const VERDICT_BADGE: Record<AlertVerdict, { className: string; label: string }> = {
   confirmed: {
-    className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+    className: "border-cyan-500/40 bg-cyan-500/10 text-cyan-400",
     label: "Confirmed",
   },
   "false-alarm": {
@@ -151,7 +151,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
     <div
       className={cn(
         "rounded-lg border transition-colors",
-        expanded ? "border-emerald-500/30 bg-emerald-500/[0.03]" : "border-border",
+        expanded ? "border-cyan-500/30 bg-cyan-500/[0.03]" : "border-border",
       )}
     >
       {/* Collapsed header */}
@@ -174,8 +174,8 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           className={cn(
             "px-1.5 py-0 text-[10px]",
             alert.nature === "contextual"
-              ? "border-violet-500/40 text-violet-400"
-              : "border-sky-500/40 text-sky-400",
+              ? "border-amber-500/40 text-amber-400"
+              : "border-cyan-500/40 text-cyan-400",
           )}
         >
           {alert.nature}
@@ -200,7 +200,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
             className={cn(
               "px-1.5 py-0 text-[10px]",
               reviewStatus === "acknowledged"
-                ? "border-emerald-500/40 text-emerald-400"
+                ? "border-cyan-500/40 text-cyan-400"
                 : "border-zinc-500/40 text-zinc-400",
             )}
           >
@@ -246,8 +246,8 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           </div>
 
           {narrative && (
-            <div className="rounded-md border border-emerald-500/30 bg-emerald-500/[0.05] p-3">
-              <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+            <div className="rounded-md border border-cyan-500/30 bg-cyan-500/[0.05] p-3">
+              <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
                 <Sparkles className="h-3 w-3" aria-hidden />
                 AI incident note
                 {narrativeAt && (
@@ -273,7 +273,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
               {pendingKey === `alert:${alert.index}` ? (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <Bot className="mr-2 h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                <Bot className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
               )}
               AI incident note
             </Button>
@@ -296,7 +296,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
                   onClick={() => setReviewStatus(runId, alert.index, "acknowledged")}
                   aria-label={`Acknowledge alert ${alert.index}`}
                 >
-                  <CheckCheck className="mr-2 h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                  <CheckCheck className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
                   Acknowledge
                 </Button>
                 <Button
@@ -375,7 +375,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          <ScanSearch className="h-4 w-4 text-emerald-400" aria-hidden />
+          <ScanSearch className="h-4 w-4 text-cyan-400" aria-hidden />
           Explainable alerts
           <Badge variant="outline" className="px-1.5 py-0 text-[10px] uppercase text-muted-foreground">
             {model}
@@ -392,7 +392,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
               {logPending ? (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
               ) : (
-                <FileText className="mr-2 h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                <FileText className="mr-2 h-3.5 w-3.5 text-cyan-400" aria-hidden />
               )}
               AI mission log
             </Button>
@@ -406,8 +406,8 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
       <CardContent className="space-y-3">
         {/* Mission log output */}
         {logText && (
-          <div className="rounded-md border border-emerald-500/30 bg-emerald-500/[0.05] p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="rounded-md border border-cyan-500/30 bg-cyan-500/[0.05] p-3">
+            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
               <Sparkles className="h-3 w-3" aria-hidden />
               AI mission log — run {runId.slice(0, 8)}
               {logAt && (

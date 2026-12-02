@@ -121,7 +121,7 @@ export function ChannelDetail() {
       <Card className="flex min-h-[420px] items-center justify-center">
         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-muted/40">
-            <Radar className="h-5 w-5 text-emerald-400" aria-hidden />
+            <Radar className="h-5 w-5 text-cyan-400" aria-hidden />
           </span>
           <p className="text-base font-medium">Select a channel to explore</p>
           <p className="max-w-xs text-sm text-muted-foreground">
@@ -223,7 +223,7 @@ export function ChannelDetail() {
           </div>
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Activity className="h-4 w-4 text-violet-400" aria-hidden />
+              <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
               Smoothed error vs dynamic threshold
             </p>
             <ErrorChart detail={detail} series={lstmSeries} />
@@ -281,7 +281,7 @@ export function ChannelDetail() {
           </div>
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Activity className="h-4 w-4 text-violet-400" aria-hidden />
+              <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
               z-score signal vs fixed threshold
             </p>
             <ErrorChart detail={detail} series={baselineSeries} />
@@ -324,7 +324,7 @@ export function ChannelDetail() {
       <Card>
         <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-6">
           <span className="flex items-center gap-2.5">
-            <Satellite className="h-4 w-4 text-emerald-400" aria-hidden />
+            <Satellite className="h-4 w-4 text-cyan-400" aria-hidden />
             <span className="font-mono text-lg font-semibold tracking-tight">
               {channel.id}
             </span>
@@ -333,7 +333,7 @@ export function ChannelDetail() {
             variant="outline"
             className={
               channel.spacecraft === "SMAP"
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
                 : "border-amber-500/40 bg-amber-500/10 text-amber-400"
             }
           >
@@ -354,7 +354,7 @@ export function ChannelDetail() {
             {channel.contextualCount > 0 && (
               <Badge
                 variant="outline"
-                className="border-violet-500/40 bg-violet-500/10 text-violet-400"
+                className="border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
               >
                 {channel.contextualCount} contextual
               </Badge>
@@ -370,7 +370,7 @@ export function ChannelDetail() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Activity className="h-4 w-4 text-emerald-400" aria-hidden />
+            <Activity className="h-4 w-4 text-cyan-400" aria-hidden />
             Raw telemetry
           </CardTitle>
         </CardHeader>
@@ -394,7 +394,7 @@ export function ChannelDetail() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex flex-wrap items-center gap-3 text-base">
-            <BrainCircuit className="h-4 w-4 text-emerald-400" aria-hidden />
+            <BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />
             Detection results
             <Tabs
               value={detectionView}

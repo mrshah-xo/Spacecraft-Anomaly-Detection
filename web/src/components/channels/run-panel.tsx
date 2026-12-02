@@ -60,7 +60,7 @@ const PRESETS: Array<{
 
 function statusIcon(status: string) {
   if (status === "done") {
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden />;
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden />;
   }
   if (status === "error") {
     return <XCircle className="h-4 w-4 shrink-0 text-rose-500" aria-hidden />;
@@ -101,7 +101,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Zap className="h-4 w-4 text-emerald-400" aria-hidden />
+            <Zap className="h-4 w-4 text-cyan-400" aria-hidden />
             Run detection
             <span className="ml-auto font-mono text-[11px] font-normal text-muted-foreground">
               one LSTM per channel
@@ -125,7 +125,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   className={cn(
                     "min-h-11 rounded-lg border p-3 text-left transition-colors",
                     selected
-                      ? "border-emerald-500/50 bg-emerald-500/10"
+                      ? "border-cyan-500/50 bg-cyan-500/10"
                       : "border-border hover:bg-accent",
                   )}
                 >
@@ -225,7 +225,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                 [
                   ["P", channelItem.baseline.precision, "text-foreground"],
                   ["R", channelItem.baseline.recall, "text-foreground"],
-                  ["TP", channelItem.baseline.tp, "text-emerald-400"],
+                  ["TP", channelItem.baseline.tp, "text-cyan-400"],
                   ["FP", channelItem.baseline.fp, "text-rose-400"],
                   ["FN", channelItem.baseline.fn, "text-amber-400"],
                 ] as Array<[string, number, string]>
@@ -280,7 +280,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
                       selected
-                        ? "border-emerald-500/40 bg-emerald-500/10"
+                        ? "border-cyan-500/40 bg-cyan-500/10"
                         : "border-transparent hover:border-border hover:bg-accent",
                     )}
                     aria-label={`LSTM run ${run.preset}, status ${run.status}`}

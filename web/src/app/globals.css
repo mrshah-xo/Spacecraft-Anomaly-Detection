@@ -37,99 +37,108 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
-  --radius: 0.625rem;
-  /* light mode: zinc neutrals, emerald primary */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.205 0.006 285.885);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0.006 285.885);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0.006 285.885);
-  --primary: oklch(0.596 0.145 163.225);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.205 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.205 0.006 285.885);
-  --destructive: oklch(0.586 0.253 17.585);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.696 0.17 162.48);
-  --chart-1: oklch(0.696 0.17 162.48);
-  --chart-2: oklch(0.828 0.189 84.429);
-  --chart-3: oklch(0.606 0.25 292.717);
-  --chart-4: oklch(0.645 0.246 16.439);
-  --chart-5: oklch(0.705 0.015 286.067);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.205 0.006 285.885);
-  --sidebar-primary: oklch(0.596 0.145 163.225);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.205 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.696 0.17 162.48);
-  --scrollbar-thumb: oklch(0.552 0.016 285.938 / 0.35);
-  --scrollbar-thumb-hover: oklch(0.552 0.016 285.938 / 0.6);
+  /*
+   * Direction A "Mission Console" — daylight (light) mode.
+   * docs/DESIGN.md section 2.2 is the source of truth for these values.
+   * Slate workspace, white panels, dark-cyan primary; amber caution,
+   * red reserved for anomalies, green reserved for healthy states.
+   */
+  --radius: 0.25rem;
+  --background: #f2f4f6;
+  --foreground: #1f2937;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
+  --primary: #0e7c8c;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf0;
+  --secondary-foreground: #1f2937;
+  --muted: #e8ecf0;
+  --muted-foreground: #5b6670;
+  --accent: #e8ecf0;
+  --accent-foreground: #1f2937;
+  --destructive: #c0362c;
+  --destructive-foreground: #faf9f5;
+  --border: #dce1e6;
+  --input: #d0d7dd;
+  --ring: rgba(14, 124, 140, 0.5);
+  --chart-1: #0e7c8c;
+  --chart-2: #96650d;
+  --chart-3: #64748b;
+  --chart-4: #c0362c;
+  --chart-5: #94a3b8;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2937;
+  --sidebar-primary: #0e7c8c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8ecf0;
+  --sidebar-accent-foreground: #1f2937;
+  --sidebar-border: #dce1e6;
+  --sidebar-ring: rgba(14, 124, 140, 0.5);
+  --scrollbar-thumb: rgba(91, 102, 112, 0.35);
+  --scrollbar-thumb-hover: rgba(91, 102, 112, 0.6);
   /* chart chrome (light) */
-  --chart-axis: oklch(0.922 0.004 286.32);
-  --chart-splitline: rgba(9, 9, 11, 0.06);
-  --chart-text: oklch(0.552 0.016 285.938);
+  --chart-axis: #e3e7eb;
+  --chart-splitline: rgba(31, 41, 55, 0.06);
+  --chart-text: #5b6670;
   --chart-tooltip-bg: rgba(255, 255, 255, 0.96);
-  --chart-tooltip-border: rgba(9, 9, 11, 0.12);
+  --chart-tooltip-border: #dce1e6;
 }
 
 .dark {
-  /* dark mode: near-black mission-control surfaces (zinc-950 / zinc-900) */
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.765 0.177 163.223);
-  --primary-foreground: oklch(0.141 0.005 285.823);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.967 0.001 286.375);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.967 0.001 286.375);
-  --destructive: oklch(0.645 0.246 16.439);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.765 0.177 163.223 / 0.5);
-  --chart-1: oklch(0.765 0.177 163.223);
-  --chart-2: oklch(0.828 0.189 84.429);
-  --chart-3: oklch(0.702 0.183 293.541);
-  --chart-4: oklch(0.645 0.246 16.439);
-  --chart-5: oklch(0.705 0.015 286.067);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.765 0.177 163.223);
-  --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.967 0.001 286.375);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.765 0.177 163.223 / 0.5);
-  --scrollbar-thumb: oklch(1 0 0 / 0.12);
-  --scrollbar-thumb-hover: oklch(1 0 0 / 0.22);
+  /*
+   * Direction A "Mission Console" — control-room (dark) mode, default.
+   * docs/DESIGN.md section 2.1 is the source of truth for these values.
+   * Deep navy surfaces, hairline borders, cyan navigation/telemetry.
+   */
+  --background: #0b131e;
+  --foreground: #d6dee8;
+  --card: #101b2a;
+  --card-foreground: #d6dee8;
+  --popover: #0e1826;
+  --popover-foreground: #d6dee8;
+  --primary: #4cc9d4;
+  --primary-foreground: #0b131e;
+  --secondary: #152233;
+  --secondary-foreground: #d6dee8;
+  --muted: #152233;
+  --muted-foreground: #8ca0b3;
+  --accent: #152233;
+  --accent-foreground: #d6dee8;
+  --destructive: #e35d5d;
+  --destructive-foreground: #faf9f5;
+  --border: rgba(148, 163, 184, 0.14);
+  --input: rgba(148, 163, 184, 0.18);
+  --ring: rgba(76, 201, 212, 0.5);
+  --chart-1: #4cc9d4;
+  --chart-2: #d9a03f;
+  --chart-3: #94a3b8;
+  --chart-4: #e35d5d;
+  --chart-5: #64748b;
+  --sidebar: #101b2a;
+  --sidebar-foreground: #d6dee8;
+  --sidebar-primary: #4cc9d4;
+  --sidebar-primary-foreground: #0b131e;
+  --sidebar-accent: #152233;
+  --sidebar-accent-foreground: #d6dee8;
+  --sidebar-border: rgba(148, 163, 184, 0.14);
+  --sidebar-ring: rgba(76, 201, 212, 0.5);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.18);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.32);
   /* chart chrome (dark) */
-  --chart-axis: #27272a;
-  --chart-splitline: rgba(255, 255, 255, 0.06);
-  --chart-text: #a1a1aa;
-  --chart-tooltip-bg: rgba(24, 24, 27, 0.95);
-  --chart-tooltip-border: rgba(255, 255, 255, 0.12);
+  --chart-axis: #1c2a3a;
+  --chart-splitline: rgba(148, 163, 184, 0.08);
+  --chart-text: #8ca0b3;
+  --chart-tooltip-bg: rgba(14, 24, 38, 0.95);
+  --chart-tooltip-border: rgba(148, 163, 184, 0.2);
 }
 
 @layer base {
@@ -143,7 +152,7 @@
     @apply bg-background text-foreground;
   }
   ::selection {
-    background: oklch(0.765 0.177 163.223 / 0.3);
+    background: rgba(76, 201, 212, 0.3);
   }
   section[id] {
     scroll-margin-top: 4.5rem;
@@ -182,10 +191,10 @@
   outline: none;
 }
 
-/* Subtle scanline texture for the hero backdrop */
+/* Subtle grid texture for the hero backdrop (console panel lattice) */
 .mission-grid {
   background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
 }

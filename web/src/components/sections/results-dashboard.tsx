@@ -45,7 +45,7 @@ function AggregateCard({
   note?: string;
 }) {
   return (
-    <Card className={cn(tone === "lstm" && "border-emerald-500/30")}>
+    <Card className={cn(tone === "lstm" && "border-cyan-500/30")}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           {icon}
@@ -55,7 +55,7 @@ function AggregateCard({
             className={cn(
               "ml-auto px-1.5 py-0 font-mono text-[10px]",
               tone === "lstm"
-                ? "border-emerald-500/40 text-emerald-400"
+                ? "border-cyan-500/40 text-cyan-400"
                 : "border-zinc-500/40 text-zinc-400",
             )}
           >
@@ -76,7 +76,7 @@ function AggregateCard({
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
                   Precision
                 </p>
-                <p className="font-mono text-2xl font-semibold tabular-nums text-emerald-400">
+                <p className="font-mono text-2xl font-semibold tabular-nums text-cyan-400">
                   {pct(aggregate.precision)}
                 </p>
               </div>
@@ -84,7 +84,7 @@ function AggregateCard({
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
                   Recall
                 </p>
-                <p className="font-mono text-2xl font-semibold tabular-nums text-emerald-400">
+                <p className="font-mono text-2xl font-semibold tabular-nums text-cyan-400">
                   {pct(aggregate.recall)}
                 </p>
               </div>
@@ -144,7 +144,7 @@ export function ResultsDashboard() {
     <section id="results" className="border-y border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
             Results Dashboard
           </p>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -194,7 +194,7 @@ export function ResultsDashboard() {
               />
               <AggregateCard
                 title="LSTM + dynamic threshold"
-                icon={<BrainCircuit className="h-4 w-4 text-emerald-400" aria-hidden />}
+                icon={<BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />}
                 aggregate={results?.lstm ?? null}
                 tone="lstm"
                 note="Waiting for the first LSTM run to complete…"
@@ -280,8 +280,8 @@ export function ResultsDashboard() {
                                 className={cn(
                                   "px-1.5 py-0 text-[10px]",
                                   row.spacecraft === "SMAP"
-                                    ? "border-emerald-500/40 text-emerald-400"
-                                    : "border-amber-500/40 text-amber-400",
+                                    ? "border-cyan-500/40 text-cyan-400"
+                                    : "border-zinc-500/40 text-zinc-400",
                                 )}
                               >
                                 {row.spacecraft}
@@ -293,7 +293,7 @@ export function ResultsDashboard() {
                                 className={cn(
                                   "px-1.5 py-0 text-[10px] uppercase",
                                   row.model === "lstm"
-                                    ? "border-emerald-500/40 text-emerald-400"
+                                    ? "border-cyan-500/40 text-cyan-400"
                                     : "border-zinc-500/40 text-zinc-400",
                                 )}
                               >
@@ -303,7 +303,7 @@ export function ResultsDashboard() {
                             <TableCell className="font-mono text-xs text-muted-foreground">
                               {row.preset}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-sm tabular-nums text-emerald-400">
+                            <TableCell className="text-right font-mono text-sm tabular-nums text-cyan-400">
                               {row.tp}
                             </TableCell>
                             <TableCell className="text-right font-mono text-sm tabular-nums text-rose-400">
@@ -328,7 +328,7 @@ export function ResultsDashboard() {
             </Card>
 
             {/* Resume line generator */}
-            <Card className="border-emerald-500/30">
+            <Card className="border-cyan-500/30">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Resume line</CardTitle>
                 <CardDescription>

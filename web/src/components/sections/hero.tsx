@@ -53,7 +53,7 @@ function StatCard({
 function ReferenceStrip({ loading }: { loading: boolean }) {
   const items = [
     {
-      icon: <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden />,
+      icon: <Sparkles className="h-3.5 w-3.5 text-cyan-400" aria-hidden />,
       title: "Telemanom LSTM (paper)",
       value: "87.5% P · 80.0% R",
     },
@@ -71,7 +71,7 @@ function ReferenceStrip({ loading }: { loading: boolean }) {
   return (
     <div className="rounded-xl border border-border bg-card/50 p-4 sm:p-5">
       <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+        <Sparkles className="h-3.5 w-3.5 text-cyan-400" aria-hidden />
         Reference results — Hundman et al. 2018 (NASA JPL)
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -109,14 +109,14 @@ export function Hero() {
           >
           <Badge
             variant="outline"
-            className="mb-4 gap-1.5 border-emerald-500/40 bg-emerald-500/10 font-mono text-[10px] uppercase tracking-wider text-emerald-400"
+            className="mb-4 gap-1.5 border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400"
           >
             <Satellite className="h-3 w-3" aria-hidden />
             NASA SMAP + MSL · Telemanom dataset
           </Badge>
           <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
             Predict normal telemetry.{" "}
-            <span className="text-emerald-400">Flag where reality stops matching.</span>
+            <span className="text-cyan-400">Flag where reality stops matching.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             A per-channel LSTM trained only on <span className="text-foreground">normal</span>{" "}
@@ -172,7 +172,7 @@ export function Hero() {
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
-              icon={<Satellite className="h-4 w-4 text-emerald-400" aria-hidden />}
+              icon={<Satellite className="h-4 w-4 text-cyan-400" aria-hidden />}
               value={d ? String(d.channels) : "--"}
               label="Channels"
               sub="real telemetry streams"
@@ -186,7 +186,7 @@ export function Hero() {
               loading={isLoading}
             />
             <StatCard
-              icon={<Waves className="h-4 w-4 text-violet-400" aria-hidden />}
+              icon={<Waves className="h-4 w-4 text-cyan-400" aria-hidden />}
               value={d ? `${d.point} + ${d.contextual}` : "--"}
               label="Point + contextual"
               sub="by anomaly class"

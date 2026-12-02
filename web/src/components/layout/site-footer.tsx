@@ -28,7 +28,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-border bg-background">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Satellite className="h-3.5 w-3.5 text-emerald-400/80" aria-hidden />
+          <Satellite className="h-3.5 w-3.5 text-cyan-400/80" aria-hidden />
           Telemetry: NASA JPL SMAP + MSL (Telemanom dataset) — Hundman et al. 2018
         </p>
         <div className="flex items-center gap-4">

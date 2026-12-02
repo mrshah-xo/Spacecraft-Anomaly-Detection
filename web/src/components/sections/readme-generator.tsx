@@ -168,7 +168,7 @@ export function ReadmeGenerator() {
         transition={{ duration: 0.3, ease: "easeOut" }}
       >
         <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
             README Generator
           </p>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -184,7 +184,7 @@ export function ReadmeGenerator() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-              <FileText className="h-4 w-4 text-emerald-400" aria-hidden />
+              <FileText className="h-4 w-4 text-cyan-400" aria-hidden />
               README.md
               <span className="ml-auto flex flex-wrap gap-2">
                 <Button

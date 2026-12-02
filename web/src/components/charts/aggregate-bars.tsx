@@ -62,8 +62,8 @@ function barSeries(name: string, color: string, data: BarDatum[], isLstm: boolea
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: SERIES_COLORS.emerald },
-              { offset: 1, color: SERIES_COLORS.emeraldDeep },
+              { offset: 0, color: SERIES_COLORS.cyan },
+              { offset: 1, color: SERIES_COLORS.cyanDeep },
             ],
           }
         : "rgba(161,161,170,0.85)",
@@ -159,7 +159,7 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
               }
             : undefined,
         },
-        barSeries(hasLstm ? "LSTM" : "LSTM (running)", SERIES_COLORS.emerald, seriesData(lstm), true),
+        barSeries(hasLstm ? "LSTM" : "LSTM (running)", SERIES_COLORS.cyan, seriesData(lstm), true),
       ],
     };
   }, [baseline, lstm, resolvedTheme]);

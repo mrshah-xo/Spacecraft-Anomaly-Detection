@@ -69,8 +69,8 @@ function SummaryChip({
       onClick={onClick}
       className={cn(
         "flex min-h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-left transition-colors",
-        onClick && "hover:border-emerald-500/40 hover:bg-accent",
-        active && "border-emerald-500/50 bg-emerald-500/10",
+        onClick && "hover:border-cyan-500/40 hover:bg-accent",
+        active && "border-cyan-500/50 bg-cyan-500/10",
       )}
       aria-label={`${label}: ${value}`}
     >
@@ -123,7 +123,7 @@ export function AlertFeed() {
     <section id="alerts" className="scroll-mt-16">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mb-6 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
             Alert Review Board
           </p>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -177,7 +177,7 @@ export function AlertFeed() {
               <SummaryChip
                 label="confirmed"
                 value={summary?.confirmed ?? 0}
-                className="border-emerald-500/30"
+                className="border-cyan-500/30"
                 onClick={() =>
                   setVerdictFilter((v) => (v === "confirmed" ? "all" : "confirmed"))
                 }
@@ -344,8 +344,8 @@ export function AlertFeed() {
                                 className={cn(
                                   "px-1.5 py-0 text-[10px]",
                                   a.spacecraft === "SMAP"
-                                    ? "border-emerald-500/40 text-emerald-400"
-                                    : "border-amber-500/40 text-amber-400",
+                                    ? "border-cyan-500/40 text-cyan-400"
+                                    : "border-zinc-500/40 text-zinc-400",
                                 )}
                               >
                                 {a.spacecraft}
@@ -357,7 +357,7 @@ export function AlertFeed() {
                                 className={cn(
                                   "px-1.5 py-0 text-[10px] uppercase",
                                   a.model === "lstm"
-                                    ? "border-emerald-500/40 text-emerald-400"
+                                    ? "border-cyan-500/40 text-cyan-400"
                                     : "border-zinc-500/40 text-zinc-400",
                                 )}
                               >
@@ -375,8 +375,8 @@ export function AlertFeed() {
                                 className={cn(
                                   "text-xs",
                                   a.nature === "contextual"
-                                    ? "text-violet-400"
-                                    : "text-sky-400",
+                                    ? "text-amber-400"
+                                    : "text-cyan-400",
                                 )}
                               >
                                 {a.nature}

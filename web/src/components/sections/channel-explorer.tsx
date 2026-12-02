@@ -7,7 +7,7 @@ export function ChannelExplorer() {
   return (
     <section id="channels" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-6 max-w-2xl">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
           Channel Explorer
         </p>
         <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">

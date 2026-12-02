@@ -24,35 +24,38 @@ export const SERIES_COLORS = {
   amber: "#fbbf24",
   /** anomalies, threshold lines */
   rose: "#f43f5e",
-  /** success / LSTM aggregate */
-  emerald: "#34d399",
-  emeraldDeep: "#10b981",
+  /** success / healthy states (green, reserved per DESIGN.md 2.3) */
+  green: "#34d399",
+  greenDeep: "#10b981",
+  /** model / telemetry accent (cyan, reserved per DESIGN.md 2.3) */
+  cyan: "#4cc9d4",
+  cyanDeep: "#22a5b5",
   /** baseline aggregate bars */
   zinc: "#a1a1aa",
 } as const;
 
 const DARK_TOKENS: ChartTokens = {
   isDark: true,
-  axis: "#27272a",
-  splitLine: "rgba(255,255,255,0.06)",
-  text: "#a1a1aa",
-  tooltipBg: "rgba(24,24,27,0.95)",
-  tooltipBorder: "rgba(255,255,255,0.12)",
-  train: "#52525b",
-  test: "#e4e4e7",
-  error: "#a78bfa",
+  axis: "#1c2a3a",
+  splitLine: "rgba(148,163,184,0.08)",
+  text: "#8ca0b3",
+  tooltipBg: "rgba(14,24,38,0.95)",
+  tooltipBorder: "rgba(148,163,184,0.2)",
+  train: "#3d4f63",
+  test: "#d6dee8",
+  error: "#4cc9d4",
 };
 
 const LIGHT_TOKENS: ChartTokens = {
   isDark: false,
-  axis: "#e4e4e7",
-  splitLine: "rgba(9,9,11,0.06)",
-  text: "#71717a",
+  axis: "#e3e7eb",
+  splitLine: "rgba(31,41,55,0.06)",
+  text: "#5b6670",
   tooltipBg: "rgba(255,255,255,0.96)",
-  tooltipBorder: "rgba(9,9,11,0.12)",
-  train: "#a1a1aa",
-  test: "#3f3f46",
-  error: "#8b5cf6",
+  tooltipBorder: "rgba(220,225,230,0.9)",
+  train: "#94a3b8",
+  test: "#1f2937",
+  error: "#0e7c8c",
 };
 
 export function getChartTokens(): ChartTokens {
@@ -67,8 +70,8 @@ export function tooltipStyle(tokens: ChartTokens) {
     backgroundColor: tokens.tooltipBg,
     borderColor: tokens.tooltipBorder,
     borderWidth: 1,
-    textStyle: { color: tokens.isDark ? "#e4e4e7" : "#27272a", fontSize: 12 },
-    extraCssText: "border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);",
+    textStyle: { color: tokens.isDark ? "#d6dee8" : "#1f2937", fontSize: 12 },
+    extraCssText: "border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);",
   };
 }
 

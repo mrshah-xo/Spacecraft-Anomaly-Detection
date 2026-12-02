@@ -62,11 +62,8 @@ function PipelinePill() {
       title={`LSTM pipeline: ${lstmDone} done, ${lstmQueued} queued, ${lstmRunning} running`}
     >
       <span className="relative flex h-1.5 w-1.5">
-        {busy && (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-        )}
         <span
-          className={`relative inline-flex h-1.5 w-1.5 rounded-full ${busy ? "bg-emerald-400" : "bg-emerald-500/80"}`}
+          className={`relative inline-flex h-1.5 w-1.5 rounded-full ${busy ? "bg-cyan-400" : "bg-emerald-500/80"}`}
         />
       </span>
       <span className="font-mono tabular-nums">LSTM {label}</span>
@@ -83,8 +80,8 @@ export function SiteHeader() {
           className="flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Spacecraft Anomaly Detection — back to overview"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10">
-            <Satellite className="h-4 w-4 text-emerald-400" aria-hidden />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-cyan-500/30 bg-cyan-500/10">
+            <Satellite className="h-4 w-4 text-cyan-400" aria-hidden />
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-semibold tracking-tight">
@@ -111,7 +108,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <Badge
             variant="outline"
-            className="hidden border-emerald-500/40 bg-emerald-500/10 font-mono text-[10px] uppercase tracking-wider text-emerald-400 md:flex md:items-center md:gap-1.5 h-7"
+            className="hidden border-cyan-500/40 bg-cyan-500/10 font-mono text-[10px] uppercase tracking-wider text-cyan-400 md:flex md:items-center md:gap-1.5 h-7"
           >
             <Radio className="h-3 w-3" aria-hidden />
             REAL NASA TELEMETRY

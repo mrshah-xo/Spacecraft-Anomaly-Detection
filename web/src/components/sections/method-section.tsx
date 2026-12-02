@@ -20,12 +20,12 @@ import { Badge } from "@/components/ui/badge";
 
 const STEPS: Array<{ icon: React.ReactNode; title: string; body: string }> = [
   {
-    icon: <Waves className="h-4 w-4 text-emerald-400" aria-hidden />,
+    icon: <Waves className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Load & plot",
     body: "Read each channel's .npy train and test files and plot the raw telemetry — 81 channels with 25+ feature columns each.",
   },
   {
-    icon: <LayoutGrid className="h-4 w-4 text-emerald-400" aria-hidden />,
+    icon: <LayoutGrid className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Sliding windows, L steps",
     body: "Chunk each channel into windows of the last L steps across every feature column (L=250 in the paper).",
   },
@@ -35,17 +35,17 @@ const STEPS: Array<{ icon: React.ReactNode; title: string; body: string }> = [
     body: "Flag any raw value more than 3 standard deviations from the train mean — the simple bar the LSTM must beat.",
   },
   {
-    icon: <BrainCircuit className="h-4 w-4 text-emerald-400" aria-hidden />,
+    icon: <BrainCircuit className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "One LSTM per channel",
     body: "A small 2-layer LSTM (80 units, dropout 0.3), trained only on normal telemetry, predicts the next value of the channel.",
   },
   {
-    icon: <Activity className="h-4 w-4 text-violet-400" aria-hidden />,
+    icon: <Activity className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Smooth the errors",
     body: "EWMA smoothing (span 30) over |prediction − actual| so a single noisy step cannot trigger an alarm.",
   },
   {
-    icon: <SlidersHorizontal className="h-4 w-4 text-emerald-400" aria-hidden />,
+    icon: <SlidersHorizontal className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Dynamic threshold, no labels",
     body: "Scan z ∈ [2.5, 10] for the threshold that maximizes dropped sequences — picked without ever seeing test labels.",
   },
@@ -55,7 +55,7 @@ const STEPS: Array<{ icon: React.ReactNode; title: string; body: string }> = [
     body: "Drop flagged sequences whose peak drops more than 13% from the smoothed error — this kills most false positives.",
   },
   {
-    icon: <Target className="h-4 w-4 text-emerald-400" aria-hidden />,
+    icon: <Target className="h-4 w-4 text-cyan-400" aria-hidden />,
     title: "Event-level evaluation",
     body: "A labeled anomaly counts as found if ANY flagged sequence overlaps it. Precision and recall are computed per event, not per point.",
   },
@@ -107,7 +107,7 @@ export function MethodSection() {
   return (
     <section id="method" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-6 max-w-2xl">
-        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-400">
           Method
         </p>
         <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -129,7 +129,7 @@ export function MethodSection() {
       >
         {STEPS.map((step, i) => (
           <li key={step.title} className="list-none">
-            <Card className="h-full bg-card/70 transition-colors hover:border-emerald-500/30">
+            <Card className="h-full bg-card/70 transition-colors hover:border-cyan-500/30">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2.5 text-sm">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted/40 font-mono text-xs tabular-nums text-muted-foreground">
@@ -173,7 +173,7 @@ export function MethodSection() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Database className="h-4 w-4 text-emerald-400" aria-hidden />
+              <Database className="h-4 w-4 text-cyan-400" aria-hidden />
               Dataset & references
             </CardTitle>
           </CardHeader>
@@ -185,7 +185,7 @@ export function MethodSection() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm text-emerald-400 underline-offset-4 hover:underline"
+                    className="flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm text-cyan-400 underline-offset-4 hover:underline"
                   >
                     {link.label}
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />

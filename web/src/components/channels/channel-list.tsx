@@ -30,8 +30,8 @@ function SpacecraftBadge({ spacecraft }: { spacecraft: Spacecraft }) {
       className={cn(
         "px-1.5 py-0 text-[10px] font-semibold tracking-wide",
         isSmap
-          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-          : "border-amber-500/40 bg-amber-500/10 text-amber-400",
+          ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-400"
+          : "border-zinc-500/40 bg-zinc-500/10 text-zinc-400",
       )}
     >
       {spacecraft}
@@ -45,7 +45,7 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
   const anyError = channel.lstmRuns.some((r) => r.status === "error");
 
   const lstmClass = anyActive
-    ? "bg-amber-400 animate-pulse"
+    ? "bg-amber-400"
     : anyDone
       ? "bg-emerald-400"
       : anyError
@@ -102,7 +102,7 @@ export function ChannelList() {
     <Card className="flex h-fit flex-col">
       <CardHeader className="gap-3 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Radar className="h-4 w-4 text-emerald-400" aria-hidden />
+          <Radar className="h-4 w-4 text-cyan-400" aria-hidden />
           Channel Explorer
           {channels && (
             <span className="ml-auto font-mono text-xs font-normal tabular-nums text-muted-foreground">
@@ -203,7 +203,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
             className={cn(
               "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
               selected
-                ? "border-emerald-500/40 bg-emerald-500/10"
+                ? "border-cyan-500/40 bg-cyan-500/10"
                 : "border-transparent hover:border-border hover:bg-accent",
             )}
           >
@@ -221,7 +221,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
               {ch.contextualCount > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-violet-500/40 bg-violet-500/10 px-1.5 text-[10px] tabular-nums text-violet-400"
+                  className="border-cyan-500/40 bg-cyan-500/10 px-1.5 text-[10px] tabular-nums text-cyan-400"
                 >
                   {ch.contextualCount} C
                 </Badge>
