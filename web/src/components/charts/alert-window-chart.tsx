@@ -28,8 +28,9 @@ interface AlertWindowChartProps {
 }
 
 /**
- * Zoomed telemetry window around one alert: flagged interval shaded amber,
- * any expert-labeled overlap shaded rose, training-mean reference line.
+ * Zoomed telemetry window around one alert: flagged interval shaded neutral
+ * gray, any expert-labeled overlap shaded danger red, training-mean
+ * reference line.
  */
 export function AlertWindowChart({
   testValues,

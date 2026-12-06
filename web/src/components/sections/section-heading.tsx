@@ -5,14 +5,13 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Armstrong numbered-chapter heading (DESIGN.md section 5).
+ * ASTRO numbered-chapter heading (DESIGN.md section 5).
  *
- * Every section of the page is a numbered drawing sheet, in the manner of
- * the Website Blueprint reference: an index eyebrow ("01 · DATASET") set in
- * Plex Mono, a Poppins headline, and an optional lede. The small crosshair
- * mark is the signature detail — it appears here and nowhere else.
- *
- * The index number carries the accent red; everything else stays neutral.
+ * Every section of the page is a numbered chapter inside a named part
+ * (MISSION, DATA, DETECTION, TOOLS, HANDBOOK). The eyebrow carries the
+ * chapter index in Sky Blue, the headline is set in Space Grotesk, and
+ * the small four-point star is the signature detail — it echoes the
+ * orbit-star favicon and appears here and nowhere else.
  */
 export function SectionHeading({
   id,
@@ -24,7 +23,7 @@ export function SectionHeading({
 }: {
   /** id for the <h2>, so aria-labelledby targets keep working. */
   id?: string;
-  /** Zero-padded chapter index, e.g. "01". Rendered in the accent red. */
+  /** Zero-padded chapter index, e.g. "01". Rendered in Sky Blue. */
   index: string;
   /** Category word, e.g. "Dataset". Rendered uppercase mono. */
   kicker: ReactNode;
@@ -41,18 +40,17 @@ export function SectionHeading({
       className={cn("max-w-2xl", className)}
     >
       <p className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em]">
-        {/* Signature crosshair — used only in chapter headings. */}
+        {/* Signature four-point star — used only in chapter headings. */}
         <svg
           aria-hidden
           viewBox="0 0 10 10"
           className="h-2.5 w-2.5 shrink-0 text-muted-foreground/70"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1"
+          fill="currentColor"
+          stroke="none"
         >
-          <path d="M5 0v10M0 5h10" />
+          <path d="M5 0 6.1 3.9 10 5 6.1 6.1 5 10 3.9 6.1 0 5 3.9 3.9Z" />
         </svg>
-        <span className="text-destructive">{index}</span>
+        <span className="text-primary">{index}</span>
         <span aria-hidden className="text-muted-foreground/60">
           &middot;
         </span>
@@ -60,7 +58,7 @@ export function SectionHeading({
       </p>
       <h2
         id={id}
-        className="mt-3 font-display text-xl font-semibold leading-snug tracking-[-0.01em] text-balance sm:text-2xl"
+        className="mt-3 font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-balance sm:text-2xl"
       >
         {title}
       </h2>
@@ -70,5 +68,41 @@ export function SectionHeading({
         </p>
       ) : null}
     </motion.div>
+  );
+}
+
+/**
+ * Part divider — the categorization spine of the page (DESIGN.md section 5).
+ * A hairline row between chapter groups: "PART II · DATA — Telemetry
+ * channels". Chrome only; never decorates telemetry.
+ */
+export function PartDivider({
+  part,
+  label,
+  className,
+}: {
+  /** Zero-padded part index, e.g. "II". */
+  part: string;
+  /** Part name, e.g. "Data". Rendered uppercase mono. */
+  label: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      role="presentation"
+      className={cn(
+        "flex items-center gap-4 border-t border-border pt-4",
+        className,
+      )}
+    >
+      <p className="flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-primary">{part}</span>
+        <span aria-hidden className="text-muted-foreground/60">
+          &middot;
+        </span>
+        <span>{label}</span>
+      </p>
+      <span aria-hidden className="h-px flex-1 bg-border" />
+    </div>
   );
 }

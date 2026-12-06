@@ -6,12 +6,16 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Armstrong type system (DESIGN.md section 4): three roles, no overlap —
-     Poppins (display + headings), IBM Plex Sans (body + interface),
-     IBM Plex Mono (telemetry, indexes, figures). */
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
-  --font-display: var(--font-poppins);
+  /* ASTRO type system (DESIGN.md section 4): Space Grotesk (headings),
+     Inter (body + interface), JetBrains Mono (telemetry, indexes, figures). */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+  /* Electric Teal — the package accent for alerts and highlights. Used
+     sparingly; Sky Blue remains the only interactive color. */
+  --color-info: var(--info);
+  /* Package success green for healthy/confirmed states (semantic only). */
+  --color-success: var(--success);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -41,6 +45,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Radius language: 4px inputs → 6px buttons → 8px cards → 10px sheets.
+     (--radius-sm/md/lg/xl derive from --radius below.) */
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
@@ -49,101 +55,106 @@
 
 :root {
   /*
-   * Armstrong — "Flight Drawing" daylight (light) mode.
-   * docs/DESIGN.md section 3 is the source of truth.
-   * Warm drafting paper, near-black ink, white panels. One accent: the
-   * banner red, reserved for anomaly semantics and the section index.
-   * All other chrome is neutral — color lives in the data, not the surfaces.
+   * ASTRO — daylight mode (DESIGN.md section 3).
+   * Derived from the brand palette scale (docs/brand/tokens.json):
+   * Sky Mist canvas, white panels, Deep Azure ink, one Sky Blue accent
+   * reserved for interactive elements. Semantic status colors carry the
+   * data; the chrome stays neutral.
    */
-  --radius: 0.375rem;
-  --background: #f3f2ef;
-  --foreground: #141312;
+  --radius: 6px;
+  --background: #f5f9ff;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #141312;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #141312;
-  --primary: #141312;
-  --primary-foreground: #f6f5f3;
-  --secondary: #e7e5e1;
-  --secondary-foreground: #141312;
-  --muted: #e7e5e1;
-  --muted-foreground: #6e6b66;
-  --accent: #e7e5e1;
-  --accent-foreground: #141312;
-  --destructive: #a9352d;
-  --destructive-foreground: #faf9f7;
-  --border: #dddad4;
-  --input: #d1cec8;
-  --ring: rgba(20, 19, 18, 0.45);
-  --chart-1: #141312;
-  --chart-2: #77746e;
-  --chart-3: #b5b2ac;
-  --chart-4: #a9352d;
-  --chart-5: #dbd9d5;
+  --popover-foreground: #111827;
+  --primary: #4a90e2;
+  --primary-foreground: #111827;
+  --secondary: #e6f2ff;
+  --secondary-foreground: #111827;
+  --muted: #e9f1fb;
+  --muted-foreground: #52627a;
+  --accent: #e6f2ff;
+  --accent-foreground: #111827;
+  --info: #00b7d4;
+  --success: #2e7d32;
+  --destructive: #d3382e;
+  --destructive-foreground: #ffffff;
+  --border: #d7e4f4;
+  --input: #c9dcef;
+  --ring: rgba(74, 144, 226, 0.45);
+  --chart-1: #2a66ac;
+  --chart-2: #6c7a89;
+  --chart-3: #99c6ff;
+  --chart-4: #d3382e;
+  --chart-5: #cce3ff;
   --sidebar: #ffffff;
-  --sidebar-foreground: #141312;
-  --sidebar-primary: #141312;
-  --sidebar-primary-foreground: #f6f5f3;
-  --sidebar-accent: #e7e5e1;
-  --sidebar-accent-foreground: #141312;
-  --sidebar-border: #dddad4;
-  --sidebar-ring: rgba(20, 19, 18, 0.45);
-  --scrollbar-thumb: rgba(110, 107, 102, 0.35);
-  --scrollbar-thumb-hover: rgba(110, 107, 102, 0.6);
+  --sidebar-foreground: #111827;
+  --sidebar-primary: #4a90e2;
+  --sidebar-primary-foreground: #111827;
+  --sidebar-accent: #e6f2ff;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: #d7e4f4;
+  --sidebar-ring: rgba(74, 144, 226, 0.45);
+  --scrollbar-thumb: rgba(82, 98, 122, 0.35);
+  --scrollbar-thumb-hover: rgba(82, 98, 122, 0.6);
   /* chart chrome (light) */
-  --chart-axis: #e3e1dc;
-  --chart-splitline: rgba(20, 19, 18, 0.06);
-  --chart-text: #6e6b66;
+  --chart-axis: #dfe9f4;
+  --chart-splitline: rgba(17, 24, 39, 0.06);
+  --chart-text: #52627a;
   --chart-tooltip-bg: rgba(255, 255, 255, 0.97);
-  --chart-tooltip-border: #dddad4;
+  --chart-tooltip-border: #d7e4f4;
 }
 
 .dark {
   /*
-   * Armstrong — "Mission Console" control-room (dark) mode, default.
-   * The uploaded brand banner is the source of truth: near-black canvas,
-   * engineering white line work, a single red accent (ANOMALY DETECTED).
+   * ASTRO — Deep Space (dark) mode, default. Direct transcription of the
+   * brand tokens (docs/brand/tokens.json): #181616 canvas, #E7E7E7 ink,
+   * #2A2A2A panels, #3A3A3A hairlines, Sky Blue #4A90E2 as the single
+   * interactive accent, Electric Teal #00D9FF for alert highlights.
    */
-  --background: #0a0a0b;
-  --foreground: #edebe8;
-  --card: #131314;
-  --card-foreground: #edebe8;
-  --popover: #171718;
-  --popover-foreground: #edebe8;
-  --primary: #edebe8;
-  --primary-foreground: #0a0a0b;
-  --secondary: #1b1b1d;
-  --secondary-foreground: #edebe8;
-  --muted: #1b1b1d;
-  --muted-foreground: #999690;
-  --accent: #1b1b1d;
-  --accent-foreground: #edebe8;
-  --destructive: #d2453b;
-  --destructive-foreground: #faf9f7;
-  --border: rgba(237, 235, 232, 0.1);
-  --input: rgba(237, 235, 232, 0.14);
-  --ring: rgba(237, 235, 232, 0.4);
-  --chart-1: #edebe8;
-  --chart-2: #8b8880;
-  --chart-3: #55524e;
-  --chart-4: #d2453b;
-  --chart-5: #33322f;
-  --sidebar: #131314;
-  --sidebar-foreground: #edebe8;
-  --sidebar-primary: #edebe8;
-  --sidebar-primary-foreground: #0a0a0b;
-  --sidebar-accent: #1b1b1d;
-  --sidebar-accent-foreground: #edebe8;
-  --sidebar-border: rgba(237, 235, 232, 0.1);
-  --sidebar-ring: rgba(237, 235, 232, 0.4);
-  --scrollbar-thumb: rgba(237, 235, 232, 0.16);
-  --scrollbar-thumb-hover: rgba(237, 235, 232, 0.3);
+  --background: #181616;
+  --foreground: #e7e7e7;
+  --card: #181616;
+  --card-foreground: #e7e7e7;
+  --popover: #1d1b1b;
+  --popover-foreground: #e7e7e7;
+  --primary: #4a90e2;
+  --primary-foreground: #111827;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #e7e7e7;
+  --muted: #2a2a2a;
+  --muted-foreground: #9f9f9f;
+  --accent: #2a2a2a;
+  --accent-foreground: #e7e7e7;
+  --info: #00d9ff;
+  --success: #4caf50;
+  --destructive: #f44336;
+  --destructive-foreground: #ffffff;
+  --border: #3a3a3a;
+  --input: #3a3a3a;
+  --ring: rgba(74, 144, 226, 0.5);
+  --chart-1: #66a9ff;
+  --chart-2: #9f9f9f;
+  --chart-3: #4a90e2;
+  --chart-4: #f44336;
+  --chart-5: #2a2a2a;
+  --sidebar: #181616;
+  --sidebar-foreground: #e7e7e7;
+  --sidebar-primary: #4a90e2;
+  --sidebar-primary-foreground: #111827;
+  --sidebar-accent: #2a2a2a;
+  --sidebar-accent-foreground: #e7e7e7;
+  --sidebar-border: #3a3a3a;
+  --sidebar-ring: rgba(74, 144, 226, 0.5);
+  --scrollbar-thumb: rgba(159, 159, 159, 0.22);
+  --scrollbar-thumb-hover: rgba(159, 159, 159, 0.4);
   /* chart chrome (dark) */
-  --chart-axis: #1d1d1f;
-  --chart-splitline: rgba(237, 235, 232, 0.07);
-  --chart-text: #999690;
-  --chart-tooltip-bg: rgba(23, 23, 24, 0.96);
-  --chart-tooltip-border: rgba(237, 235, 232, 0.16);
+  --chart-axis: #262424;
+  --chart-splitline: rgba(231, 231, 231, 0.06);
+  --chart-text: #9f9f9f;
+  --chart-tooltip-bg: rgba(29, 27, 27, 0.96);
+  --chart-tooltip-border: #3a3a3a;
 }
 
 @layer base {
@@ -158,15 +169,16 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* next/font defines --font-plex-sans on <body>, so the body sets the
+    /* next/font defines --font-inter on <body>, so the body sets the
        family itself (html-level preflight can't see the variable). */
-    font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
   ::selection {
-    background: rgba(210, 69, 59, 0.28);
+    background: rgba(74, 144, 226, 0.24);
   }
   section[id] {
-    scroll-margin-top: 4.5rem;
+    /* 64px header + breathing room */
+    scroll-margin-top: 5rem;
   }
 }
 
@@ -203,17 +215,18 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Armstrong scene utilities (DESIGN.md sections 3 and 10).            */
-/* Quiet drawing-sheet textures: a faint plotting lattice and the       */
-/* deterministic starfield breathing used by the hero. Nothing here    */
-/* decorates telemetry — chrome only, always paired with aria-hidden.  */
+/* ASTRO scene utilities (DESIGN.md sections 3 and 10).                */
+/* Flat Deep Space chrome: a faint plotting lattice and the quiet      */
+/* starfield used by the hero. Nothing here decorates telemetry —      */
+/* chrome only, always paired with aria-hidden.                        */
 /* ------------------------------------------------------------------ */
 
-/* Drafting lattice: hairline grid that fades before mid-scene. */
+/* Plotting lattice: hairline grid that fades before mid-scene. The hero
+   is always dark (space), so the lines are ink-alpha on Deep Space. */
 .plot-grid {
   background-image:
-    linear-gradient(to right, rgba(237, 235, 232, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(237, 235, 232, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(231, 231, 231, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(231, 231, 231, 0.045) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
   -webkit-mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);

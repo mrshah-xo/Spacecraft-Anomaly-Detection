@@ -1,6 +1,6 @@
 /**
  * Chart chrome tokens + fixed series palette shared by all charts.
- * Armstrong semantics (DESIGN.md section 3): series sit in ink steps
+ * ASTRO semantics (DESIGN.md section 11): series sit in ink steps
  * (bright ink = primary series, dim ink = secondary), red is reserved for
  * anomaly semantics (labeled regions, threshold lines), and everything else
  * is neutral. Tokens are read from the document theme class so light/dark
@@ -24,35 +24,35 @@ export interface ChartTokens {
 }
 
 export const SERIES_COLORS = {
-  /** anomalies, threshold lines — the banner red, theme-independent */
-  rose: "#c23a32",
+  /** anomalies, threshold lines — the danger red, theme-independent */
+  rose: "#dc3b31",
   /** success / healthy states (green, toned; semantic only) */
-  green: "#3fb972",
-  greenDeep: "#2f9e5f",
+  green: "#44a25b",
+  greenDeep: "#3b8c4d",
 } as const;
 
 const DARK_TOKENS: ChartTokens = {
   isDark: true,
-  axis: "#1d1d1f",
-  splitLine: "rgba(237,235,232,0.07)",
-  text: "#999690",
-  tooltipBg: "rgba(23,23,24,0.96)",
-  tooltipBorder: "rgba(237,235,232,0.16)",
-  train: "#3a3936",
-  test: "#edebe8",
-  error: "#8b8880",
+  axis: "#262424",
+  splitLine: "rgba(231,231,231,0.06)",
+  text: "#9f9f9f",
+  tooltipBg: "rgba(29,27,27,0.96)",
+  tooltipBorder: "#3a3a3a",
+  train: "#555353",
+  test: "#e7e7e7",
+  error: "#9f9f9f",
 };
 
 const LIGHT_TOKENS: ChartTokens = {
   isDark: false,
-  axis: "#e3e1dc",
-  splitLine: "rgba(20,19,18,0.06)",
-  text: "#6e6b66",
+  axis: "#dfe9f4",
+  splitLine: "rgba(17,24,39,0.06)",
+  text: "#52627a",
   tooltipBg: "rgba(255,255,255,0.97)",
-  tooltipBorder: "#dddad4",
-  train: "#b5b2ac",
-  test: "#141312",
-  error: "#77746e",
+  tooltipBorder: "#d7e4f4",
+  train: "#b9cfe8",
+  test: "#111827",
+  error: "#6c7a89",
 };
 
 export function getChartTokens(): ChartTokens {
@@ -67,15 +67,15 @@ export function tooltipStyle(tokens: ChartTokens) {
     backgroundColor: tokens.tooltipBg,
     borderColor: tokens.tooltipBorder,
     borderWidth: 1,
-    textStyle: { color: tokens.isDark ? "#edebe8" : "#141312", fontSize: 12 },
+    textStyle: { color: tokens.isDark ? "#e7e7e7" : "#111827", fontSize: 12 },
     extraCssText: "border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);",
   };
 }
 
-/** Area shading for expert-labeled anomaly regions (the accent red, ~14% fill). */
+/** Area shading for expert-labeled anomaly regions (the danger red, ~14% fill). */
 export function trueAnomalyMarkArea() {
   return {
-    itemStyle: { color: "rgba(194, 58, 50, 0.14)" },
+    itemStyle: { color: "rgba(220, 59, 49, 0.14)" },
     label: { show: false },
     silent: true,
   };
@@ -85,8 +85,8 @@ export function trueAnomalyMarkArea() {
 export function flaggedMarkArea() {
   return {
     itemStyle: {
-      color: "rgba(139, 136, 128, 0.12)",
-      borderColor: "rgba(139, 136, 128, 0.8)",
+      color: "rgba(159, 159, 159, 0.12)",
+      borderColor: "rgba(159, 159, 159, 0.8)",
       borderWidth: 1,
     },
     label: { show: false },

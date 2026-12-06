@@ -178,7 +178,7 @@ export function RoverViewport({
     >
       {/* Neutral, restrained lighting: the model is the instrument. */}
       <ambientLight intensity={0.65} />
-      <hemisphereLight args={["#d7e4ef", "#101b2a", 0.55]} />
+      <hemisphereLight args={["#e7e7e7", "#181616", 0.55]} />
       <directionalLight position={[6, 10, 8]} intensity={1.5} />
       <directionalLight position={[-8, 6, -6]} intensity={0.45} />
 
@@ -189,10 +189,10 @@ export function RoverViewport({
         args={[24, 24]}
         cellSize={0.5}
         cellThickness={0.5}
-        cellColor="#475569"
+        cellColor="#3a3a3a"
         sectionSize={2}
         sectionThickness={0.8}
-        sectionColor="#64748b"
+        sectionColor="#525050"
         fadeDistance={16}
         fadeStrength={1.4}
         infiniteGrid
@@ -204,7 +204,7 @@ export function RoverViewport({
         blur={2.4}
         far={5}
         resolution={512}
-        color="#0b131e"
+        color="#181616"
       />
 
       <OrbitControls

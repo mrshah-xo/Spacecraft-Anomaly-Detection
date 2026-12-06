@@ -6,10 +6,11 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { useStatus } from "@/hooks/use-mission-data";
 
 /**
- * Live status band directly under the horizon hero (DESIGN.md section 13).
- * Carries the dataset stat cards and the reference-results strip that used
- * to live inside the hero — the hero itself stays a clean scene, and the
- * `#overview` anchor (header logo, nav) now lands here where the numbers are.
+ * Live status band — chapter 01 of PART I — MISSION (ASTRO).
+ * Sits directly under the flat Deep Space hero and carries the dataset
+ * stat cards plus the reference-results strip that used to live inside
+ * the hero; the `#overview` anchor (header logo, nav) lands here where
+ * the numbers are.
  */
 
 function StatCard({
@@ -56,7 +57,7 @@ function ReferenceStrip({ loading }: { loading: boolean }) {
     },
   ];
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+    <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
       <p className="text-xs font-medium text-muted-foreground">
         Reference results — Hundman et al. 2018 (NASA JPL)
       </p>
@@ -84,9 +85,8 @@ export function MissionOverview() {
   const d = status?.dataset;
 
   return (
-    <section id="overview" className="relative border-b border-border/60">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-border" />
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
+    <section id="overview">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
           index="01"
           kicker="Dataset"

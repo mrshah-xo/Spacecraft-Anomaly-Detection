@@ -1,9 +1,9 @@
-# Skills synthesis — how the four repositories govern this project
+# Skills synthesis — how the sources govern this project
 
-Date: 2026-12-03 · Owner: Armstrong (Spacecraft Anomaly Detection)
+Date: 2026-12-06 · Owner: ASTRO (Spacecraft Anomaly Detection)
 
-The rebrand combined four skill repositories, applied strictly, plus two
-reference PDFs and the brand banner. This file records what each source
+The ASTRO rebrand combined four skill repositories, applied strictly, plus
+the ASTRO brand design package. This file records what each source
 contributes and where it is enforced. Nothing from the repositories is
 copied into the app; they are method sources.
 
@@ -19,18 +19,18 @@ motion), and the final checklist as the review rubric.
 
 Where it is enforced:
 
-- `docs/DESIGN.md` section 1 is the five-line direction written before any
-  code changed; section 12 lists the checklist as a quality gate.
-- Color pass: one tinted neutral ramp (ink on black/paper), three text
-  roles, one accent (the banner red) used rarely; gradients, glows, and
-  color blobs deleted from `globals.css`.
+- `docs/DESIGN.md` section 1 is the five-line direction; section 12 is the
+  ten-point anti-slop checklist and the final quality gate.
+- Color pass: flat Deep Space / Sky Mist neutrals from the package, three
+  text roles, one interactive accent (Sky Blue); red is anomaly semantics
+  only; gradients, glows, glass and aurora are deleted.
 - Copy pass: no exclamation marks, no greeting headlines, sentence case,
-  no unverified claims; the "monitored, not diagnosed" line stays.
-- Type pass: few sizes, weights 300–600, hierarchy from size and color,
+  no unverified claims; "monitored, not diagnosed" stays.
+- Type pass: two families + mono substitute, declared weights only,
   `tabular-nums` for figures.
 - Details pass: stat cards are numbers (no filler icons), quiet hairline
-  borders, nested radii, signature detail (crosshair + red index) used in
-  one place only.
+  borders, nested radii, signature detail (the four-point favicon star)
+  used in chapter headings only.
 - Motion pass: no looping animation anywhere except the reduced-motion-safe
   star twinkle.
 
@@ -39,11 +39,12 @@ Where it is enforced:
 What we take: coding discipline — small, legible diffs; no cleverness; do
 not change behavior while changing presentation.
 
-Where it is enforced: the two section sweeps were executed as mapping-table
-edits (exact class-for-class substitutions) with every hook, prop, id,
-`aria-*`, and data flow preserved; the chart theme changed values, not
-shapes; stale copy was fixed only where the new tokens made it factually
-wrong ("Rose/Amber regions" → "Red/Gray regions").
+Where it is enforced: the ASTRO sweep was executed as three parallel
+mapping-table passes (mission/handbook, method/results/alerts, channels +
+charts) with every hook, prop, id, `aria-*`, and data flow preserved; the
+chart theme changed values, not shapes; stale copy was fixed only where
+the new tokens made it factually wrong ("amber/rose regions" → "neutral
+gray / danger red").
 
 ## 3. emilkowalski/skills (Emil Kowalski design engineering)
 
@@ -69,34 +70,28 @@ in-a-colored-square logos), chrome that reads as the product.
 Where it is enforced: the hero callout ("Anomaly detected / Channel P-2 ·
 SMAP / Status: anomalous") uses real dataset vocabulary, is clearly an
 illustration (aria-hidden, decorative), and the scene's string budget is
-five lines; the reticle favicon replaced the glossy letter mark; charts
-use real labels ("Telemanom paper recall 80.0%") rather than decoration.
+five lines; the orbit-star favicon is the real uploaded mark, not an
+invented one; the spec strip and charts use real labels and real counts
+rather than decoration.
 
-## 5. The Website Blueprint (PDF, Ganesh Debnath)
+## 5. The ASTRO brand package (`docs/brand/`)
 
-What we take: the document structure — numbered section eyebrows
-("01 · THE PROBLEM"), bold geometric headings, bordered numbered step rows,
-table-first data presentation, callout cards, and the sticky-menu rule
-(3–5 in-page links, the primary button travels in the bar).
+The token and copy source of truth (MrDesign.md): Sky Blue `#4A90E2` as
+the single accent on Deep Space `#181616` / ink `#E7E7E7`; Space Grotesk +
+Inter typography with the JetBrains Mono code substitution; radius ladder
+4/6/8/pill; flat elevation (glass=false, glow=false, gradientHero=false,
+softAmbient=false); trust patterns (FP/FN rates visible, architecture
+documented, peer-reviewed baseline, live pipeline status, alert
+explanations); preview copy adapted honestly for the console ("Detect
+spacecraft anomalies before they become critical.", "Run an analysis",
+"Read the method"). Enforced 1:1 in `globals.css` and recorded in
+DESIGN.md v3 sections 2–4, 7–8, 10.
 
-Where it is enforced: DESIGN.md section 5 (the ten-chapter map), the
-`SectionHeading` component, the method/guide step rows (`border-l-2` rule
-with mono red step numbers), the stat-card/reference presentation, and the
-five-link header.
+## 6. Carried-over references
 
-## 6. Branding with Lovart (PDF, Repute Forge)
-
-What we take: brand-building principles — one font for headings and one
-for body, a small palette with one accent, consistency across every
-surface, recognition over trends, legibility before decoration.
-
-Where it is enforced: the three-family type system with non-overlapping
-roles (DESIGN.md section 4), the single-accent palette discipline (3.3),
-and the frozen token values in `globals.css`.
-
-## 7. The brand banner (`docs/assets/armstrong-banner.png`)
-
-The visual source of truth: black drawing sheet, white engineering line
-art, one red alert accent, italic light display type, dashed orbital rings,
-crosshair registration. The hero is its code transposition (DESIGN.md
-section 10); the README carries the banner itself.
+The Website Blueprint PDF structure (numbered chapter eyebrows, bordered
+step rows, table-first data, sticky-menu rule of 3–5 in-page links) and
+the Lovart branding principles (one heading font + one body font, small
+palette, consistency) both survive inside the package-derived system and
+the PartDivider/SectionHeading implementation; see docs history
+(ADR-0008) for the original reading.

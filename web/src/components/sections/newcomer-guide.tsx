@@ -127,7 +127,7 @@ export function NewcomerGuide() {
                 >
                   <span className="flex items-baseline gap-3">
                     <span
-                      className="font-mono text-xs tabular-nums text-destructive"
+                      className="font-mono text-xs tabular-nums text-primary"
                       aria-hidden
                     >
                       {String(i + 1).padStart(2, "0")}.

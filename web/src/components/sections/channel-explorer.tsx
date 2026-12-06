@@ -8,7 +8,7 @@ export function ChannelExplorer() {
   return (
     <section id="channels" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
-        index="05"
+        index="02"
         kicker="Channels"
         title="Inspect every channel, run detection live"
         className="mb-6"

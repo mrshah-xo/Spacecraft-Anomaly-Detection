@@ -4,23 +4,20 @@ import { motion } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
 
 /**
- * Armstrong hero (DESIGN.md section 10) — a direct transposition of the
- * brand banner: a black drawing sheet with a deterministic starfield, a
- * plotting lattice, center crosshair registration lines, dashed orbital
- * rings, and the red "ANOMALY DETECTED" callout with its leader line and
- * node dot. Display type is Poppins Light Italic — the banner's face.
+ * ASTRO hero (DESIGN.md section 10) — flat Deep Space. The brand package
+ * sets the style flags: glass false, glow false, gradient hero false. So
+ * the scene is a #181616 sheet with a plotting lattice, a quiet deterministic
+ * starfield, one dashed orbital ring (the logo's orbit, quoted as a hairline)
+ * and a single alert-card illustration using real dataset vocabulary.
  *
- * Palette discipline: the only hue on the sheet is the banner red
- * (--destructive), and it appears exactly twice — the callout and its node.
- * Everything else is ink-alpha on near-black. The scene is theme-independent
- * (space is always dark); every section below keeps the theme surfaces.
- * Decorative layers are aria-hidden and pointer-inert, and nothing here
- * decorates telemetry — chrome only.
+ * Type is Space Grotesk 600 with the package's negative tracking; the only
+ * hue beyond the neutrals is the Sky Blue button and the danger accent on
+ * the illustrative alert card. Decorative layers are aria-hidden and
+ * pointer-inert, and nothing here decorates telemetry — chrome only.
  */
 
 /* Deterministic starfield: a module-level seeded PRNG so the server and the
-   client render the identical star list (no hydration mismatch). Stars are
-   confined to the sky band above the watermark. */
+   client render the identical star list (no hydration mismatch). */
 function seededStars(count: number, seed: number) {
   let s = seed >>> 0;
   const rnd = () => {
@@ -30,36 +27,32 @@ function seededStars(count: number, seed: number) {
   return Array.from({ length: count }, (_, i) => ({
     id: i,
     left: rnd() * 100,
-    top: rnd() * 58,
+    top: rnd() * 62,
     size: rnd() > 0.94 ? 3 : rnd() > 0.62 ? 2 : 1,
-    opacity: 0.14 + rnd() * 0.7,
-    twinkle: rnd() > 0.84,
+    opacity: 0.12 + rnd() * 0.6,
+    twinkle: rnd() > 0.86,
     delay: Math.round(rnd() * 40) / 10,
   }));
 }
 
-const STARS = seededStars(120, 19690720);
+const STARS = seededStars(90, 20261202);
 
 export function Hero() {
   return (
     <section
-      aria-label="Armstrong — mission hero"
-      className="relative min-h-[88svh] overflow-hidden"
-      style={{
-        backgroundImage:
-          "linear-gradient(to bottom, #050506 0%, #070708 58%, #0a0a0b 100%)",
-      }}
+      aria-label="ASTRO — spacecraft anomaly detection"
+      className="relative min-h-[86svh] overflow-hidden bg-[#181616]"
     >
-      {/* Drafting lattice, fading out before mid-scene. */}
+      {/* Plotting lattice, fading out before mid-scene. */}
       <div aria-hidden className="plot-grid pointer-events-none absolute inset-0" />
 
-      {/* Starfield, masked so it dissolves before the watermark band. */}
+      {/* Starfield, masked so it dissolves before the content band. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          maskImage: "linear-gradient(to bottom, black 52%, transparent 80%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 52%, transparent 80%)",
+          maskImage: "linear-gradient(to bottom, black 55%, transparent 82%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 82%)",
         }}
       >
         {STARS.map((star) => (
@@ -82,35 +75,21 @@ export function Hero() {
         ))}
       </div>
 
-      {/* Crosshair registration: the drawing sheet's center lines. */}
+      {/* One dashed orbital ring — the logo's orbit as a flat hairline. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white/[0.05]"
+        className="pointer-events-none absolute -right-48 top-[6%] h-[560px] w-[560px] rounded-full border border-dashed border-white/[0.12]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-0 top-[38%] h-px w-full bg-white/[0.05]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[38%] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20"
+        className="pointer-events-none absolute -right-16 top-[20%] h-[360px] w-[360px] rounded-full border border-dashed border-white/[0.07]"
       />
 
-      {/* Dashed orbital rings, right of the crosshair center. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 top-[4%] h-[560px] w-[560px] rounded-full border border-dashed border-white/[0.13]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 top-[14%] h-[380px] w-[380px] rounded-full border border-dashed border-white/[0.08]"
-      />
-
-      {/* The banner callout: red alert box, leader line, node dot. A brand
-          illustration of the alert card — decorative, aria-hidden. */}
-      <div aria-hidden className="pointer-events-none absolute right-[7%] top-[16%] hidden w-[248px] md:block">
-        <div className="border border-destructive/70 bg-[#0a0a0b]/85 px-3.5 py-2.5">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-destructive">
+      {/* The alert card, flat per the package spec: hairline border, 4px
+          danger bar, tinted surface. A brand illustration — decorative. */}
+      <div aria-hidden className="pointer-events-none absolute right-[6%] top-[18%] hidden w-[252px] lg:block">
+        <div className="border-l-4 border-destructive border-y border-r border-y-[#3a3a3a] border-r-[#3a3a3a] rounded-md bg-[#f4433614] px-4 py-3">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-destructive">
             Anomaly detected
           </p>
           <p className="mt-1.5 font-mono text-[11px] leading-snug text-white/70">
@@ -119,25 +98,15 @@ export function Hero() {
             Status: anomalous
           </p>
         </div>
-        {/* Leader line running down-left to the node, as on the banner. */}
+        {/* Leader line running down-left to the node. */}
         <div className="relative h-24 w-px">
           <div className="absolute left-0 top-0 h-24 w-px origin-top-left -rotate-[38deg] bg-destructive/40" />
           <span className="absolute left-[52px] top-[74px] h-1.5 w-1.5 rounded-full bg-destructive" />
         </div>
       </div>
 
-      {/* Giant watermark bleeding off the bottom edge — the banner's italic
-          display voice, Poppins Light Italic. */}
-      <p
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-[32%] select-none text-center font-display text-[19vw] font-light italic leading-none tracking-[-0.03em] text-white/[0.05]"
-      >
-        Armstrong
-      </p>
-
-      {/* Content: asymmetric split — display lines on the left, proof and
-          actions beneath; the scene owns the right. */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col px-4 pb-32 pt-24 sm:px-6 sm:pt-28 lg:min-h-[88svh] lg:justify-center lg:pb-40">
+      {/* Content: kicker, headline, subhead, actions, spec strip. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col px-4 pb-24 pt-20 sm:px-6 sm:pt-24 lg:min-h-[86svh] lg:justify-center lg:pb-28">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -148,24 +117,23 @@ export function Hero() {
             Spacecraft anomaly detection &mdash; NASA SMAP &middot; MSL
           </p>
 
-          <h1 className="mt-5 text-balance font-display text-[2.6rem] font-light italic leading-[1.1] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.2rem]">
-            Watch the spacecraft.
-            <span className="block text-white/90">Catch the anomaly.</span>
+          <h1 className="mt-5 text-balance font-display text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.6rem]">
+            Detect spacecraft anomalies before they become critical.
           </h1>
 
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/65 md:text-[15px]">
-            Armstrong streams real telemetry through per-channel LSTMs that learn
-            what normal looks like, then flag the moments reality stops matching.
-            Every event is scored against expert labels &mdash; no hand-tuned
-            thresholds, no noise.
+            ASTRO predicts normal telemetry with per-channel LSTMs that learn
+            what normal looks like, then flags the moments reality stops
+            matching. Every detection is scored against expert labels &mdash;
+            monitored, not diagnosed.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="#explorer"
-              className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-medium text-[#0a0a0b] transition-transform duration-150 ease-out hover:bg-white/90 active:scale-[0.97]"
+              href="#channels"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-[#3a7bc8] active:scale-[0.97]"
             >
-              Open the explorer
+              Run an analysis
               <ArrowDownRight className="h-4 w-4" aria-hidden />
             </a>
             <a
@@ -186,6 +154,29 @@ export function Hero() {
             New here? Start with the newcomer guide
           </a>
         </motion.div>
+
+        {/* Spec strip: three flat facts, hairline-separated, mono. */}
+        <motion.dl
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut", delay: 0.12 }}
+          className="mt-14 grid max-w-2xl grid-cols-3 divide-x divide-white/10 border-y border-white/10"
+        >
+          {[
+            { term: "Missions", value: "SMAP + MSL" },
+            { term: "Detector", value: "LSTM + z-score baseline" },
+            { term: "Benchmark", value: "Telemanom (Hundman 2018)" },
+          ].map((item) => (
+            <div key={item.term} className="px-4 py-3 first:pl-0">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                {item.term}
+              </dt>
+              <dd className="mt-1 font-display text-sm font-semibold tracking-[-0.01em] text-white/90 sm:text-[15px]">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </motion.dl>
       </div>
     </section>
   );

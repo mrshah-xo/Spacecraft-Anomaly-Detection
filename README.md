@@ -1,8 +1,8 @@
-# Armstrong — Spacecraft Anomaly Detection
+# ASTRO — Spacecraft Anomaly Detection
 
-![Armstrong banner](docs/assets/armstrong-banner.png)
+![ASTRO banner](docs/assets/astro-banner.png)
 
-An LSTM anomaly detector with dynamic thresholding on real NASA SMAP satellite and Curiosity rover telemetry, with explainable alerts and a browser-based mission dashboard — built for mission-operations engineers who need to review every flagged event, not just a score.
+An LSTM anomaly detector with dynamic thresholding on real NASA SMAP satellite and Curiosity rover telemetry, with explainable alerts and a browser-based mission console — built for mission-operations engineers who need to review every flagged event, not just a score.
 
 Trained an LSTM to predict **normal** telemetry, then flagged the moments where reality stops matching the prediction. Evaluated with honest event-level scoring against 105 expert-labeled anomalies, against a z-score baseline that has to be beaten.
 
@@ -45,7 +45,7 @@ src/                      The pipeline (Python + PyTorch)
   run_all.py              Sweep every channel, aggregate the results tables
   run_channel.py          Single-channel CLI (also drives the dashboard)
   visualize.py            Matplotlib figures for the README
-web/                      Live monitoring dashboard (Next.js) — reads the same
+web/                      ASTRO mission console (Next.js) — reads the same
                           data and spawns src/run_channel.py for on-demand runs
 results/                  metrics.csv, summary tables and figures (committed)
 models/                   Trained per-channel weights (gitignored)

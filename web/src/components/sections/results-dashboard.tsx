@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * PART III — DETECTION · 04 #results — "Baseline vs LSTM, across the whole
+ * fleet". ASTRO flat style: hairline-bordered cards and a scrollable
+ * mono telemetry table; FP/FN stay red as anomaly semantics.
+ */
+
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, BrainCircuit, Copy, Gauge, RefreshCw, Table2 } from "lucide-react";
@@ -135,7 +141,7 @@ export function ResultsDashboard() {
     <section id="results" className="border-y border-border/60 bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
-          index="03"
+          index="04"
           kicker="Results"
           title="Baseline vs LSTM, across the whole fleet"
           className="mb-6"

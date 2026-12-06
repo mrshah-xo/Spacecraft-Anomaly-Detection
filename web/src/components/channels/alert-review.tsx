@@ -42,7 +42,7 @@ const SEVERITY_STYLES: Record<AlertSeverity, { dot: string; text: string }> = {
 
 const VERDICT_BADGE: Record<AlertVerdict, { className: string; label: string }> = {
   confirmed: {
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500/80",
+    className: "border-success/30 bg-success/10 text-success/80",
     label: "Confirmed",
   },
   "false-alarm": {

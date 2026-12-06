@@ -60,7 +60,7 @@ const PRESETS: Array<{
 
 function statusIcon(status: string) {
   if (status === "done") {
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500/80" aria-hidden />;
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-success/80" aria-hidden />;
   }
   if (status === "error") {
     return <XCircle className="h-4 w-4 shrink-0 text-destructive" aria-hidden />;
@@ -139,7 +139,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     {p.hint}
                   </span>
                   {p.warn && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] text-destructive">
+                    <span className="mt-1 flex items-center gap-1 text-[11px] text-primary">
                       <AlertTriangle className="h-3 w-3" aria-hidden />
                       {p.warn}
                     </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
@@ -7,16 +8,17 @@ import { Button } from "@/components/ui/button";
 import { useStatus } from "@/hooks/use-mission-data";
 
 /*
- * Armstrong header (DESIGN.md section 6): quiet chrome on a hairline —
- * reticle mark, wordmark, five in-page links, one button. No glass, no
- * gradient underline; the pipeline pill is real pipeline state and stays.
+ * ASTRO header (DESIGN.md section 6): a 64px flat navbar on a hairline —
+ * the ASTRO wordmark (black artwork on light, white artwork on dark),
+ * five in-page links, one primary button. No glass, no glow; the pipeline
+ * pill is real pipeline state and stays.
  */
 
 const NAV_ITEMS = [
-  { href: "#overview", label: "Dataset" },
+  { href: "#overview", label: "Overview" },
+  { href: "#channels", label: "Channels" },
   { href: "#method", label: "Method" },
   { href: "#results", label: "Results" },
-  { href: "#explorer", label: "Explorer" },
   { href: "#guide", label: "Guide" },
 ];
 
@@ -77,27 +79,36 @@ function PipelinePill() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="#overview"
-          className="flex min-w-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Armstrong — back to dataset"
+          className="flex min-w-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="ASTRO — back to overview"
         >
-          {/* Reticle mark: the crosshair signature with a red center lamp. */}
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-foreground/25">
-            <span className="h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />
+          {/* Brand wordmark: black artwork on the light canvas, white
+              artwork on Deep Space. Pure logo swap — same box both themes. */}
+          <span className="relative block h-6 w-[78px] sm:h-7 sm:w-[91px]">
+            <Image
+              src="/astro-logo-black.png"
+              alt=""
+              fill
+              sizes="91px"
+              className="object-contain object-left dark:hidden"
+              priority
+            />
+            <Image
+              src="/astro-logo-white.png"
+              alt=""
+              fill
+              sizes="91px"
+              className="hidden object-contain object-left dark:block"
+              priority
+            />
           </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate font-display text-[15px] font-semibold tracking-[-0.01em]">
-              Armstrong
-            </span>
-            <span className="hidden truncate font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:block">
-              Anomaly console
-            </span>
-          </span>
+          <span className="sr-only">ASTRO</span>
         </Link>
 
-        <nav aria-label="Sections" className="ml-3 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Sections" className="ml-4 hidden items-center gap-1 lg:flex">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}

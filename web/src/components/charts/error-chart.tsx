@@ -117,7 +117,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
               show: true,
               position: "insideEndTop",
               formatter: `threshold ${typeof threshold === "number" ? threshold.toFixed(3) : "—"}`,
-              color: "#fb7185",
+              color: SERIES_COLORS.rose,
               fontSize: 10,
             },
             data: typeof threshold === "number" ? [{ yAxis: threshold }] : [],

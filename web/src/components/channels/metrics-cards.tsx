@@ -28,7 +28,7 @@ function Delta({ value }: { value: number }) {
     <span
       className={cn(
         "inline-flex items-center gap-0.5 font-mono text-[11px] tabular-nums",
-        up ? "text-emerald-500/80" : "text-destructive",
+        up ? "text-success/80" : "text-destructive",
       )}
     >
       {up ? (

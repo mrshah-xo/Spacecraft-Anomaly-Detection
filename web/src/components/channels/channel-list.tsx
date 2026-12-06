@@ -41,7 +41,7 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
   const lstmClass = anyActive
     ? "bg-muted-foreground"
     : anyDone
-      ? "bg-emerald-500/80"
+      ? "bg-success/80"
       : anyError
         ? "bg-destructive"
         : "bg-muted-foreground/50";
@@ -51,7 +51,7 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
       <span
         title="z-score baseline available"
         aria-label="Baseline status"
-        className={cn("h-1.5 w-1.5 rounded-full", channel.baseline ? "bg-emerald-500/80" : "bg-muted-foreground/50")}
+        className={cn("h-1.5 w-1.5 rounded-full", channel.baseline ? "bg-success/80" : "bg-muted-foreground/50")}
       />
       <span
         title={

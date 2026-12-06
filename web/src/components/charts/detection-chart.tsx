@@ -11,7 +11,6 @@ import {
   trueAnomalyMarkArea,
   flaggedMarkArea,
   intervalsToMarkAreaData,
-  SERIES_COLORS,
 } from "./chart-theme";
 
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
@@ -27,8 +26,9 @@ interface DetectionChartProps {
 }
 
 /**
- * Test telemetry with the model's flagged sequences (amber) against the
- * expert-labeled anomalies (rose). LSTM runs also draw the predicted values.
+ * Test telemetry with the model's flagged sequences (neutral gray) against
+ * the expert-labeled anomalies (danger red). LSTM runs also draw the
+ * predicted values.
  */
 export function DetectionChart({ detail, series }: DetectionChartProps) {
   const { resolvedTheme } = useTheme();

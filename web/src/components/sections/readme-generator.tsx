@@ -160,7 +160,7 @@ export function ReadmeGenerator() {
   };
 
   return (
-    <section id="readme" className="mx-auto w-full max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
+    <section id="readme" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
         index="08"
         kicker="Handoff"

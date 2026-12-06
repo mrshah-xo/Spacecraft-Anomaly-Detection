@@ -119,14 +119,14 @@ function SchematicFallback({ reason }: { reason: string }) {
       aria-label={`Schematic placeholder of the rover. ${reason}`}
     >
       <svg width="240" height="130" viewBox="0 0 240 130" fill="none" aria-hidden>
-        <rect x="70" y="58" width="96" height="26" rx="3" stroke="#94A3B8" strokeWidth="1.5" />
-        <line x1="150" y1="58" x2="164" y2="30" stroke="#94A3B8" strokeWidth="1.5" />
-        <rect x="158" y="20" width="22" height="12" rx="2" stroke="#94A3B8" strokeWidth="1.5" />
-        <circle cx="88" cy="94" r="12" stroke="#94A3B8" strokeWidth="1.5" />
-        <circle cx="118" cy="94" r="12" stroke="#94A3B8" strokeWidth="1.5" />
-        <circle cx="148" cy="94" r="12" stroke="#94A3B8" strokeWidth="1.5" />
-        <line x1="70" y1="71" x2="46" y2="88" stroke="#94A3B8" strokeWidth="1.5" />
-        <line x1="166" y1="66" x2="196" y2="66" stroke="#64748B" strokeWidth="1.5" strokeDasharray="3 3" />
+        <rect x="70" y="58" width="96" height="26" rx="3" stroke="#9f9f9f" strokeWidth="1.5" />
+        <line x1="150" y1="58" x2="164" y2="30" stroke="#9f9f9f" strokeWidth="1.5" />
+        <rect x="158" y="20" width="22" height="12" rx="2" stroke="#9f9f9f" strokeWidth="1.5" />
+        <circle cx="88" cy="94" r="12" stroke="#9f9f9f" strokeWidth="1.5" />
+        <circle cx="118" cy="94" r="12" stroke="#9f9f9f" strokeWidth="1.5" />
+        <circle cx="148" cy="94" r="12" stroke="#9f9f9f" strokeWidth="1.5" />
+        <line x1="70" y1="71" x2="46" y2="88" stroke="#9f9f9f" strokeWidth="1.5" />
+        <line x1="166" y1="66" x2="196" y2="66" stroke="#6c7a89" strokeWidth="1.5" strokeDasharray="3 3" />
       </svg>
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
         Schematic placeholder — not the 3D model

@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * PART III — DETECTION · 03 #method — "The detection pipeline, step by step".
+ * ASTRO flat style: hairline-bordered cards, Sky Blue step indexes and
+ * accents; red is reserved for anomaly/danger semantics only.
+ */
+
 import { motion } from "framer-motion";
 import { AlertTriangle, Database, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,7 +94,7 @@ export function MethodSection() {
   return (
     <section id="method" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
-        index="02"
+        index="03"
         kicker="Method"
         title="The detection pipeline, step by step"
         className="mb-6"
@@ -107,12 +113,12 @@ export function MethodSection() {
             <Card
               className={cn(
                 "h-full border-l-2 bg-card",
-                step.keyStep ? "border-l-destructive" : "border-l-foreground/20",
+                step.keyStep ? "border-l-primary" : "border-l-foreground/20",
               )}
             >
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-baseline gap-2.5 text-sm">
-                  <span className="font-mono text-sm tabular-nums text-destructive">
+                  <span className="font-mono text-sm tabular-nums text-primary">
                     {String(i + 1).padStart(2, "0")}.
                   </span>
                   <span className="font-display font-semibold">{step.title}</span>
@@ -131,7 +137,7 @@ export function MethodSection() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden />
+              <AlertTriangle className="h-4 w-4 text-primary" aria-hidden />
               Common mistakes to avoid
             </CardTitle>
           </CardHeader>
@@ -139,7 +145,7 @@ export function MethodSection() {
             {MISTAKES.map((m) => (
               <div
                 key={m.title}
-                className="rounded-lg border border-border bg-muted/30 p-3.5"
+                className="rounded-lg border border-border bg-muted/30 p-4"
               >
                 <p className="text-sm font-semibold">{m.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{m.body}</p>

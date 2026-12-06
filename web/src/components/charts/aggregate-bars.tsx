@@ -163,7 +163,7 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
                   show: true,
                   position: "insideEndTop",
                   formatter: "Telemanom paper recall 80.0%",
-                  color: "#c23a32",
+                  color: SERIES_COLORS.rose,
                   fontSize: 10,
                 },
                 data: [{ yAxis: 0.8 }],

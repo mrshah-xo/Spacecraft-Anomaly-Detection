@@ -10,25 +10,29 @@ import { AlertFeed } from "@/components/sections/alert-feed";
 import { ChannelExplorer } from "@/components/sections/channel-explorer";
 import { NewcomerGuide } from "@/components/sections/newcomer-guide";
 import { ReadmeGenerator } from "@/components/sections/readme-generator";
-import { DesignDirections } from "@/components/sections/design-directions";
+import { PartDivider } from "@/components/sections/section-heading";
 import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
 
 /*
- * Armstrong page map (DESIGN.md section 5): the page reads as a numbered
- * drawing sheet. Each section is one chapter with an index, in the order a
- * newcomer needs it: what the data is, how detection works, what the scores
- * say, then the live tools, then the handbook and appendices.
+ * ASTRO page map (DESIGN.md section 5): the page is organized into five
+ * named parts, each a categorized group of numbered chapters. The order is
+ * the order a newcomer needs it: the mission, the data, how detection
+ * works, the hands-on tools, then the handbook and handoff.
  *
  *   00  hero        mission
+ *   PART I   — MISSION
  *   01  #overview   dataset
- *   02  #method     method
- *   03  #results    results
- *   04  #alerts     alerts
- *   05  #channels   channels
+ *   PART II  — DATA
+ *   02  #channels   channel explorer
+ *   PART III — DETECTION
+ *   03  #method     method
+ *   04  #results    results
+ *   05  #alerts     alerts
+ *   PART IV  — TOOLS
  *   06  #explorer   explorer (3D)
- *   07  #guide      guide
- *   08  #readme     handoff (appendix)
- *   09  #design     colophon (appendix)
+ *   PART V   — HANDBOOK
+ *   07  #guide      newcomer guide
+ *   08  #readme     handoff
  */
 export default function Home() {
   return (
@@ -36,15 +40,21 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
-        <MissionOverview />
-        <MethodSection />
-        <ResultsDashboard />
-        <AlertFeed />
-        <ChannelExplorer />
-        <SpacecraftExplorer />
-        <NewcomerGuide />
-        <ReadmeGenerator />
-        <DesignDirections />
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <PartDivider part="I" label="Mission" className="mt-12" />
+          <MissionOverview />
+          <PartDivider part="II" label="Data" className="mt-14" />
+          <ChannelExplorer />
+          <PartDivider part="III" label="Detection" className="mt-14" />
+          <MethodSection />
+          <ResultsDashboard />
+          <AlertFeed />
+          <PartDivider part="IV" label="Tools" className="mt-14" />
+          <SpacecraftExplorer />
+          <PartDivider part="V" label="Handbook" className="mt-14" />
+          <NewcomerGuide />
+          <ReadmeGenerator />
+        </div>
       </main>
       <SiteFooter />
     </div>

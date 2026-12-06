@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * PART III — DETECTION · 05 #alerts — "Every detection, explained and
+ * reviewable". ASTRO flat style: token-driven severity dots and verdict
+ * badges; red/green (success) here are anomaly semantics, not decoration.
+ */
+
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, BellRing, Radar, RefreshCw, ScanSearch } from "lucide-react";
@@ -36,7 +42,7 @@ const SEVERITY_DOT: Record<AlertSeverity, string> = {
 };
 
 const VERDICT_BADGE: Record<AlertVerdict, string> = {
-  confirmed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500/80",
+  confirmed: "border-success/30 bg-success/10 text-success/80",
   "false-alarm": "border-destructive/40 bg-destructive/10 text-destructive",
   missed: "border-destructive/40 bg-destructive/10 text-destructive",
 };
@@ -122,7 +128,7 @@ export function AlertFeed() {
     <section id="alerts" className="scroll-mt-16">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
-          index="04"
+          index="05"
           kicker="Alerts"
           title="Every detection, explained and reviewable"
           className="mb-6"
@@ -170,7 +176,7 @@ export function AlertFeed() {
               <SummaryChip
                 label="confirmed"
                 value={summary?.confirmed ?? 0}
-                className="border-emerald-500/30"
+                className="border-success/30"
                 onClick={() =>
                   setVerdictFilter((v) => (v === "confirmed" ? "all" : "confirmed"))
                 }
