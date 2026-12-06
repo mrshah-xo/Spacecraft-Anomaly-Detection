@@ -14,6 +14,7 @@ import runsJson from '@/data/bundle/runs.json'
 import type {
   AlertFeedPayload,
   ChannelListItem,
+  FeedAlert,
   RunAlertsPayload,
   RunDetail,
   Spacecraft,
@@ -188,7 +189,7 @@ export function snapshotAlertFeed(maxAlerts = 400): AlertFeedPayload {
       MSL: { total: 0, confirmed: 0, falseAlarms: 0, missed: 0 },
     },
   }
-  const feed = []
+  const feed: FeedAlert[] = []
   // newest-generation runs first; within a payload the order is chronological
   for (const run of runs) {
     summary.runsIncluded += 1
