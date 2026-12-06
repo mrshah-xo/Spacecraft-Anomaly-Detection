@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/table";
 import { AggregateBars } from "@/components/charts/aggregate-bars";
 import { SectionHeading } from "@/components/sections/section-heading";
-import { useResults, useStatus } from "@/hooks/use-mission-data";
+import { useResults } from "@/hooks/use-mission-data";
 import type { Aggregate } from "@/lib/types";
 
 function pct(v: number | null | undefined): string {
@@ -103,27 +103,31 @@ function AggregateCard({
 function buildResumeLine(
   lstm: Aggregate | null,
   baseline: Aggregate | null,
-  labeled: number,
 ): string {
+  const anomaliesEvaluated = (a: Aggregate | null) =>
+    a ? a.byClass.point.total + a.byClass.contextual.total : 0;
   const x = lstm ? `${(lstm.precision * 100).toFixed(1)}%` : "--%";
   const y = lstm ? `${(lstm.recall * 100).toFixed(1)}%` : "--%";
   const z = baseline ? `${(baseline.recall * 100).toFixed(1)}%` : "--%";
-  return `Built an LSTM anomaly detector with dynamic thresholding on real NASA SMAP and Curiosity rover telemetry, reaching ${x} precision and ${y} recall on ${labeled} expert-labeled anomalies (versus ${z} recall for a z-score baseline).`;
+
+  if (lstm) {
+    const evaluated = anomaliesEvaluated(lstm);
+    return `Built an LSTM anomaly detector with dynamic thresholding on real NASA SMAP and Curiosity rover telemetry, reaching ${x} precision and ${y} recall across the ${evaluated} expert-labeled anomalies on the ${lstm.channelsEvaluated} channel${lstm.channelsEvaluated === 1 ? "" : "s"} evaluated so far (versus ${z} recall for a z-score baseline).`;
+  }
+  if (baseline) {
+    const evaluated = anomaliesEvaluated(baseline);
+    return `Ran the 3-sigma z-score baseline on real NASA SMAP and Curiosity rover telemetry: ${z} recall across the ${evaluated} expert-labeled anomalies on ${baseline.channelsEvaluated} channel${baseline.channelsEvaluated === 1 ? "" : "s"}. LSTM runs can be queued from the channel explorer.`;
+  }
+  return "No detection runs completed yet — results appear here after the baseline seeds.";
 }
 
 export function ResultsDashboard() {
   const resultsQuery = useResults();
-  const statusQuery = useStatus();
   const results = resultsQuery.data;
 
   const resumeLine = useMemo(
-    () =>
-      buildResumeLine(
-        results?.lstm ?? null,
-        results?.baseline ?? null,
-        statusQuery.data?.dataset.labeledAnomalies ?? 105,
-      ),
-    [results, statusQuery.data],
+    () => buildResumeLine(results?.lstm ?? null, results?.baseline ?? null),
+    [results],
   );
 
   const copyResume = async () => {

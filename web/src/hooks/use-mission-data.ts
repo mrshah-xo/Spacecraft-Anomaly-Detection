@@ -10,6 +10,8 @@ import type {
   AlertFeedPayload,
   ChannelDetail,
   ChannelListItem,
+  ChannelsPayload,
+  DeploymentMode,
   LstmPreset,
   MissionStatus,
   NarrateResponse,
@@ -65,8 +67,6 @@ const REFERENCE: MissionStatus["reference"] = {
 
 /**
  * Derive the MissionStatus contract from the /api/channels payload.
- * NOTE: the backend does not expose GET /api/status, so the status shape is
- * computed client-side from the channel list (identical contract shape).
  */
 export function deriveStatus(channels: ChannelListItem[]): MissionStatus {
   const spacecraft = { SMAP: 0, MSL: 0 };
@@ -130,7 +130,7 @@ export const missionKeys = {
 /* ------------------------------------------------------------------ */
 
 const fetchChannels = () =>
-  fetchJson<{ channels: ChannelListItem[] }>("/api/channels").then((d) => d.channels);
+  fetchJson<ChannelsPayload>("/api/channels");
 
 /**
  * Channel list. Polls every 6s while any LSTM run is queued/running, and
@@ -138,13 +138,27 @@ const fetchChannels = () =>
  * background worker finishes queued runs.
  */
 export function useChannels(): UseQueryResult<ChannelListItem[], Error> {
-  return useQuery<ChannelListItem[], Error>({
+  return useQuery<ChannelsPayload, Error, ChannelListItem[]>({
     queryKey: missionKeys.channels,
     queryFn: fetchChannels,
+    select: (d) => d.channels,
     refetchInterval: (query) =>
-      countActiveLstmRuns(query.state.data as ChannelListItem[] | undefined) > 0
+      countActiveLstmRuns(
+        (query.state.data as ChannelsPayload | undefined)?.channels,
+      ) > 0
         ? 6000
         : 8000,
+  });
+}
+
+/**
+ * Which deployment is serving the page. Shares the /api/channels cache.
+ */
+export function useDeployment(): UseQueryResult<DeploymentMode, Error> {
+  return useQuery<ChannelsPayload, Error, DeploymentMode>({
+    queryKey: missionKeys.channels,
+    queryFn: fetchChannels,
+    select: (d) => d.deployment ?? "pipeline",
   });
 }
 
@@ -153,22 +167,33 @@ export function useChannels(): UseQueryResult<ChannelListItem[], Error> {
  * with useChannels; `select` derives the status client-side.
  */
 export function useStatus(): UseQueryResult<MissionStatus, Error> {
-  return useQuery<ChannelListItem[], Error, MissionStatus>({
+  return useQuery<ChannelsPayload, Error, MissionStatus>({
     queryKey: missionKeys.channels,
     queryFn: fetchChannels,
-    select: deriveStatus,
+    select: (d) => deriveStatus(d.channels),
     refetchInterval: (query) =>
-      countActiveLstmRuns(query.state.data as ChannelListItem[] | undefined) > 0
+      countActiveLstmRuns(
+        (query.state.data as ChannelsPayload | undefined)?.channels,
+      ) > 0
         ? 6000
         : 8000,
   });
 }
 
-/** Full channel detail (~200-400KB). Immutable once loaded. */
+/**
+ * Full channel detail (~200-400KB). Immutable once loaded.
+ *
+ * Served as a static asset (public/data/channels/{id}.json) baked from the
+ * real dataset — identical payload shape in both deployment modes, CDN-cached
+ * on serverless, and consistent between local dev and production.
+ */
 export function useChannel(id: string | null): UseQueryResult<ChannelDetail, Error> {
   return useQuery<ChannelDetail, Error>({
     queryKey: missionKeys.channel(id ?? ""),
-    queryFn: () => fetchJson<ChannelDetail>(`/api/channels/${encodeURIComponent(id ?? "")}`),
+    queryFn: () =>
+      fetchJson<ChannelDetail>(
+        `/data/channels/${encodeURIComponent(id ?? "")}.json`,
+      ),
     enabled: !!id,
     staleTime: Infinity,
     gcTime: 10 * 60 * 1000,

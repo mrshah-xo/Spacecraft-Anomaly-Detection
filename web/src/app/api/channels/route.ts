@@ -3,6 +3,8 @@ import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { ensureWorker } from '@/lib/jobs'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotChannelListItems } from '@/lib/snapshot/bundle'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -60,6 +62,16 @@ function parseMetrics(raw: string | null | undefined): ParsedMetrics | null {
 
 export async function GET() {
   try {
+    const mode = await getPipelineMode()
+
+    if (mode === 'snapshot') {
+      // serverless deployment: serve the committed snapshot of the real dataset
+      return NextResponse.json({
+        deployment: 'snapshot',
+        channels: snapshotChannelListItems(),
+      })
+    }
+
     await ensureSeeded()
     ensureWorker()
 
@@ -119,7 +131,10 @@ export async function GET() {
       }
     })
 
-    return NextResponse.json({ channels: items })
+    return NextResponse.json({
+      deployment: 'pipeline',
+      channels: items,
+    })
   } catch (e) {
     return NextResponse.json(
       { error: logAndMessage('channels', e, 'Could not load channels') },

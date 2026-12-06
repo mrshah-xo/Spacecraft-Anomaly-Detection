@@ -4,16 +4,28 @@ import { ensureSeeded } from '@/lib/seed'
 import { loadChannelValues } from '@/lib/telemetry/data-source'
 import { meanStd } from '@/lib/anomaly/math'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotChannelListItems } from '@/lib/snapshot/bundle'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params
+
+    if ((await getPipelineMode()) === 'snapshot') {
+      // channel detail payloads are static assets baked from the real dataset
+      const item = snapshotChannelListItems().find((c) => c.id === id)
+      if (!item) {
+        return NextResponse.json({ error: 'Channel not found' }, { status: 404 })
+      }
+      return NextResponse.redirect(new URL(`/data/channels/${encodeURIComponent(id)}.json`, req.url), 307)
+    }
+
     await ensureSeeded()
 
     const channel = await db.channel.findUnique({

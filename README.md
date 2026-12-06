@@ -116,13 +116,23 @@ cd web && bun install && bunx prisma db push && bun run dev
 
 The dashboard lets you browse every channel's raw telemetry and labeled anomalies, queue a detection run (it spawns `src/run_channel.py`), watch progress live, and review each flagged sequence with quantitative evidence: peak error vs the dynamic threshold, raw-value sigma from the training distribution, command activity around the event, recovery time, and a plain-language narrative per alert.
 
+### Deployed (serverless) dashboard
+
+On a serverless deployment (no `data/` directory, no writable SQLite) the dashboard cannot seed or train, so it serves a **committed snapshot bundle** instead: the 81-channel catalog, full-resolution real telemetry per channel, a z-score baseline run per channel computed with the app's own math, every LSTM artifact under `results/runs/`, and the explainable alerts for all of it. The UI states this in place of the run-queue controls; run queuing and LLM notes answer 503 with instructions to run locally. Regenerate the bundle after new runs:
+
+```bash
+cd web && bun run build:bundle   # writes src/data/bundle + public/data (committed)
+```
+
+See `docs/decisions/0011-snapshot-bundle-for-serverless.md`.
+
 ## Dataset
 
 Real telemetry from NASA's SMAP satellite and the MSL Curiosity rover, released by NASA JPL for the Telemanom work (Hundman et al., 2018): 82 channels (55 SMAP, 27 MSL; the CSV ships P-2 twice, so 81 unique channels) with 105 anomalies labeled by mission experts — 62 point anomalies (values far outside the normal range) and 43 contextual ones (values that look normal on their own but are wrong for that moment). Each channel file has the telemetry value in column 0 and command columns alongside; `labeled_anomalies.csv` maps each channel to its labeled anomaly windows in the test file. The duplicated P-2 rows are merged on load, so all 105 windows are scored (taking the first row would silently score 104).
 
 ## Limitations
 
-- The committed results are a **3-channel smoke test** (D-5, D-6, D-7), not the full 81-channel sweep; `results/summary.json` records exactly what ran and which channels failed.
+- The committed LSTM results cover a **partial sweep** (17 of 81 channels under `results/runs/`; the z-score baseline covers all 81 and is recomputed for the deployment bundle with the app's own math). `results/summary.json` and `results/metrics.csv` predate that partial sweep and need regeneration — `python3 -m src.run_all` rewrites both.
 - Training is capped at 600 stride-sampled windows per channel (`MAX_TRAIN_WINDOWS` in `src/train.py`) so a full sweep stays fast; the validation split is the tail of those same overlapping windows, so early stopping is optimistic (validation windows share 249 of 250 steps with training windows).
 - Scaled values are clipped at ±100 training standard deviations (`apply_scaling` in `src/data.py`); near-constant training columns would otherwise blow the error scale into the thousands (D-5's dynamic threshold reached ~9.5e3 before the guard).
 - The pruning step implements the paper's 13% rule as: a sequence is dropped when its peak is <13% below the previous sequence's peak (sorted strongest-first, adjacent comparison), and the strongest sequence is also dropped when it does not beat the largest below-threshold error by 13%.

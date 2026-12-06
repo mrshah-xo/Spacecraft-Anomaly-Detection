@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useMissionStore } from "@/lib/store";
-import { isRunActive, useStartRun } from "@/hooks/use-mission-data";
+import { isRunActive, useDeployment, useStartRun } from "@/hooks/use-mission-data";
 import type { ChannelListItem, LstmPreset, RunDetail } from "@/lib/types";
 
 interface RunPanelProps {
@@ -72,6 +72,8 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
   const [preset, setPreset] = useState<LstmPreset>("turbo");
   const selectRun = useMissionStore((s) => s.selectRun);
   const startRun = useStartRun(channelItem.id);
+  const { data: deployment } = useDeployment();
+  const isSnapshot = deployment === "snapshot";
 
   const activeRun =
     selectedRun && isRunActive(selectedRun.status)
@@ -109,6 +111,16 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          {isSnapshot ? (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              This deployment serves precomputed detection runs from the real
+              NASA dataset. Training new LSTM runs needs the Python pipeline
+              with the dataset on disk — clone the repository and run it
+              locally, then queue runs here. The z-score baseline and every
+              baked run below stay fully explorable.
+            </p>
+          ) : (
+            <>
           <div
             role="radiogroup"
             aria-label="Preset selection"
@@ -203,6 +215,8 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                 aria-label={`Detection progress ${Math.round(activeRun.progress * 100)}%`}
               />
             </div>
+          )}
+            </>
           )}
         </CardContent>
       </Card>

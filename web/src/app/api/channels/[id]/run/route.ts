@@ -3,6 +3,9 @@ import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { ensureWorker } from '@/lib/jobs'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotChannelListItems } from '@/lib/snapshot/bundle'
+import { SNAPSHOT_QUEUE_MESSAGE } from '@/lib/snapshot/responses'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -18,6 +21,18 @@ export async function POST(
 ) {
   try {
     const { id } = await params
+
+    if ((await getPipelineMode()) === 'snapshot') {
+      const known = snapshotChannelListItems().some((c) => c.id === id)
+      if (!known) {
+        return NextResponse.json({ error: 'Channel not found' }, { status: 404 })
+      }
+      return NextResponse.json(
+        { error: SNAPSHOT_QUEUE_MESSAGE },
+        { status: 503 },
+      )
+    }
+
     await ensureSeeded()
     ensureWorker()
 

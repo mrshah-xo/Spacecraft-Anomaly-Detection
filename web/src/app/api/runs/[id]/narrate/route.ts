@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { ensureSeeded } from '@/lib/seed'
 import { getRunAlerts, AlertServiceError } from '@/lib/alerts-service'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotRunAlerts } from '@/lib/snapshot/bundle'
+import { SNAPSHOT_NARRATE_MESSAGE } from '@/lib/snapshot/responses'
 import {
   readNarrativesCache,
   writeNarrativesCache,
@@ -68,8 +71,37 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await ensureSeeded()
     const { id } = await params
+
+    if ((await getPipelineMode()) === 'snapshot') {
+      // the LLM narrative layer writes to the run store — serve the baked
+      // deterministic summary as the note instead of failing silently
+      const payload = snapshotRunAlerts(id)
+      if (!payload) {
+        return NextResponse.json({ error: 'Run not found' }, { status: 404 })
+      }
+      const body = (await req.json().catch(() => ({}))) as {
+        index?: number
+        mode?: 'alert' | 'log'
+      }
+      if (body.mode !== 'log') {
+        const alert = payload.alerts.find((a) => a.index === body.index)
+        if (!alert) {
+          return NextResponse.json({ error: 'Alert not found' }, { status: 404 })
+        }
+        return NextResponse.json({
+          text: alert.summary,
+          generatedAt: payload.generatedAt,
+          cached: true,
+        } satisfies import('@/lib/types').NarrateResponse)
+      }
+      return NextResponse.json(
+        { error: SNAPSHOT_NARRATE_MESSAGE },
+        { status: 503 },
+      )
+    }
+
+    await ensureSeeded()
     const body = (await req.json().catch(() => ({}))) as {
       index?: number
       mode?: 'alert' | 'log'

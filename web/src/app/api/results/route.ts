@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotRuns } from '@/lib/snapshot/bundle'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -87,6 +89,37 @@ function aggregate(rows: Array<{ m: RunMetrics; spacecraft: string }>): Aggregat
 
 export async function GET() {
   try {
+    if ((await getPipelineMode()) === 'snapshot') {
+      // aggregate the committed snapshot runs (same metrics JSON as live runs)
+      const all = snapshotRuns()
+      const baseRows = all
+        .filter((r) => r.model === 'baseline')
+        .map((r) => ({ m: r.metrics, spacecraft: r.spacecraft }))
+      const lstmRows = all
+        .filter((r) => r.model === 'lstm')
+        .map((r) => ({ m: r.metrics, spacecraft: r.spacecraft }))
+      const perChannel = all
+        .map((r) => ({
+          channelId: r.channelId,
+          spacecraft: r.spacecraft,
+          model: r.model,
+          preset: r.preset,
+          runId: r.id,
+          tp: r.metrics.tp,
+          fp: r.metrics.fp,
+          fn: r.metrics.fn,
+          precision: r.metrics.precision,
+          recall: r.metrics.recall,
+          threshold: r.threshold,
+        }))
+        .sort((a, b) => a.channelId.localeCompare(b.channelId))
+      return NextResponse.json({
+        baseline: baseRows.length ? aggregate(baseRows) : null,
+        lstm: lstmRows.length ? aggregate(lstmRows) : null,
+        perChannel,
+      })
+    }
+
     await ensureSeeded()
 
     const baselineRuns = await db.run.findMany({

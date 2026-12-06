@@ -3,6 +3,8 @@ import { db } from '@/lib/db'
 import { loadChannelValues, readRunSeries } from '@/lib/telemetry/data-source'
 import { meanStd } from '@/lib/anomaly/math'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotRunExists } from '@/lib/snapshot/bundle'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -21,11 +23,20 @@ interface RunSeries {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params
+
+    if ((await getPipelineMode()) === 'snapshot') {
+      // series payloads are static assets baked from the real run artifacts
+      if (!snapshotRunExists(id)) {
+        return NextResponse.json({ error: 'Run not found' }, { status: 404 })
+      }
+      return NextResponse.redirect(new URL(`/data/runs/${encodeURIComponent(id)}.json`, req.url), 307)
+    }
+
     const run = await db.run.findUnique({
       where: { id },
       include: { channel: { select: { id: true } } },

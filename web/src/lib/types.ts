@@ -8,6 +8,14 @@ export type AnomalyClass = "point" | "contextual";
 export type RunStatus = "queued" | "running" | "done" | "error";
 export type LstmPreset = "turbo" | "fast" | "paper";
 
+/**
+ * Which data layer the backend is serving:
+ *  - pipeline: dataset + SQLite on disk; runs can be queued and trained live
+ *  - snapshot: serverless deployment serving the committed bundle baked from
+ *    the real dataset and real run artifacts (run queuing unavailable)
+ */
+export type DeploymentMode = "pipeline" | "snapshot";
+
 export interface AnomalyInterval {
   start: number;
   end: number;
@@ -36,6 +44,12 @@ export interface LstmRunSummary {
   fp: number | null;
   fn: number | null;
   threshold: number | null;
+}
+
+/** GET /api/channels */
+export interface ChannelsPayload {
+  deployment: DeploymentMode;
+  channels: ChannelListItem[];
 }
 
 /** GET /api/channels -> channels[] */

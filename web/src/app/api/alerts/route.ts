@@ -4,6 +4,8 @@ import { ensureSeeded } from '@/lib/seed'
 import { getRunAlerts, AlertServiceError } from '@/lib/alerts-service'
 import { toFeedAlert } from '@/lib/anomaly/explain'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotAlertFeed } from '@/lib/snapshot/bundle'
 import type { AlertFeedPayload, FeedAlert, Spacecraft } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +21,11 @@ const MAX_FEED_ALERTS = 400
  */
 export async function GET() {
   try {
+    if ((await getPipelineMode()) === 'snapshot') {
+      // alerts are precomputed in the bundle (same explainRun math as live mode)
+      return NextResponse.json(snapshotAlertFeed(MAX_FEED_ALERTS))
+    }
+
     await ensureSeeded()
 
     const runs = await db.run.findMany({

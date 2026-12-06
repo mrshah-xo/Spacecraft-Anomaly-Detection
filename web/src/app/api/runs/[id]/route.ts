@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { logAndMessage } from '@/lib/api-error'
+import { getPipelineMode } from '@/lib/snapshot/mode'
+import { snapshotRunDetail } from '@/lib/snapshot/bundle'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -11,6 +13,15 @@ export async function GET(
 ) {
   try {
     const { id } = await params
+
+    if ((await getPipelineMode()) === 'snapshot') {
+      const run = snapshotRunDetail(id)
+      if (!run) {
+        return NextResponse.json({ error: 'Run not found' }, { status: 404 })
+      }
+      return NextResponse.json(run)
+    }
+
     const run = await db.run.findUnique({
       where: { id },
       include: { channel: { select: { id: true, spacecraft: true } } },
