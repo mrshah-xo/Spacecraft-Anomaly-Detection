@@ -19,7 +19,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-WINDOW = 250  # input length the NASA JPL paper used
+from .config import WINDOW_LENGTH
+
+WINDOW = WINDOW_LENGTH  # single source of truth lives in config.py
 
 
 def data_dir() -> Path:
@@ -27,8 +29,31 @@ def data_dir() -> Path:
 
 
 def load_labels(data_root=None) -> pd.DataFrame:
+    """Expert labels, one row per channel.
+
+    The released CSV ships P-2 twice with two different sets of windows.
+    The duplicates are merged here (sequences and classes concatenated in
+    file order) so every labeled window is scored -- 105 anomalies across
+    81 unique channels -- instead of .iloc[0] silently dropping the second
+    row and scoring 104.
+    """
     root = Path(data_root) if data_root else data_dir()
-    return pd.read_csv(root / "labeled_anomalies.csv")
+    df = pd.read_csv(root / "labeled_anomalies.csv")
+    if not df["chan_id"].duplicated().any():
+        return df
+    merged_rows = []
+    for chan, grp in df.groupby("chan_id", sort=False):
+        seqs: list = []
+        kinds: list = []
+        for _, r in grp.iterrows():
+            r_seqs = anomaly_sequences(r)
+            seqs.extend(r_seqs)
+            kinds.extend(anomaly_classes(r, n_sequences=len(r_seqs)))
+        row = grp.iloc[0].copy()
+        row["anomaly_sequences"] = repr([[int(s), int(e)] for s, e in seqs])
+        row["class"] = "[" + ", ".join(kinds) + "]"
+        merged_rows.append(row)
+    return pd.DataFrame(merged_rows).reset_index(drop=True)
 
 
 def load_train(chan_id: str, data_root=None) -> np.ndarray:
@@ -71,8 +96,18 @@ def fit_scaling(train: np.ndarray):
 
 
 def apply_scaling(x: np.ndarray, mean, std) -> np.ndarray:
+    """Scale with the TRAINING statistics.
+
+    Columns with std == 0 (command columns that are never used) become a
+    pure offset. Near-constant columns with a tiny non-zero std would
+    otherwise blow the scaled values -- and with them the dynamic
+    threshold -- into the thousands (D-5's threshold reached ~9.5e3 this
+    way), so the scaled space is bounded at +/-100 training std devs.
+    Deviations beyond the cap keep their sign and still flag through the
+    error series, just with bounded magnitude.
+    """
     std = np.where(std < 1e-8, 1.0, std)
-    return (x - mean) / std
+    return np.clip((x - mean) / std, -100.0, 100.0)
 
 
 def make_windows(x: np.ndarray, window: int = WINDOW):

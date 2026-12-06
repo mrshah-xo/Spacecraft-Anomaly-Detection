@@ -22,11 +22,14 @@ from pathlib import Path
 import numpy as np
 
 from . import detection
+from .baseline import detect_baseline
+from .config import EARLY_STOP_PATIENCE, MAX_EPOCHS, SEED
 from .data import (WINDOW, anomaly_classes, anomaly_sequences, apply_scaling,
                    fit_scaling, load_labels, load_test, load_train, make_windows)
-from .evaluate import build_metrics
+from .detection import build_metrics
 from .model import predict as model_predict
-from .train import load_model, models_dir, save_model, train_channel
+from .train import (checkpoint_path, load_model, models_dir, save_model,
+                    train_channel, train_signature)
 
 
 def progress(pct, stage):
@@ -87,6 +90,15 @@ def build_alerts(pred_seqs, true_seqs, classes, signal, threshold,
     return alerts
 
 
+def resolve_max_epochs(epochs=None, quick=False) -> int:
+    """Dashboard presets map to a training budget; the budget is part of the
+    checkpoint signature, so a 'paper' run after a 'turbo' run trains its
+    own model instead of silently reusing the cached one."""
+    if quick:
+        return min(epochs or 10, 10)
+    return epochs if epochs else MAX_EPOCHS
+
+
 def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         epochs=None, quick=False, model="lstm"):
     labels = load_labels(data_dir)
@@ -104,59 +116,62 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
 
     progress(3, "loading channel")
     if model == "baseline":
-        # z-score baseline on the raw signal, scored the same way
-        z = np.abs((signal - mean[0]) / max(std[0], 1e-8))
-        smoothed_z = detection.smooth_errors(z)
-        unpruned = detection.to_sequences(z > 3.0, offset=0)
-        peaks = [float(z[s:e + 1].max()) for s, e in unpruned]
-        pred_seqs = detection.prune_sequences(unpruned, peaks) if unpruned else []
+        # z-score baseline on the raw signal, pruned and scored exactly like
+        # the sweep does it (src/baseline.detect_baseline is the shared path)
+        pred_seqs, unpruned, zscores, threshold = detect_baseline(train, test)
+        smoothed_z = detection.smooth_errors(zscores)
         metrics = build_metrics(pred_seqs, true_seqs, classes)
         run_json = {
-            "offset": 0, "predictions": [], "errors": [float(v) for v in z],
+            "offset": 0, "predictions": [], "errors": [float(v) for v in zscores],
             "smoothed": [float(v) for v in smoothed_z],
             "flagged": pred_seqs, "unpruned": unpruned,
-            "trainLoss": None, "valLoss": None, "epochsRun": 0,
+            "trainLoss": None, "valLoss": None, "epochsRun": 0, "bestEpoch": None,
         }
-        alerts = build_alerts(pred_seqs, true_seqs, classes, signal, 3.0,
+        alerts = build_alerts(pred_seqs, true_seqs, classes, signal, threshold,
                               smoothed_z, 0, float(mean[0]), float(std[0]))
-        result = {"threshold": 3.0, "metrics": metrics,
+        result = {"threshold": threshold, "metrics": metrics,
                   "sequences": {"predicted": pred_seqs,
                                 "true": [list(t) for t in true_seqs]},
                   "trainLoss": None, "valLoss": None, "epochsRun": 0,
                   "offset": 0, "windowLength": 0, "status": "done"}
         extra = {"model": "baseline", "preset": "zscore3"}
-        window, threshold = 0, 3.0
+        window, threshold = 0, threshold
     else:
-        ckpt = models_dir(models_dir_) / f"{chan_id}.pt"
-        if ckpt.exists():
+        max_epochs = resolve_max_epochs(epochs=epochs, quick=quick)
+        signature = train_signature(window=WINDOW, max_epochs=max_epochs,
+                                    patience=EARLY_STOP_PATIENCE, seed=SEED)
+        ckpt_file = checkpoint_path(models_dir_, chan_id, signature)
+        if ckpt_file.exists():
             progress(10, "loading cached model")
-            net, info = load_model(ckpt)
+            net, info = load_model(ckpt_file)
         else:
             progress(5, "training model")
-            kwargs = {}
-            if epochs:
-                kwargs["max_epochs"] = epochs
-            if quick:
-                kwargs["max_epochs"] = min(epochs or 10, 10)
 
             def on_epoch(ep, total, tl, vl):
                 progress(5 + 60 * ep / max(1, total),
                          f"training model (epoch {ep}/{total})")
 
-            net, info = train_channel(chan_id, data_dir, on_epoch=on_epoch, **kwargs)
+            net, info = train_channel(chan_id, data_dir, max_epochs=max_epochs,
+                                      on_epoch=on_epoch)
             models_dir(models_dir_).mkdir(parents=True, exist_ok=True)
-            save_model(net, info, ckpt)
+            save_model(net, info, ckpt_file)
 
         window = int(info.get("window", WINDOW))
         progress(70, "scoring test telemetry")
-        X, _ = make_windows(apply_scaling(test, mean, std), window)
+        scaled_test = apply_scaling(test, mean, std)
+        X, _ = make_windows(scaled_test, window)
         prediction = model_predict(net, X)
-        errors = np.abs(prediction - signal[window:])
+        # errors are computed in the SCALED space the model was trained on;
+        # this used to mix scaled predictions with the raw signal, so the
+        # dashboard scored the same model differently from the sweep
+        errors = np.abs(prediction - scaled_test[window:, 0])
         smoothed = detection.smooth_errors(errors)
         threshold = detection.dynamic_threshold(smoothed)
         unpruned = detection.to_sequences(smoothed > threshold, offset=window)
         peaks = detection.sequence_peaks(unpruned, smoothed, window)
-        pred_seqs = detection.prune_sequences(unpruned, peaks)
+        normal = smoothed[smoothed <= threshold]
+        normal_peak = float(normal.max()) if normal.size else None
+        pred_seqs = detection.prune_sequences(unpruned, peaks, normal_peak=normal_peak)
         progress(90, "writing artifacts")
 
         metrics = build_metrics(pred_seqs, true_seqs, classes)
@@ -169,7 +184,7 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
             "smoothed": [round(float(v), 6) for v in smoothed],
             "flagged": pred_seqs, "unpruned": unpruned,
             "trainLoss": info["trainLoss"], "valLoss": info["valLoss"],
-            "epochsRun": info["epochsRun"],
+            "epochsRun": info["epochsRun"], "bestEpoch": info.get("bestEpoch"),
         }
         alerts = build_alerts(pred_seqs, true_seqs, classes, signal, threshold,
                               smoothed, window, float(mean[0]), float(std[0]))
@@ -177,9 +192,11 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
                   "sequences": {"predicted": pred_seqs,
                                 "true": [list(t) for t in true_seqs]},
                   "trainLoss": info["trainLoss"], "valLoss": info["valLoss"],
-                  "epochsRun": info["epochsRun"], "offset": window,
+                  "epochsRun": info["epochsRun"], "bestEpoch": info.get("bestEpoch"),
+                  "offset": window,
                   "windowLength": window, "status": "done"}
-        extra = {"model": "lstm", "preset": "paper"}
+        extra = {"model": "lstm", "preset": "paper",
+                 "signature": signature, "maxEpochs": max_epochs}
 
     (artifacts / f"{run_id}.json").write_text(json.dumps(run_json))
     # NOTE: `.pipeline-alerts.json` on purpose - the dashboard keeps its own

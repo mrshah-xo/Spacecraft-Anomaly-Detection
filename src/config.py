@@ -29,6 +29,9 @@ MODELS_DIR = ROOT / "models"
 # ---------------------------------------------------------------------------
 # Method constants (guide / paper settings)
 # ---------------------------------------------------------------------------
+# NOTE: this module is the SINGLE source of truth for the training settings.
+# src/train.py, src/detection.py and src/data.py import from here, so there
+# is exactly one place where epochs/patience/window can drift.
 SEED = 42
 WINDOW_LENGTH = 250      # L: model sees the last 250 steps, predicts the next value
 LSTM_UNITS = 80          # hidden units per layer (paper setting)
@@ -36,8 +39,8 @@ LSTM_LAYERS = 2          # (paper setting)
 LSTM_DROPOUT = 0.3       # (paper setting)
 BATCH_SIZE = 64
 LEARNING_RATE = 1e-3
-MAX_EPOCHS = 20
-EARLY_STOP_PATIENCE = 3  # epochs without validation improvement before stopping
+MAX_EPOCHS = 25
+EARLY_STOP_PATIENCE = 5  # epochs without validation improvement before stopping
 VAL_FRACTION = 0.1       # last part of the training file held out for validation
 
 SMOOTHING_SPAN = 30      # EWMA span so single noisy steps do not trigger alarms

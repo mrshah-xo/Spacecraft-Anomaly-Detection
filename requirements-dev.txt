@@ -1,0 +1,2 @@
+# Dev-only dependencies (unit tests, CI). Runtime deps live in requirements.txt.
+pytest>=8

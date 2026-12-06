@@ -27,10 +27,26 @@ def main() -> int:
     cl = summary["class"]
     n_anoms = o["baseline"]["tp"] + o["baseline"]["fn"]
     n_chans = summary["channels"]
+    failed = summary.get("failedChannels", 0)
+
+    def sc_row(name: str, key: str, m: str) -> str:
+        # a partial sweep (e.g. the smoke test) may not cover both spacecraft
+        if key not in sc or m not in sc[key]:
+            return f"| {name} | n/a | n/a | - | - | - |"
+        v = sc[key][m]
+        return f"| {name} | {v['precision'] * 100:.1f}% | {v['recall'] * 100:.1f}% | {v['tp']} | {v['fp']} | {v['fn']} |"
+
+    def cl_row(cls: str, m: str) -> str:
+        c = cl[cls][m]
+        return f"| {cls}, {m} | {c['precision'] * 100:.1f}% | {c['recall'] * 100:.1f}% | {c['tp']} | {c['fp']} | {c['total']} |"
+
+    n_point = cl["point"]["baseline"]["total"]
+    n_contextual = cl["contextual"]["baseline"]["total"]
 
     md = f"""<!-- RESULTS_TABLE -->
 Event-level precision and recall over all {n_chans} channels ({n_anoms} labeled anomalies).
 An anomaly counts as found when any flagged sequence overlaps it.
+{f"{failed} channel(s) failed and are excluded from the pooled numbers." if failed else ""}
 
 | Detector | Precision | Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- |
@@ -41,28 +57,34 @@ Per spacecraft (the paper saw the same pattern: MSL is the harder spacecraft):
 
 | Spacecraft / Detector | Precision | Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- |
-| SMAP, baseline | {sc['SMAP']['baseline']['precision'] * 100:.1f}% | {sc['SMAP']['baseline']['recall'] * 100:.1f}% | {sc['SMAP']['baseline']['tp']} | {sc['SMAP']['baseline']['fp']} | {sc['SMAP']['baseline']['fn']} |
-| SMAP, LSTM | **{sc['SMAP']['lstm']['precision'] * 100:.1f}%** | **{sc['SMAP']['lstm']['recall'] * 100:.1f}%** | {sc['SMAP']['lstm']['tp']} | {sc['SMAP']['lstm']['fp']} | {sc['SMAP']['lstm']['fn']} |
-| MSL, baseline | {sc['MSL']['baseline']['precision'] * 100:.1f}% | {sc['MSL']['baseline']['recall'] * 100:.1f}% | {sc['MSL']['baseline']['tp']} | {sc['MSL']['baseline']['fp']} | {sc['MSL']['baseline']['fn']} |
-| MSL, LSTM | **{sc['MSL']['lstm']['precision'] * 100:.1f}%** | **{sc['MSL']['lstm']['recall'] * 100:.1f}%** | {sc['MSL']['lstm']['tp']} | {sc['MSL']['lstm']['fp']} | {sc['MSL']['lstm']['fn']} |
+{sc_row('SMAP, baseline', 'SMAP', 'baseline')}
+{sc_row('SMAP, LSTM', 'SMAP', 'lstm')}
+{sc_row('MSL, baseline', 'MSL', 'baseline')}
+{sc_row('MSL, LSTM', 'MSL', 'lstm')}
 
-Per anomaly class (62 point, 43 contextual):
+Per anomaly class ({n_point} point, {n_contextual} contextual):
 
 | Class / Detector | Precision | Recall | TP | FP | Total |
 | --- | --- | --- | --- | --- | --- |
-| point, baseline | {cl['point']['baseline']['precision'] * 100:.1f}% | {cl['point']['baseline']['recall'] * 100:.1f}% | {cl['point']['baseline']['tp']} | {cl['point']['baseline']['fp']} | {cl['point']['baseline']['total']} |
-| point, LSTM | {cl['point']['lstm']['precision'] * 100:.1f}% | {cl['point']['lstm']['recall'] * 100:.1f}% | {cl['point']['lstm']['tp']} | {cl['point']['lstm']['fp']} | {cl['point']['lstm']['total']} |
-| contextual, baseline | {cl['contextual']['baseline']['precision'] * 100:.1f}% | {cl['contextual']['baseline']['recall'] * 100:.1f}% | {cl['contextual']['baseline']['tp']} | {cl['contextual']['baseline']['fp']} | {cl['contextual']['baseline']['total']} |
-| contextual, LSTM | {cl['contextual']['lstm']['precision'] * 100:.1f}% | {cl['contextual']['lstm']['recall'] * 100:.1f}% | {cl['contextual']['lstm']['tp']} | {cl['contextual']['lstm']['fp']} | {cl['contextual']['lstm']['total']} |
+{cl_row('point', 'baseline')}
+{cl_row('point', 'lstm')}
+{cl_row('contextual', 'baseline')}
+{cl_row('contextual', 'lstm')}
 
 *Reference: the NASA JPL paper reports 87.5% precision / 80.0% recall with this
 method across both spacecraft (Hundman et al., 2018).*
+
+*Reproduce: `python3 -m src.run_all` (full sweep) then `python3 scripts/update_readme_results.py`.*
 <!-- /RESULTS_TABLE -->"""
 
     readme = ROOT / "README.md"
     text = readme.read_text()
     if not MARKER.search(text):
-        print("ERROR: RESULTS_TABLE marker not found in README.md", file=sys.stderr)
+        has_open = "<!-- RESULTS_TABLE -->" in text
+        print("ERROR: README.md needs BOTH <!-- RESULTS_TABLE --> and "
+              "<!-- /RESULTS_TABLE --> markers"
+              + ("" if has_open else " (the opening marker is missing too)"),
+              file=sys.stderr)
         return 1
     readme.write_text(MARKER.sub(md.replace("\\", "\\\\"), text))
     print("README results table updated")

@@ -78,7 +78,11 @@ def pooled(rows: list[dict]) -> dict:
 
 def write_summary(all_rows: list[dict]) -> dict:
     models = ("baseline", "lstm")
-    summary: dict = {"overall": {}, "spacecraft": {}, "class": {}, "channels": len(all_rows) // 2}
+    # distinct channels that actually produced a baseline row; counting
+    # len(all_rows) // 2 made a partly-failed run look complete
+    n_channels = len({r["chan_id"] for r in all_rows if r["model"] == "baseline"})
+    summary: dict = {"overall": {}, "spacecraft": {}, "class": {},
+                     "channels": n_channels}
     for m in models:
         rows = [r for r in all_rows if r["model"] == m]
         summary["overall"][m] = pooled(rows)
@@ -168,6 +172,7 @@ def main() -> int:
 
     jobs = [(c, m, args.retrain) for c in channels for m in ("baseline", "lstm")]
     all_rows: list[dict] = []
+    failures: list[dict] = []
     done = 0
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(_eval_one, j): j for j in jobs}
@@ -180,6 +185,7 @@ def main() -> int:
                 print(f"[{done}/{len(jobs)}] {job[0]} {job[1]}: P={row['precision']:.3f} R={row['recall']:.3f}", flush=True)
             except Exception as e:  # noqa: BLE001
                 done += 1
+                failures.append({"chan_id": job[0], "model": job[1], "error": str(e)[:300]})
                 print(f"[{done}/{len(jobs)}] {job[0]} {job[1]} FAILED: {e}", flush=True)
 
     results_dir = Path(__file__).resolve().parents[1] / "results"
@@ -193,6 +199,11 @@ def main() -> int:
         writer.writerows(sorted(all_rows, key=lambda r: (r["model"], r["chan_id"])))
 
     summary = write_summary(all_rows)
+    # failed channels are recorded in the summary so a partly-failed sweep
+    # can never be mistaken for a complete one
+    summary["requestedChannels"] = len(channels)
+    summary["failedChannels"] = len({f["chan_id"] for f in failures})
+    summary["failures"] = failures
     (results_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     write_markdown(summary, results_dir / "summary.md")
 
@@ -202,6 +213,11 @@ def main() -> int:
         f"LSTM      precision={o['lstm']['precision']:.3f} recall={o['lstm']['recall']:.3f}",
         flush=True,
     )
+    if failures:
+        print(f"{len(failures)} job(s) FAILED:", flush=True)
+        for f in failures:
+            print(f"  {f['chan_id']} {f['model']}: {f['error']}", flush=True)
+        return 1
     return 0
 
 

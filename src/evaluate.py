@@ -19,31 +19,18 @@ from __future__ import annotations
 import numpy as np
 
 from . import detection
-from .baseline import baseline_sequences
+from .baseline import detect_baseline
+from .config import EARLY_STOP_PATIENCE, MAX_EPOCHS, SEED
 from .data import (WINDOW, anomaly_classes, anomaly_sequences, apply_scaling,
                    fit_scaling, load_labels, load_test, load_train,
                    make_windows)
 from .model import predict as model_predict
-from .train import load_model, models_dir, save_model, train_channel
+from .train import (checkpoint_path, load_model, models_dir, save_model,
+                    train_channel, train_signature)
 
-
-def build_metrics(pred_seqs: list, true_seqs: list, classes: list) -> dict:
-    """Event-level metrics for one channel: overall + per anomaly class."""
-    tp, fp, fn = detection.event_score(pred_seqs, true_seqs)
-    per_type: dict[str, dict] = {}
-    for kind in ("point", "contextual"):
-        seqs = [t for t, c in zip(true_seqs, classes) if c == kind]
-        k_tp, k_fp, k_fn = detection.event_score(pred_seqs, seqs) if seqs else (0, 0, 0)
-        per_type[kind] = {
-            "tp": k_tp, "fp": k_fp, "fn": k_fn, "total": len(seqs),
-            **detection.rates(k_tp, k_fp, k_fn),
-        }
-    return {
-        "tp": tp, "fp": fp, "fn": fn,
-        "totalAnomalies": len(true_seqs),
-        **detection.rates(tp, fp, fn),
-        "perType": per_type,
-    }
+# scoring glue lives in detection.py (testable without torch); re-exported
+# here because run_channel.py and older callers import it from this module
+from .detection import build_metrics  # noqa: F401  (re-export)
 
 
 def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
@@ -60,24 +47,29 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
     test = load_test(chan_id, data_root)
 
     if model == "baseline":
-        pred_seqs = baseline_sequences(train, test)
+        # z-score baseline on the raw signal, pruned and scored exactly like
+        # the LSTM (identical post-processing on both detectors)
+        pred_seqs, unpruned, _zscores, threshold = detect_baseline(train, test)
         return {
             "chan_id": chan_id, "spacecraft": spacecraft, "model": "baseline",
-            "threshold": 3.0,
+            "threshold": threshold,
             "metrics": build_metrics(pred_seqs, true_seqs, classes),
-            "sequences": {"true": true_seqs, "pred": pred_seqs},
+            "sequences": {"true": true_seqs, "pred": pred_seqs,
+                          "unpruned": unpruned},
             "series": None,
         }
 
     # ---------------------------------------------------------------- lstm
     mean, std = fit_scaling(train)
-    ckpt_path = models_dir(models_root) / f"{chan_id}.pt"
-    if ckpt_path.exists() and not retrain:
-        model_obj, info = load_model(ckpt_path)
+    signature = train_signature(window=WINDOW, max_epochs=MAX_EPOCHS,
+                                patience=EARLY_STOP_PATIENCE, seed=SEED)
+    ckpt_file = checkpoint_path(models_root, chan_id, signature)
+    if ckpt_file.exists() and not retrain:
+        model_obj, info = load_model(ckpt_file)
     else:
         model_obj, info = train_channel(chan_id, data_root, verbose=verbose)
         models_dir(models_root).mkdir(parents=True, exist_ok=True)
-        save_model(model_obj, info, ckpt_path)
+        save_model(model_obj, info, ckpt_file)
 
     window = int(info.get("window", WINDOW))
     scaled_test = apply_scaling(test, mean, std)
@@ -96,7 +88,11 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
     threshold = detection.dynamic_threshold(smoothed)
     unpruned = detection.to_sequences(smoothed > threshold, offset=window)
     peaks = detection.sequence_peaks(unpruned, smoothed, window)
-    pred_seqs = detection.prune_sequences(unpruned, peaks)
+    # the largest error that stayed below the threshold bounds the strongest
+    # sequence in the prune rule (so a lone weak sequence can be pruned too)
+    normal = smoothed[smoothed <= threshold]
+    normal_peak = float(normal.max()) if normal.size else None
+    pred_seqs = detection.prune_sequences(unpruned, peaks, normal_peak=normal_peak)
 
     preds_raw = preds_scaled * float(std[0]) + float(mean[0])
     return {
@@ -105,7 +101,9 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
         "metrics": build_metrics(pred_seqs, true_seqs, classes),
         "train": {"epochsRun": info.get("epochsRun"), "valLoss": info.get("valLoss"),
                   "trainLoss": info.get("trainLoss"), "seed": info.get("seed"),
-                  "nFeatures": info.get("nFeatures")},
+                  "nFeatures": info.get("nFeatures"),
+                  "bestEpoch": info.get("bestEpoch"),
+                  "signature": info.get("signature")},
         "sequences": {"true": true_seqs, "pred": pred_seqs, "unpruned": unpruned},
         "series": {
             "offset": window,

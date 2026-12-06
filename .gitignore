@@ -72,7 +72,6 @@ download/
 upload/
 examples/
 mini-services/
-tests/
 .zscripts/
 Caddyfile
 
