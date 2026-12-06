@@ -8,7 +8,6 @@ import type { Aggregate } from "@/lib/types";
 import {
   getChartTokens,
   tooltipStyle,
-  SERIES_COLORS,
   type ChartTokens,
 } from "./chart-theme";
 
@@ -65,19 +64,9 @@ function barSeries(
     type: "bar" as const,
     barMaxWidth: 26,
     itemStyle: {
-      color: isLstm
-        ? {
-            type: "linear" as const,
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: tokens.test },
-              { offset: 1, color: tokens.error },
-            ],
-          }
-        : tokens.train,
+      /* Solid ink for the LSTM series; the baseline is dim ink. One flat
+         fill per series — no gradients in the chrome. */
+      color: isLstm ? tokens.test : tokens.train,
       borderRadius: [4, 4, 0, 0] as [number, number, number, number],
     },
     data,
@@ -158,12 +147,12 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
             ? {
                 symbol: "none",
                 silent: true,
-                lineStyle: { color: SERIES_COLORS.rose, type: "dashed", width: 1 },
+                lineStyle: { color: t.danger, type: "dashed", width: 1 },
                 label: {
                   show: true,
                   position: "insideEndTop",
                   formatter: "Telemanom paper recall 80.0%",
-                  color: SERIES_COLORS.rose,
+                  color: t.danger,
                   fontSize: 10,
                 },
                 data: [{ yAxis: 0.8 }],

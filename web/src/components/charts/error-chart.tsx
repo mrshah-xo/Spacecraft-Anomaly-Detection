@@ -10,7 +10,7 @@ import {
   tooltipStyle,
   flaggedMarkArea,
   intervalsToMarkAreaData,
-  SERIES_COLORS,
+  dataZoomChrome,
 } from "./chart-theme";
 
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
@@ -63,7 +63,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
       grid: { left: 8, right: 14, top: 30, bottom: 48, containLabel: true },
       tooltip: {
         trigger: "axis",
-        axisPointer: { type: "cross", label: { backgroundColor: "#52525b" } },
+        axisPointer: { type: "cross", label: { backgroundColor: t.chrome } },
         ...tooltipStyle(t),
       },
       xAxis: {
@@ -89,9 +89,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
           bottom: 10,
           borderColor: t.axis,
           textStyle: { color: t.text, fontSize: 10 },
-          fillerColor: "rgba(113,113,122,0.18)",
-          handleStyle: { color: "#71717a" },
-          moveHandleStyle: { color: "#71717a" },
+          ...dataZoomChrome(t),
         },
       ],
       series: [
@@ -109,7 +107,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
             symbol: "none",
             silent: true,
             lineStyle: {
-              color: SERIES_COLORS.rose,
+              color: t.danger,
               type: "dashed",
               width: 1.2,
             },
@@ -117,7 +115,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
               show: true,
               position: "insideEndTop",
               formatter: `threshold ${typeof threshold === "number" ? threshold.toFixed(3) : "—"}`,
-              color: SERIES_COLORS.rose,
+              color: t.danger,
               fontSize: 10,
             },
             data: typeof threshold === "number" ? [{ yAxis: threshold }] : [],

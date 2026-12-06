@@ -27,7 +27,7 @@ function Delta({ value }: { value: number }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 font-mono text-[11px] tabular-nums",
+        "inline-flex items-center gap-1 font-mono text-[11px] tabular-nums",
         up ? "text-success/80" : "text-destructive",
       )}
     >
@@ -57,7 +57,7 @@ function MetricCard({
 }) {
   return (
     <Card>
-      <CardContent className="px-4 py-3">
+      <CardContent className="px-4 py-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p
           className={cn("mt-1 font-mono text-xl font-semibold tabular-nums", valueClass)}
@@ -65,7 +65,7 @@ function MetricCard({
         >
           {value}
         </p>
-        {sub != null && <div className="mt-0.5">{sub}</div>}
+        {sub != null && <div className="mt-1">{sub}</div>}
       </CardContent>
     </Card>
   );
@@ -85,7 +85,7 @@ export function MetricsCards({
     if (!baseline) return null;
     const delta = (metrics?.[metric] ?? 0) - baseline[metric];
     return (
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-2">
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
           baseline {pct(baseline[metric])}
         </span>
@@ -141,7 +141,7 @@ export function MetricsCards({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-border bg-muted/30 px-4 py-2.5 font-mono text-xs tabular-nums text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-border bg-muted/30 px-4 py-2 font-mono text-xs tabular-nums text-muted-foreground">
         {windowLength != null && (
           <span>
             window L=<span className="text-foreground">{windowLength}</span>

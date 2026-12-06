@@ -29,13 +29,12 @@ function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="h-9 w-9"
       aria-label="Toggle color theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       {/* icon driven by the theme class to avoid mounted-state hydration juggling */}
-      <Sun className="hidden h-4 w-4 dark:block" aria-hidden />
-      <Moon className="h-4 w-4 dark:hidden" aria-hidden />
+      <Sun className="hidden dark:block" aria-hidden />
+      <Moon className="dark:hidden" aria-hidden />
     </Button>
   );
 }
@@ -113,7 +112,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {item.label}
             </Link>
@@ -121,12 +120,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <p className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground xl:block">
+          <p className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground xl:block">
             Real NASA telemetry
           </p>
           <PipelinePill />
           <ThemeToggle />
-          <Button size="sm" className="h-9" asChild>
+          <Button asChild>
             <a href="#alerts">Live alerts</a>
           </Button>
         </div>

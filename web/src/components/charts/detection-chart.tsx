@@ -11,6 +11,7 @@ import {
   trueAnomalyMarkArea,
   flaggedMarkArea,
   intervalsToMarkAreaData,
+  dataZoomChrome,
 } from "./chart-theme";
 
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
@@ -68,7 +69,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
             trainSteps,
           ),
         ],
-        ...trueAnomalyMarkArea(),
+        ...trueAnomalyMarkArea(t),
       },
     };
 
@@ -116,7 +117,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
       grid: { left: 8, right: 14, top: 30, bottom: 48, containLabel: true },
       tooltip: {
         trigger: "axis",
-        axisPointer: { type: "cross", label: { backgroundColor: "#52525b" } },
+        axisPointer: { type: "cross", label: { backgroundColor: t.chrome } },
         ...tooltipStyle(t),
       },
       xAxis: {
@@ -142,9 +143,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
           bottom: 10,
           borderColor: t.axis,
           textStyle: { color: t.text, fontSize: 10 },
-          fillerColor: "rgba(113,113,122,0.18)",
-          handleStyle: { color: "#71717a" },
-          moveHandleStyle: { color: "#71717a" },
+          ...dataZoomChrome(t),
         },
       ],
       series: seriesOut,

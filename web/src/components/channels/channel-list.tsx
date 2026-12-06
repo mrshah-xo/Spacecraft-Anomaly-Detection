@@ -26,7 +26,7 @@ function SpacecraftBadge({ spacecraft }: { spacecraft: Spacecraft }) {
   return (
     <Badge
       variant="outline"
-      className="border-border bg-muted/40 px-1.5 py-0 text-[10px] font-semibold tracking-wide text-muted-foreground"
+      className="border-border bg-muted/40 px-2 py-0 text-[10px] font-semibold text-muted-foreground"
     >
       {spacecraft}
     </Badge>
@@ -47,7 +47,7 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
         : "bg-muted-foreground/50";
 
   return (
-    <span className="flex items-center gap-1.5" aria-hidden>
+    <span className="flex items-center gap-2" aria-hidden>
       <span
         title="z-score baseline available"
         aria-label="Baseline status"
@@ -156,9 +156,7 @@ export function ChannelList() {
             </p>
             <Button
               variant="outline"
-              size="sm"
               onClick={() => channelsQuery.refetch()}
-              className="min-h-11"
             >
               Retry
             </Button>
@@ -195,7 +193,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
             aria-selected={selected}
             onClick={() => selectChannel(ch.id)}
             className={cn(
-              "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
+              "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               selected
                 ? "border-foreground/40 bg-accent"
                 : "border-transparent hover:border-border hover:bg-accent",
@@ -203,11 +201,11 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
           >
             <span className="font-mono text-sm font-medium tabular-nums">{ch.id}</span>
             <SpacecraftBadge spacecraft={ch.spacecraft} />
-            <span className="ml-auto flex items-center gap-1.5">
+            <span className="ml-auto flex items-center gap-2">
               {ch.pointCount > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-destructive/40 bg-destructive/10 px-1.5 text-[10px] tabular-nums text-destructive"
+                  className="border-destructive/40 bg-destructive/10 px-2 text-[10px] tabular-nums text-destructive"
                 >
                   {ch.pointCount} P
                 </Badge>
@@ -215,7 +213,7 @@ function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
               {ch.contextualCount > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-border bg-muted/40 px-1.5 text-[10px] tabular-nums text-muted-foreground"
+                  className="border-border bg-muted/40 px-2 text-[10px] tabular-nums text-muted-foreground"
                 >
                   {ch.contextualCount} C
                 </Badge>

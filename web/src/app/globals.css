@@ -11,9 +11,6 @@
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
   --font-mono: var(--font-jetbrains-mono);
-  /* Electric Teal — the package accent for alerts and highlights. Used
-     sparingly; Sky Blue remains the only interactive color. */
-  --color-info: var(--info);
   /* Package success green for healthy/confirmed states (semantic only). */
   --color-success: var(--success);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -76,7 +73,6 @@
   --muted-foreground: #52627a;
   --accent: #e6f2ff;
   --accent-foreground: #111827;
-  --info: #00b7d4;
   --success: #2e7d32;
   --destructive: #d3382e;
   --destructive-foreground: #ffffff;
@@ -111,7 +107,7 @@
    * ASTRO — Deep Space (dark) mode, default. Direct transcription of the
    * brand tokens (docs/brand/tokens.json): #181616 canvas, #E7E7E7 ink,
    * #2A2A2A panels, #3A3A3A hairlines, Sky Blue #4A90E2 as the single
-   * interactive accent, Electric Teal #00D9FF for alert highlights.
+   * interactive accent.
    */
   --background: #181616;
   --foreground: #e7e7e7;
@@ -127,7 +123,6 @@
   --muted-foreground: #9f9f9f;
   --accent: #2a2a2a;
   --accent-foreground: #e7e7e7;
-  --info: #00d9ff;
   --success: #4caf50;
   --destructive: #f44336;
   --destructive-foreground: #ffffff;

@@ -52,13 +52,13 @@ function AggregateCard({
 }) {
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           {icon}
           {title}
           <Badge
             variant="outline"
-            className="ml-auto px-1.5 py-0 font-mono text-[10px] text-muted-foreground"
+            className="ml-auto px-2 py-0 font-mono text-[10px] text-muted-foreground"
           >
             {tone === "lstm" ? "LSTM" : "z > 3σ"}
           </Badge>
@@ -138,7 +138,7 @@ export function ResultsDashboard() {
   };
 
   return (
-    <section id="results" className="border-y border-border/60 bg-muted/20">
+    <section id="results" className="border-y border-border bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
           index="04"
@@ -157,11 +157,9 @@ export function ResultsDashboard() {
               </p>
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => resultsQuery.refetch()}
-                className="min-h-11"
               >
-                <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
+                <RefreshCw aria-hidden />
                 Retry
               </Button>
             </CardContent>
@@ -200,7 +198,7 @@ export function ResultsDashboard() {
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="pb-3">
                   <CardTitle className="text-base">
                     Event-level recall — by spacecraft and anomaly class
                   </CardTitle>
@@ -244,7 +242,7 @@ export function ResultsDashboard() {
                     No completed runs yet.
                   </p>
                 ) : (
-                  <div className="scroll-slim max-h-96 overflow-auto rounded-md border">
+                  <div className="scroll-slim max-h-96 overflow-auto rounded-lg border">
                     <Table>
                       <TableHeader className="sticky top-0 z-10 bg-card">
                         <TableRow>
@@ -268,7 +266,7 @@ export function ResultsDashboard() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 text-[10px] text-muted-foreground"
+                                className="px-2 py-0 text-[10px] text-muted-foreground"
                               >
                                 {row.spacecraft}
                               </Badge>
@@ -276,7 +274,7 @@ export function ResultsDashboard() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
+                                className="px-2 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                               >
                                 {row.model}
                               </Badge>
@@ -325,10 +323,9 @@ export function ResultsDashboard() {
                   <Button
                     onClick={copyResume}
                     disabled={!results?.lstm}
-                    className="min-h-11"
                     aria-label="Copy resume line to clipboard"
                   >
-                    <Copy className="mr-2 h-4 w-4" aria-hidden />
+                    <Copy aria-hidden />
                     Copy line
                   </Button>
                   {!results?.lstm && (

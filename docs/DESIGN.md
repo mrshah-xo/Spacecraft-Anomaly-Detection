@@ -114,14 +114,21 @@ Tokens live in `web/src/app/globals.css` and bind 1:1 to
 | Body / interface | Inter | 400, 500, 600 | line-height 1.6 |
 | Data / code / indexes | JetBrains Mono | 400, 500 | telemetry figures, chapter indexes, `tabular-nums` |
 
-Scale (package): h1 2.5rem · h2 2rem · h3 1.5rem · h4 1.25rem · body
-1rem · small 0.875rem · caption 0.75rem. The hero display may exceed h1
-up to 3.6rem desktop; everything else stays on the scale.
+Scale (Tailwind steps): h1 36/48/60 (`text-4xl sm:text-5xl lg:text-6xl`) ·
+h2 20/24 · body 16 · small 14 · caption 12 · data micro 10/11 (mono only).
+No arbitrary sizes — the hero display rides the scale too.
+
+Label styles (exactly two):
+- **Kicker/eyebrow** — `font-mono text-[11px] font-medium uppercase
+  tracking-[0.16em]`; the one tracked style, for section eyebrows and
+  chrome notes.
+- **Data badge** — `font-mono text-[10px] uppercase` with no tracking.
 
 Rules: body never below 0.875rem; captions use muted-foreground; weight
 and color build hierarchy, not size inflation; two text families plus the
-mono substitution — no third display face; never apply tracking or weights
-outside the declared sets.
+mono substitution — no third display face; card titles are Inter 600
+(Space Grotesk is page-level display only); never apply tracking or
+weights outside the declared sets.
 
 ## 5. Information architecture
 
@@ -154,14 +161,18 @@ PART V   — HANDBOOK
 
 ## 6. Layout & spacing
 
-- Base unit 4px; scale 4/8/12/16/24/32/48/64/96.
+- Base unit 4px; scale 4/8/12/16/24/32/48/64/96. **No half-steps** —
+  0.5/1.5/2.5/3.5 values are off-scale and collapsed to the nearest stop.
 - Container: max-width 1200px (`max-w-7xl` ≈ 1280px is the implemented
   equivalent), side padding 24px; reading content ~720px.
-- Section rhythm: py-12 mobile / py-16 desktop; parts gain extra 56px
-  before their divider.
-- Card interiors p-4/p-5 (24px where space allows); controls 12px vertical
-  padding; long lists run `max-h-*` + `overflow-y-auto` + `.scroll-slim`.
-- Touch targets ≥ 44×44px.
+- Section rhythm: py-12 mobile / py-16 desktop, every section alike
+  (the explorer outlier was folded back in).
+- Card interiors: two sizes only — compact stat cards `px-4 py-4`;
+  content cards keep the shadcn default (24px); card headers `pb-3`.
+- Long lists run `max-h-*` + `overflow-y-auto` + `.scroll-slim`.
+- Touch targets: full-width list rows 44px (`min-h-11`); buttons and
+  form controls 40px; dense in-table icon actions 32px (declared
+  exception).
 
 ## 7. Components
 
@@ -172,16 +183,23 @@ PART V   — HANDBOOK
   line, UTC clock, credit. `mt-auto` keeps it pinned; safe-area padding.
 - **SectionHeading** — mono eyebrow: four-point star + Sky Blue index +
   kicker; Space Grotesk h2; optional lede. The star appears nowhere else.
-- **Buttons** — primary `bg-primary text-primary-foreground rounded-md`
-  (hover darkens ~8%, `active:scale-[0.97]`); outline `border-border` on
-  flat surfaces; ghost for tertiary; disabled uses muted. Focus: 2px
-  outline offset 2px.
-- **Cards** — `bg-card`, 1px hairline, `rounded-lg`, p-4/p-5. No shadow
-  until floating.
+- **Buttons** — exactly one system: one height (40px, `size-icon` also
+  40px), one radius (`rounded-md`), one label style (Inter 500 sentence
+  case), primary = solid `bg-primary` (hover `bg-primary/90`), every
+  secondary action demoted to outline or ghost. No per-button scale/
+  spring decorations. Focus: `focus-visible:ring-2 ring-ring` — added to
+  custom rows, chips and nav links too, not just `Button`.
+- **Cards** — `bg-card`, 1px hairline, `rounded-xl` (10px), **no shadow**
+  (flat level 0). Compact stat cards `px-4 py-4`; nested surfaces
+  (inner tiles, table wrappers, log boxes) `rounded-lg`; controls
+  (buttons, inputs, chips) `rounded-md`. One card style exists; the two
+  `bg-muted/20` section bands (Results, Guide) are the only surface
+  alternation, a grouping decision.
+- **Badges** — `text-[10px] px-2 py-0`; semantic tints at 10–14%
+  opacity; no letter-spacing.
 - **Alert card illustration (hero)** — left 4px danger bar, hairline
-  frame, 8% danger tint, real dataset vocabulary ("Channel P-2 · SMAP").
-  aria-hidden, decorative.
-- **Badges** — rounded-md, 0.75rem; semantic tints at 10–14% opacity.
+  frame, 10% danger tint (`bg-destructive/10`), token hairlines, real
+  dataset vocabulary ("Channel P-2 · SMAP"). aria-hidden, decorative.
 - **Toasts** — floating level, shadow allowed there and only there.
 
 ## 8. Elevation & shapes
@@ -192,9 +210,9 @@ PART V   — HANDBOOK
 | 1 Raised | hairline + subtle bg step (`muted`) | Hovered/featured rows |
 | 2 Floating | shadow | Modals, dropdowns, toasts, popovers |
 
-Radius: 4px inputs → 6px buttons/alerts → 8px cards → 9999px pills
-(`--radius: 6px` drives sm/md/lg/xl). Depth comes from the border + surface
-step, never from glow or gradient.
+Radius: 4px chart internals → 6px controls (`--radius`) → 8px nested
+surfaces (`rounded-lg`) → 10px cards (`rounded-xl`) → 9999px pills.
+Depth comes from the border + surface step, never from glow or gradient.
 
 ## 9. Motion
 
@@ -203,7 +221,7 @@ Kowalski framework: decide by frequency first.
 - Frequent actions (nav, filters, hovers): 150ms color/transform
   transitions only, `transition-colors`/`transition-transform` named
   properties — never `transition: all`.
-- Press feedback: `active:scale-[0.97]`, 150ms ease-out.
+- Press feedback: background change only (no scale/spring on click).
 - Entrances: fade-rise 350ms ease-out, once per section heading; hero
   content one stagger on load. Nothing bounces, nothing loops — the sole
   exception is the reduced-motion-safe star twinkle in the hero.
@@ -231,14 +249,19 @@ Kowalski framework: decide by frequency first.
 
 ## 11. Data visualization
 
-- Chrome via `getChartTokens()` (axis, splitline, text, tooltip) — rebuilt
-  when `resolvedTheme` changes.
+- Chrome via `getChartTokens()` (axis, splitline, text, tooltip, chrome,
+  zoomFill) — rebuilt when `resolvedTheme` changes.
 - Series: `train` dim ink, `test` bright ink, `error` mid gray. Semantic:
-  `SERIES_COLORS.rose` (#dc3b31) for labeled anomalies and thresholds,
-  greens (`#44a25b` / `#3b8c4d`) for healthy states.
-- Labeled-anomaly areas: danger red at 14% fill (`trueAnomalyMarkArea()`).
+  `t.danger` — the theme's own `--destructive` value (#f44336 dark,
+  #d3382e light) — for labeled anomalies and threshold lines. No third
+  red, no orphan greens (`SERIES_COLORS` was removed).
+- Bars are solid ink — the LSTM/baseline contrast is the ink step, not a
+  gradient fill.
+- Labeled-anomaly areas: danger red at 14% fill (`trueAnomalyMarkArea(t)`).
   Detector-flagged areas: neutral gray 12% + outline
   (`flaggedMarkArea()`).
+- Chart chrome that echoes UI (crosshair labels, slider handles) reads
+  the same ink family (`t.chrome`), not the zinc scale.
 - Tooltips: theme tokens, radius 4px; legends use real labels ("Telemanom
   paper recall 80.0%"), never decoration.
 
@@ -275,3 +298,33 @@ Before any visual change ships, verify:
   white wordmark, Sky Blue rule, mono taglines).
 - `docs/assets/armstrong-banner.png` — retired with the v2 system.
 - Uploads preserved in the repo history; originals in `/upload/`.
+
+## 14. Rescue pass (v2.1)
+
+A consistency pass ran over the whole ASTRO surface after v2 landed;
+it removed drift without adding anything new:
+
+- Spacing: all half-step values (0.5/1.5/2.5/3.5) collapsed to the 4px
+  grid; section rhythm unified (explorer `py-16/20` → `py-12/16`).
+- Color: chart red unified with `--destructive` (was a third red
+  #dc3b31); dead chart greens and the never-used `--info` (Electric
+  Teal) token deleted; zinc grays in chart chrome mapped to ink tokens;
+  hero one-off tints (#3a7bc8, #f4433614) replaced by token alphas.
+- Buttons: one 40px height, one label style; the hand-rolled hero CTA
+  became `Button asChild`; uppercase-mono button labels removed;
+  icon `mr-*` double-spacing removed (`gap-2` suffices).
+- Typography: five tracking values → one (0.16em kickers, badges
+  untracked); hero h1 on the scale (36/48/60); 9px/13px/15px sizes
+  eliminated; card titles are Inter (Space Grotesk reserved for h1/h2
+  and the hero spec strip).
+- Cards: `shadow-sm` dropped (flat level 0 is literal now); card padding
+  two sizes; nested surfaces uniformly `rounded-lg`;
+  `border-border/60|70` opacity variants promoted to full hairlines.
+- Details: Sparkles icon removed (plain "AI" labels); empty-state icons
+  normalized at h-5; copy casing fixed ("Loading registry…").
+- States: focus-visible rings on nav links, channel/run rows, preset
+  radios, summary chips and alert headers; hero micro-copy contrast
+  raised to AA (white/55–60 on Deep Space); hero guide link 65% white.
+- Verified: `tsc --noEmit` clean, ESLint clean, browser pass in both
+  themes at 1440×900 and 390×844 (hero, overview, channels + detail,
+  alerts table, results bars, README generator, sticky footer).

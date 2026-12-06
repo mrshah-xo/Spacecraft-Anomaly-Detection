@@ -123,7 +123,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   aria-checked={selected}
                   onClick={() => setPreset(p.value)}
                   className={cn(
-                    "min-h-11 rounded-lg border p-3 text-left transition-colors",
+                    "min-h-11 rounded-lg border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                     selected
                       ? "border-foreground/40 bg-accent"
                       : "border-border hover:bg-accent",
@@ -153,19 +153,19 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
             <Button
               onClick={start}
               disabled={anyActive || startRun.isPending}
-              className="min-h-11 flex-1 sm:flex-none sm:px-6"
+              className="flex-1 sm:flex-none sm:px-6"
               aria-label={
                 anyActive ? "Detection run in progress" : "Queue LSTM detection run"
               }
             >
               {anyActive ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+                  <Loader2 className="animate-spin" aria-hidden />
                   Run in progress&hellip;
                 </>
               ) : (
                 <>
-                  <Play className="mr-2 h-4 w-4" aria-hidden />
+                  <Play aria-hidden />
                   Run detection
                 </>
               )}
@@ -188,7 +188,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   {activeRun.stage || "Working"}
                   <Badge
                     variant="outline"
-                    className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
+                    className="px-2 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                   >
                     {activeRun.preset}
                   </Badge>
@@ -230,11 +230,11 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   ["FN", channelItem.baseline.fn, "text-destructive"],
                 ] as Array<[string, number, string]>
               ).map(([label, value, color]) => (
-                <div key={label} className="rounded-md bg-muted/40 px-1 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div key={label} className="rounded-lg bg-muted/40 px-2 py-2">
+                  <p className="text-[10px] font-medium uppercase text-muted-foreground">
                     {label}
                   </p>
-                  <p className={cn("mt-0.5 font-mono text-sm font-semibold tabular-nums", color)}>
+                  <p className={cn("mt-1 font-mono text-sm font-semibold tabular-nums", color)}>
                     {label === "P" || label === "R"
                       ? `${(value * 100).toFixed(1)}%`
                       : value}
@@ -268,7 +268,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
             </p>
           ) : (
             <div
-              className="scroll-slim max-h-56 space-y-1.5 overflow-y-auto pr-1"
+              className="scroll-slim max-h-56 space-y-2 overflow-y-auto pr-1"
               aria-label="LSTM run history"
             >
               {channelItem.lstmRuns.map((run) => {
@@ -278,7 +278,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     key={run.id}
                     onClick={() => selectRun(channelItem.id, run.id)}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors",
+                      "flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                       selected
                         ? "border-foreground/40 bg-accent"
                         : "border-transparent hover:border-border hover:bg-accent",
@@ -288,7 +288,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     {statusIcon(run.status)}
                     <Badge
                       variant="outline"
-                      className="px-1.5 py-0 text-[10px] uppercase tracking-wide text-muted-foreground"
+                      className="px-2 py-0 text-[10px] uppercase text-muted-foreground"
                     >
                       {run.preset}
                     </Badge>

@@ -26,12 +26,12 @@ function StatCard({
 }) {
   return (
     <Card>
-      <CardContent className="px-4 py-4 sm:px-5">
+      <CardContent className="px-4 py-4">
         <p className="text-xs text-muted-foreground">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-8 w-24" aria-hidden />
         ) : (
-          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">
             {value}
           </p>
         )}
@@ -57,7 +57,7 @@ function ReferenceStrip({ loading }: { loading: boolean }) {
     },
   ];
   return (
-    <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
+    <div className="rounded-lg border border-border bg-card p-4">
       <p className="text-xs font-medium text-muted-foreground">
         Reference results — Hundman et al. 2018 (NASA JPL)
       </p>
@@ -65,7 +65,7 @@ function ReferenceStrip({ loading }: { loading: boolean }) {
         {items.map((item) => (
           <div
             key={item.title}
-            className="rounded-lg border border-border/60 bg-background/40 px-3 py-2.5"
+            className="rounded-lg border border-border bg-background/40 px-3 py-2"
           >
             <p className="text-xs text-muted-foreground">{item.title}</p>
             {loading ? (

@@ -32,7 +32,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border bg-muted/50">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] py-5 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="relative block h-4 w-[52px]">
             <Image
               src="/astro-logo-black.png"

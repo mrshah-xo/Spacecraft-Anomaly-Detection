@@ -116,8 +116,8 @@ export function MethodSection() {
                 step.keyStep ? "border-l-primary" : "border-l-foreground/20",
               )}
             >
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-baseline gap-2.5 text-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-baseline gap-2 text-sm">
                   <span className="font-mono text-sm tabular-nums text-primary">
                     {String(i + 1).padStart(2, "0")}.
                   </span>
@@ -181,7 +181,7 @@ export function MethodSection() {
             <div>
               <Badge
                 variant="outline"
-                className="mb-2 border-border font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
+                className="mb-2 border-border font-mono text-[10px] font-medium uppercase text-muted-foreground"
               >
                 Honest limitations
               </Badge>

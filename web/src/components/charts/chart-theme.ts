@@ -1,11 +1,12 @@
 /**
- * Chart chrome tokens + fixed series palette shared by all charts.
+ * Chart chrome tokens + semantic series colors shared by all charts.
  * ASTRO semantics (DESIGN.md section 11): series sit in ink steps
  * (bright ink = primary series, dim ink = secondary), red is reserved for
- * anomaly semantics (labeled regions, threshold lines), and everything else
- * is neutral. Tokens are read from the document theme class so light/dark
- * switches are picked up on re-render (chart options are rebuilt when
- * resolvedTheme changes).
+ * anomaly semantics (labeled regions, threshold lines) and comes from the
+ * same --destructive values the UI uses, and everything else is neutral.
+ * Tokens are read from the document theme class so light/dark switches are
+ * picked up on re-render (chart options are rebuilt when resolvedTheme
+ * changes).
  */
 
 export interface ChartTokens {
@@ -21,15 +22,15 @@ export interface ChartTokens {
   test: string;
   /** mid-gray tertiary series (smoothed error, LSTM prediction) */
   error: string;
+  /** danger red — anomaly semantics only, matches --destructive per theme */
+  danger: string;
+  /** danger red at markArea fill alpha */
+  dangerFill: string;
+  /** chart chrome (crosshair label bg, slider handles) */
+  chrome: string;
+  /** data-zoom filler (selected range tint) */
+  zoomFill: string;
 }
-
-export const SERIES_COLORS = {
-  /** anomalies, threshold lines — the danger red, theme-independent */
-  rose: "#dc3b31",
-  /** success / healthy states (green, toned; semantic only) */
-  green: "#44a25b",
-  greenDeep: "#3b8c4d",
-} as const;
 
 const DARK_TOKENS: ChartTokens = {
   isDark: true,
@@ -41,6 +42,10 @@ const DARK_TOKENS: ChartTokens = {
   train: "#555353",
   test: "#e7e7e7",
   error: "#9f9f9f",
+  danger: "#f44336",
+  dangerFill: "rgba(244, 68, 54, 0.14)",
+  chrome: "#555353",
+  zoomFill: "rgba(159, 159, 159, 0.16)",
 };
 
 const LIGHT_TOKENS: ChartTokens = {
@@ -53,6 +58,10 @@ const LIGHT_TOKENS: ChartTokens = {
   train: "#b9cfe8",
   test: "#111827",
   error: "#6c7a89",
+  danger: "#d3382e",
+  dangerFill: "rgba(211, 56, 46, 0.14)",
+  chrome: "#6c7a89",
+  zoomFill: "rgba(108, 122, 137, 0.18)",
 };
 
 export function getChartTokens(): ChartTokens {
@@ -73,9 +82,9 @@ export function tooltipStyle(tokens: ChartTokens) {
 }
 
 /** Area shading for expert-labeled anomaly regions (the danger red, ~14% fill). */
-export function trueAnomalyMarkArea() {
+export function trueAnomalyMarkArea(tokens: ChartTokens) {
   return {
-    itemStyle: { color: "rgba(220, 59, 49, 0.14)" },
+    itemStyle: { color: tokens.dangerFill },
     label: { show: false },
     silent: true,
   };
@@ -106,4 +115,14 @@ export function intervalsToMarkAreaData(
     { xAxis: offset + s },
     { xAxis: offset + e },
   ]);
+}
+
+/** Shared dataZoom slider chrome (fill, handles) used by the time-series charts. */
+export function dataZoomChrome(tokens: ChartTokens) {
+  return {
+    fillerColor: tokens.zoomFill,
+    handleStyle: { color: tokens.chrome },
+    moveHandleStyle: { color: tokens.chrome },
+    emphasis: { handleStyle: { borderColor: tokens.text } },
+  };
 }

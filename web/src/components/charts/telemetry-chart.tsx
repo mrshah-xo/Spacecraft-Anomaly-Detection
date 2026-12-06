@@ -10,6 +10,7 @@ import {
   tooltipStyle,
   trueAnomalyMarkArea,
   intervalsToMarkAreaData,
+  dataZoomChrome,
 } from "./chart-theme";
 
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
@@ -52,7 +53,7 @@ export function TelemetryChart({ detail }: TelemetryChartProps) {
       grid: { left: 8, right: 14, top: 30, bottom: 48, containLabel: true },
       tooltip: {
         trigger: "axis",
-        axisPointer: { type: "cross", label: { backgroundColor: "#52525b" } },
+        axisPointer: { type: "cross", label: { backgroundColor: t.chrome } },
         ...tooltipStyle(t),
       },
       xAxis: {
@@ -78,10 +79,7 @@ export function TelemetryChart({ detail }: TelemetryChartProps) {
           bottom: 10,
           borderColor: t.axis,
           textStyle: { color: t.text, fontSize: 10 },
-          fillerColor: "rgba(113,113,122,0.18)",
-          handleStyle: { color: "#71717a" },
-          moveHandleStyle: { color: "#71717a" },
-          emphasis: { handleStyle: { borderColor: "#a1a1aa" } },
+          ...dataZoomChrome(t),
         },
       ],
       series: [
@@ -111,7 +109,7 @@ export function TelemetryChart({ detail }: TelemetryChartProps) {
               detail.anomalies.map((a) => [a.start, a.end] as [number, number]),
               trainSteps,
             ),
-            ...trueAnomalyMarkArea(),
+            ...trueAnomalyMarkArea(t),
           },
         },
       ],

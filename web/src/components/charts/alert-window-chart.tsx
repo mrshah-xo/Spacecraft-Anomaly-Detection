@@ -12,7 +12,6 @@ import {
   flaggedMarkArea,
   intervalsToMarkAreaData,
 } from "./chart-theme";
-
 const EChart = dynamic(() => import("./echart").then((m) => m.EChart), {
   ssr: false,
   loading: () => (
@@ -123,7 +122,7 @@ export function AlertWindowChart({
           symbol: "none",
           markArea: {
             data: intervalsToMarkAreaData(labelIntervals, 0),
-            ...trueAnomalyMarkArea(),
+            ...trueAnomalyMarkArea(t),
           },
           silent: true,
         },

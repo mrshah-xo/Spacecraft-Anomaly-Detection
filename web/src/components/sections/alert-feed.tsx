@@ -75,7 +75,7 @@ function SummaryChip({
     <Comp
       onClick={onClick}
       className={cn(
-        "flex min-h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-left transition-colors",
+        "flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
         onClick && "hover:bg-accent",
         active && "border-foreground/40 bg-accent",
       )}
@@ -144,11 +144,9 @@ export function AlertFeed() {
               </p>
               <Button
                 variant="outline"
-                size="sm"
                 onClick={() => feedQuery.refetch()}
-                className="min-h-11"
               >
-                <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
+                <RefreshCw aria-hidden />
                 Retry
               </Button>
             </CardContent>
@@ -217,7 +215,7 @@ export function AlertFeed() {
                   value={spacecraftFilter}
                   onValueChange={(v) => setSpacecraftFilter(v as "all" | "SMAP" | "MSL")}
                 >
-                  <SelectTrigger className="h-9 w-[120px] text-xs" aria-label="Filter by spacecraft">
+                  <SelectTrigger className="h-10 w-[120px] text-xs" aria-label="Filter by spacecraft">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -230,7 +228,7 @@ export function AlertFeed() {
                   value={modelFilter}
                   onValueChange={(v) => setModelFilter(v as "all" | "lstm" | "baseline")}
                 >
-                  <SelectTrigger className="h-9 w-[130px] text-xs" aria-label="Filter by model">
+                  <SelectTrigger className="h-10 w-[130px] text-xs" aria-label="Filter by model">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -243,7 +241,7 @@ export function AlertFeed() {
                   value={verdictFilter}
                   onValueChange={(v) => setVerdictFilter(v as "all" | AlertVerdict)}
                 >
-                  <SelectTrigger className="h-9 w-[140px] text-xs" aria-label="Filter by verdict">
+                  <SelectTrigger className="h-10 w-[140px] text-xs" aria-label="Filter by verdict">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -257,7 +255,7 @@ export function AlertFeed() {
                   value={natureFilter}
                   onValueChange={(v) => setNatureFilter(v as "all" | "point" | "contextual")}
                 >
-                  <SelectTrigger className="h-9 w-[140px] text-xs" aria-label="Filter by nature">
+                  <SelectTrigger className="h-10 w-[140px] text-xs" aria-label="Filter by nature">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -340,7 +338,7 @@ export function AlertFeed() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 text-[10px] text-muted-foreground"
+                                className="px-2 py-0 text-[10px] text-muted-foreground"
                               >
                                 {a.spacecraft}
                               </Badge>
@@ -348,7 +346,7 @@ export function AlertFeed() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 font-mono text-[10px] uppercase text-muted-foreground"
+                                className="px-2 py-0 font-mono text-[10px] uppercase text-muted-foreground"
                               >
                                 {a.model}
                               </Badge>
@@ -373,23 +371,23 @@ export function AlertFeed() {
                             <TableCell>
                               <Badge
                                 variant="outline"
-                                className={cn("px-1.5 py-0 text-[10px]", VERDICT_BADGE[a.verdict])}
+                                className={cn("px-2 py-0 text-[10px]", VERDICT_BADGE[a.verdict])}
                               >
                                 {VERDICT_LABEL[a.verdict]}
                               </Badge>
                             </TableCell>
                             <TableCell className="text-right">
                               <Button
-                                size="sm"
+                                size="icon"
                                 variant="ghost"
-                                className="min-h-9 px-2"
+                                className="h-8 w-8"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   inspect(a);
                                 }}
                                 aria-label={`Open alert on ${a.channelId} in the channel explorer`}
                               >
-                                <ScanSearch className="h-3.5 w-3.5" aria-hidden />
+                                <ScanSearch aria-hidden />
                               </Button>
                             </TableCell>
                           </TableRow>

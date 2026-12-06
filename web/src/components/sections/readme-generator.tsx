@@ -172,28 +172,24 @@ export function ReadmeGenerator() {
       <div>
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex flex-wrap items-center gap-2 font-display text-base">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base">
               <FileText className="h-4 w-4 text-muted-foreground" aria-hidden />
               README.md
               <span className="ml-auto flex flex-wrap gap-2">
                 <Button
-                  size="sm"
                   variant="outline"
                   onClick={copy}
-                  className="min-h-11"
                   aria-label="Copy README markdown"
                 >
-                  <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                  <Copy aria-hidden />
                   {copied ? "Copied" : "Copy"}
                 </Button>
                 <Button
-                  size="sm"
                   variant="outline"
                   onClick={download}
-                  className="min-h-11"
                   aria-label="Download README as markdown file"
                 >
-                  <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                  <Download aria-hidden />
                   Download .md
                 </Button>
               </span>
@@ -212,11 +208,9 @@ export function ReadmeGenerator() {
                 </p>
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={() => resultsQuery.refetch()}
-                  className="min-h-11"
                 >
-                  <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
+                  <RefreshCw aria-hidden />
                   Retry
                 </Button>
               </div>

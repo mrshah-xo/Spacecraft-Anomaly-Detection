@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * ASTRO hero (DESIGN.md section 10) — flat Deep Space. The brand package
@@ -88,11 +89,11 @@ export function Hero() {
       {/* The alert card, flat per the package spec: hairline border, 4px
           danger bar, tinted surface. A brand illustration — decorative. */}
       <div aria-hidden className="pointer-events-none absolute right-[6%] top-[18%] hidden w-[252px] lg:block">
-        <div className="border-l-4 border-destructive border-y border-r border-y-[#3a3a3a] border-r-[#3a3a3a] rounded-md bg-[#f4433614] px-4 py-3">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-destructive">
+        <div className="border-l-4 border-l-destructive border-y border-r border-y-border border-r-border rounded-md bg-destructive/10 px-4 py-3">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-destructive">
             Anomaly detected
           </p>
-          <p className="mt-1.5 font-mono text-[11px] leading-snug text-white/70">
+          <p className="mt-2 font-mono text-[11px] leading-snug text-white/70">
             Channel P-2 &middot; SMAP
             <br />
             Status: anomalous
@@ -113,15 +114,15 @@ export function Hero() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="max-w-3xl"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-white/60">
             Spacecraft anomaly detection &mdash; NASA SMAP &middot; MSL
           </p>
 
-          <h1 className="mt-5 text-balance font-display text-[2.3rem] font-semibold leading-[1.08] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.6rem]">
+          <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-white sm:text-5xl lg:text-6xl">
             Detect spacecraft anomalies before they become critical.
           </h1>
 
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/65 md:text-[15px]">
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/65 md:text-base">
             ASTRO predicts normal telemetry with per-channel LSTMs that learn
             what normal looks like, then flags the moments reality stops
             matching. Every detection is scored against expert labels &mdash;
@@ -129,27 +130,27 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a
-              href="#channels"
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-[#3a7bc8] active:scale-[0.97]"
+            <Button asChild>
+              <a href="#channels">
+                Run an analysis
+                <ArrowDownRight aria-hidden />
+              </a>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="border-white/25 bg-transparent text-white/80 hover:border-white/40 hover:bg-white/5 hover:text-white dark:bg-transparent dark:hover:bg-white/5"
             >
-              Run an analysis
-              <ArrowDownRight className="h-4 w-4" aria-hidden />
-            </a>
-            <a
-              href="#method"
-              className="inline-flex items-center rounded-md border border-white/20 px-4 py-2.5 text-sm text-white/80 transition-colors hover:border-white/40 hover:text-white"
-            >
-              Read the method
-            </a>
+              <a href="#method">Read the method</a>
+            </Button>
           </div>
 
-          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+          <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">
             Monitored, not diagnosed &mdash; thresholds picked without labels
           </p>
           <a
             href="#guide"
-            className="mt-2 inline-block text-xs text-white/50 transition-colors hover:text-white"
+            className="mt-2 inline-block text-xs text-white/65 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/40"
           >
             New here? Start with the newcomer guide
           </a>
@@ -168,10 +169,10 @@ export function Hero() {
             { term: "Benchmark", value: "Telemanom (Hundman 2018)" },
           ].map((item) => (
             <div key={item.term} className="px-4 py-3 first:pl-0">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+              <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white/60">
                 {item.term}
               </dt>
-              <dd className="mt-1 font-display text-sm font-semibold tracking-[-0.01em] text-white/90 sm:text-[15px]">
+              <dd className="mt-1 font-display text-sm font-semibold tracking-[-0.01em] text-white/90 sm:text-base">
                 {item.value}
               </dd>
             </div>

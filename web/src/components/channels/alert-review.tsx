@@ -11,7 +11,6 @@ import {
   Loader2,
   RefreshCw,
   ScanSearch,
-  Sparkles,
   Undo2,
   XCircle,
 } from "lucide-react";
@@ -57,9 +56,9 @@ const VERDICT_BADGE: Record<AlertVerdict, { className: string; label: string }> 
 
 function StatCell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border/70 bg-muted/30 px-2.5 py-2">
+    <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
       <p className="text-[10px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 font-mono text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
 }
@@ -71,7 +70,7 @@ function fmtSteps(n: number): string {
 function VerdictChip({ verdict }: { verdict: AlertVerdict }) {
   const v = VERDICT_BADGE[verdict];
   return (
-    <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", v.className)}>
+    <Badge variant="outline" className={cn("px-2 py-0 text-[10px]", v.className)}>
       {v.label}
     </Badge>
   );
@@ -158,7 +157,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
       <button
         onClick={onToggle}
         aria-expanded={expanded}
-        className="flex min-h-11 w-full flex-wrap items-center gap-2 px-3 py-2 text-left"
+        className="flex min-h-11 w-full flex-wrap items-center gap-2 px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={`Alert ${alert.index} — ${VERDICT_BADGE[alert.verdict].label}, ${alert.nature}, severity ${alert.severity}`}
       >
         <span
@@ -169,7 +168,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           #{alert.index}
         </span>
         <VerdictChip verdict={alert.verdict} />
-        <Badge variant="outline" className="px-1.5 py-0 text-[10px] text-muted-foreground">
+        <Badge variant="outline" className="px-2 py-0 text-[10px] text-muted-foreground">
           {alert.nature}
         </Badge>
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -189,7 +188,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
         {reviewStatus && (
           <Badge
             variant="outline"
-            className="px-1.5 py-0 text-[10px] text-muted-foreground"
+            className="px-2 py-0 text-[10px] text-muted-foreground"
           >
             {reviewStatus === "acknowledged" ? "acknowledged" : "dismissed"}
           </Badge>
@@ -209,23 +208,23 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="space-y-3 border-t border-border/60 px-3 pb-3 pt-3"
+          className="space-y-3 border-t border-border px-3 pb-3 pt-3"
         >
           <EvidenceGrid alert={alert} model={model} />
 
           <AlertWindowChart testValues={testValues} alert={alert} />
 
-          <ul className="space-y-1.5" aria-label="Quantitative evidence">
+          <ul className="space-y-2" aria-label="Quantitative evidence">
             {alert.evidence.map((ev, i) => (
               <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
                 <span>{ev}</span>
               </li>
             ))}
           </ul>
 
-          <div className="rounded-md border border-border/70 bg-muted/20 p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
+          <div className="rounded-lg border border-border bg-muted/20 p-3">
+            <p className="mb-1 flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
               <ScanSearch className="h-3 w-3" aria-hidden />
               Deterministic summary
             </p>
@@ -233,12 +232,11 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           </div>
 
           {narrative && (
-            <div className="rounded-md border border-border bg-muted/30 p-3">
-              <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
-                <Sparkles className="h-3 w-3" aria-hidden />
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <p className="mb-1 flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
                 AI incident note
                 {narrativeAt && (
-                  <span className="ml-auto font-mono text-[9px] font-normal normal-case tracking-normal text-muted-foreground">
+                  <span className="ml-auto font-mono text-[10px] font-normal normal-case tracking-normal text-muted-foreground">
                     {new Date(narrativeAt).toLocaleString()}
                   </span>
                 )}
@@ -250,50 +248,42 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              size="sm"
               variant="outline"
-              className="min-h-9"
               onClick={generateNarrative}
               disabled={pendingKey === `alert:${alert.index}`}
               aria-label="Generate AI incident note for this alert"
             >
               {pendingKey === `alert:${alert.index}` ? (
-                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
+                <Loader2 className="animate-spin" aria-hidden />
               ) : (
-                <Bot className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                <Bot className="text-muted-foreground" aria-hidden />
               )}
               AI incident note
             </Button>
             {reviewStatus ? (
               <Button
-                size="sm"
                 variant="ghost"
-                className="min-h-9"
                 onClick={() => clearReviewStatus(runId, alert.index)}
               >
-                <Undo2 className="mr-2 h-3.5 w-3.5" aria-hidden />
+                <Undo2 aria-hidden />
                 Undo {reviewStatus}
               </Button>
             ) : (
               <>
                 <Button
-                  size="sm"
                   variant="outline"
-                  className="min-h-9"
                   onClick={() => setReviewStatus(runId, alert.index, "acknowledged")}
                   aria-label={`Acknowledge alert ${alert.index}`}
                 >
-                  <CheckCheck className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  <CheckCheck className="text-muted-foreground" aria-hidden />
                   Acknowledge
                 </Button>
                 <Button
-                  size="sm"
                   variant="outline"
-                  className="min-h-9"
                   onClick={() => setReviewStatus(runId, alert.index, "dismissed")}
                   aria-label={`Dismiss alert ${alert.index}`}
                 >
-                  <XCircle className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  <XCircle className="text-muted-foreground" aria-hidden />
                   Dismiss
                 </Button>
               </>
@@ -364,22 +354,20 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           <ScanSearch className="h-4 w-4 text-muted-foreground" aria-hidden />
           Explainable alerts
-          <Badge variant="outline" className="px-1.5 py-0 text-[10px] uppercase text-muted-foreground">
+          <Badge variant="outline" className="px-2 py-0 text-[10px] uppercase text-muted-foreground">
             {model}
           </Badge>
           <span className="ml-auto flex items-center gap-2">
             <Button
-              size="sm"
               variant="outline"
-              className="min-h-9"
               onClick={generateLog}
               disabled={logPending || (counts !== null && counts.total === 0)}
               aria-label="Generate AI mission log for this run"
             >
               {logPending ? (
-                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
+                <Loader2 className="animate-spin" aria-hidden />
               ) : (
-                <FileText className="mr-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                <FileText className="text-muted-foreground" aria-hidden />
               )}
               AI mission log
             </Button>
@@ -393,12 +381,11 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
       <CardContent className="space-y-3">
         {/* Mission log output */}
         {logText && (
-          <div className="rounded-md border border-border bg-muted/30 p-3">
-            <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
-              <Sparkles className="h-3 w-3" aria-hidden />
+          <div className="rounded-lg border border-border bg-muted/30 p-3">
+            <p className="mb-1 flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
               AI mission log — run {runId.slice(0, 8)}
               {logAt && (
-                <span className="ml-auto font-mono text-[9px] font-normal normal-case tracking-normal text-muted-foreground">
+                <span className="ml-auto font-mono text-[10px] font-normal normal-case tracking-normal text-muted-foreground">
                   {new Date(logAt).toLocaleString()}
                 </span>
               )}
@@ -415,11 +402,9 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
             </p>
             <Button
               variant="outline"
-              size="sm"
               onClick={() => alertsQuery.refetch()}
-              className="min-h-9"
             >
-              <RefreshCw className="mr-2 h-3.5 w-3.5" aria-hidden />
+              <RefreshCw aria-hidden />
               Retry
             </Button>
           </div>
@@ -443,7 +428,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
                   onValueChange={(v) => setVerdictFilter(v as "all" | AlertVerdict)}
                 >
                   <SelectTrigger
-                    className="h-9 w-[150px] text-xs"
+                    className="h-10 w-[150px] text-xs"
                     aria-label="Filter alerts by verdict"
                   >
                     <SelectValue />
@@ -460,7 +445,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
                   onValueChange={(v) => setNatureFilter(v as "all" | "point" | "contextual")}
                 >
                   <SelectTrigger
-                    className="h-9 w-[150px] text-xs"
+                    className="h-10 w-[150px] text-xs"
                     aria-label="Filter alerts by nature"
                   >
                     <SelectValue />

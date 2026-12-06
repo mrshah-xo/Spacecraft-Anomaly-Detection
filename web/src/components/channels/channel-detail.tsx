@@ -29,7 +29,7 @@ import type { RunDetail } from "@/lib/types";
 
 function Chip({ label, value }: { label: string; value: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+    <span className="inline-flex items-center gap-2 rounded-md border border-border bg-muted/30 px-2 py-1 font-mono text-[11px] tabular-nums text-muted-foreground">
       {label}
       <span className="font-semibold text-foreground">{value}</span>
     </span>
@@ -53,7 +53,7 @@ function DetectionSkeleton() {
 function EmptyDetection({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center gap-2 py-10 text-center">
-      <BrainCircuit className="h-6 w-6 text-muted-foreground" aria-hidden />
+      <BrainCircuit className="h-5 w-5 text-muted-foreground" aria-hidden />
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
     </div>
   );
@@ -65,7 +65,7 @@ function RunErrorAlert({ run }: { run: RunDetail }) {
       role="alert"
       className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
+      <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-destructive" aria-hidden />
       <div>
         <p className="text-sm font-medium text-foreground">Detection run failed</p>
         <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -155,11 +155,9 @@ export function ChannelDetail() {
           </p>
           <Button
             variant="outline"
-            size="sm"
             onClick={() => detailQuery.refetch()}
-            className="min-h-11"
           >
-            <RefreshCw className="mr-2 h-4 w-4" aria-hidden />
+            <RefreshCw aria-hidden />
             Retry
           </Button>
         </CardContent>
@@ -303,9 +301,7 @@ export function ChannelDetail() {
           </p>
           <Button
             variant="outline"
-            size="sm"
             onClick={() => baselineSeriesQuery.refetch()}
-            className="min-h-11"
           >
             Retry
           </Button>
@@ -322,8 +318,8 @@ export function ChannelDetail() {
     <div className="space-y-4">
       {/* Channel header */}
       <Card>
-        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-6">
-          <span className="flex items-center gap-2.5">
+        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4">
+          <span className="flex items-center gap-2">
             <Satellite className="h-4 w-4 text-muted-foreground" aria-hidden />
             <span className="font-mono text-lg font-semibold tracking-tight">
               {channel.id}
@@ -335,7 +331,7 @@ export function ChannelDetail() {
           >
             {channel.spacecraft}
           </Badge>
-          <span className="flex flex-wrap items-center gap-1.5">
+          <span className="flex flex-wrap items-center gap-2">
             <Chip label="train" value={`${channel.trainSteps.toLocaleString()} steps`} />
             <Chip label="test" value={`${channel.testSteps.toLocaleString()} steps`} />
             <Chip label="features" value={String(channel.numFeatures)} />
@@ -364,7 +360,7 @@ export function ChannelDetail() {
 
       {/* Telemetry */}
       <Card>
-        <CardHeader className="pb-2">
+        <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Activity className="h-4 w-4 text-muted-foreground" aria-hidden />
             Raw telemetry
@@ -397,12 +393,12 @@ export function ChannelDetail() {
               onValueChange={(v) => setDetectionView(v as DetectionView)}
             >
               <TabsList aria-label="Detection view">
-                <TabsTrigger value="lstm" className="min-h-9 px-3">
+                <TabsTrigger value="lstm" className="min-h-10 px-3">
                   LSTM
                 </TabsTrigger>
                 <TabsTrigger
                   value="baseline"
-                  className="min-h-9 px-3"
+                  className="min-h-10 px-3"
                   disabled={!channelItem?.baseline}
                 >
                   Baseline

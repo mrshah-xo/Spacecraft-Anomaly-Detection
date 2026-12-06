@@ -39,7 +39,7 @@ export function SectionHeading({
       transition={{ duration: 0.35, ease: "easeOut" }}
       className={cn("max-w-2xl", className)}
     >
-      <p className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em]">
+      <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em]">
         {/* Signature four-point star — used only in chapter headings. */}
         <svg
           aria-hidden
@@ -63,7 +63,7 @@ export function SectionHeading({
         {title}
       </h2>
       {description ? (
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
           {description}
         </p>
       ) : null}
@@ -95,7 +95,7 @@ export function PartDivider({
         className,
       )}
     >
-      <p className="flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+      <p className="flex shrink-0 items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
         <span className="text-primary">{part}</span>
         <span aria-hidden className="text-muted-foreground/60">
           &middot;

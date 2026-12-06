@@ -71,7 +71,7 @@ const STEPS = [
 
 export function NewcomerGuide() {
   return (
-    <section id="guide" className="border-b border-border/60 bg-muted/20">
+    <section id="guide" className="border-b border-border bg-muted/20">
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
           index="07"
@@ -100,21 +100,21 @@ export function NewcomerGuide() {
         <div className="grid gap-4 md:grid-cols-3">
           {WHY.map((item) => (
             <Card key={item.title}>
-              <CardHeader className="gap-2 pb-2">
-                <CardTitle className="flex items-center gap-2 font-display text-base">
+              <CardHeader className="gap-2 pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
                   <item.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
                   {item.title}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-[13px] leading-relaxed text-muted-foreground">
+              <CardContent className="text-sm leading-relaxed text-muted-foreground">
                 {item.body}
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg border border-border bg-card p-4 sm:p-5">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        <div className="mt-8 rounded-lg border border-border bg-card p-4">
+          <p className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             <MousePointerClick className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             The five-minute tour
           </p>
