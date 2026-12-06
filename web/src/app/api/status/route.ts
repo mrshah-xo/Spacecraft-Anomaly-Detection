@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { ensureWorker } from '@/lib/jobs'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -59,7 +60,7 @@ export async function GET() {
     })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'status failed' },
+      { error: logAndMessage('status', e, 'Could not load status') },
       { status: 500 },
     )
   }

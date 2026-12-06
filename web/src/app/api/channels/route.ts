@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { ensureWorker } from '@/lib/jobs'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -121,7 +122,7 @@ export async function GET() {
     return NextResponse.json({ channels: items })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'channels failed' },
+      { error: logAndMessage('channels', e, 'Could not load channels') },
       { status: 500 },
     )
   }

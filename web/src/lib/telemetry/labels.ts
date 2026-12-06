@@ -77,11 +77,17 @@ export function parseLabeledAnomalies(csv: string): LabeledAnomalyRow[] {
       kinds: parseKinds(f[3]),
       numValues: parseInt(f[4] ?? '0', 10) || 0,
     }
-    // the mirror's CSV lists P-2 twice with conflicting sequence bounds
-    // ([[5350,6575]] and [[5300,6420]]). The first row matches the canonical
-    // Kaggle labels; later duplicates are dropped, not merged, so channels
-    // never gain phantom labeled intervals.
-    if (!byId.has(row.chanId)) {
+    // the CSV ships P-2 twice with conflicting bounds ([[5350,6575]] and
+    // [[5300,6420]]). The rows are MERGED (sequences and kinds concatenated
+    // in file order) so every labeled window is scored: 105 windows across
+    // 81 channels — 62 point + 43 contextual, which is exactly the count
+    // the paper and the README report. Keeping only the first row scores
+    // 104 and silently drops a labeled window.
+    const existing = byId.get(row.chanId)
+    if (existing) {
+      existing.sequences.push(...row.sequences)
+      existing.kinds.push(...row.kinds)
+    } else {
       byId.set(row.chanId, row)
       order.push(row.chanId)
     }

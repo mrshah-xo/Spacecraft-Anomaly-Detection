@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ensureSeeded } from '@/lib/seed'
 import { getRunAlerts, AlertServiceError } from '@/lib/alerts-service'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -19,7 +20,7 @@ export async function GET(
       return NextResponse.json({ error: e.message }, { status: e.status })
     }
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'alerts failed' },
+      { error: logAndMessage('run.alerts', e, 'Could not load alerts') },
       { status: 500 },
     )
   }

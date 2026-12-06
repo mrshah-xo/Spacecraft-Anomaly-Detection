@@ -2,11 +2,15 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { ensureWorker } from '@/lib/jobs'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const PRESETS = ['turbo', 'fast', 'paper'] as const
+// the worker trains one run at a time; the cap stops a visitor from
+// scheduling the whole 81-channel grid and hogging the CPU for hours
+const MAX_QUEUED_RUNS = 20
 
 export async function POST(
   req: Request,
@@ -42,6 +46,14 @@ export async function POST(
       return NextResponse.json({ runId: active.id, reused: true })
     }
 
+    const queued = await db.run.count({ where: { status: 'queued' } })
+    if (queued >= MAX_QUEUED_RUNS) {
+      return NextResponse.json(
+        { error: 'Run queue is full — wait for current runs to finish' },
+        { status: 429 },
+      )
+    }
+
     const run = await db.run.create({
       data: {
         channelId: id,
@@ -57,7 +69,7 @@ export async function POST(
     return NextResponse.json({ runId: run.id, reused: false })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'run creation failed' },
+      { error: logAndMessage('run.create', e, 'Could not queue the run') },
       { status: 500 },
     )
   }

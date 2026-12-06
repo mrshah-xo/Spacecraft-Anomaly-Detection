@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -61,7 +62,7 @@ export async function GET(
     })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'run lookup failed' },
+      { error: logAndMessage('run.detail', e, 'Could not load the run') },
       { status: 500 },
     )
   }

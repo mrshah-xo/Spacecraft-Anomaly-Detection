@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { loadChannelValues } from '@/lib/telemetry/data-source'
 import { meanStd } from '@/lib/anomaly/math'
+import { logAndMessage } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -57,7 +58,7 @@ export async function GET(
     })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'channel detail failed' },
+      { error: logAndMessage('channel.detail', e, 'Could not load the channel') },
       { status: 500 },
     )
   }

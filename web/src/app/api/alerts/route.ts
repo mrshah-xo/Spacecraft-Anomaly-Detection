@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { ensureSeeded } from '@/lib/seed'
 import { getRunAlerts, AlertServiceError } from '@/lib/alerts-service'
 import { toFeedAlert } from '@/lib/anomaly/explain'
+import { logAndMessage } from '@/lib/api-error'
 import type { AlertFeedPayload, FeedAlert, Spacecraft } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -88,7 +89,7 @@ export async function GET() {
     return NextResponse.json({ alerts, summary })
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'alert feed failed' },
+      { error: logAndMessage('alerts', e, 'Could not load the alert feed') },
       { status: 500 },
     )
   }

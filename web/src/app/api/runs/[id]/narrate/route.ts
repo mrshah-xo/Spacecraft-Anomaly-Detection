@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ensureSeeded } from '@/lib/seed'
 import { getRunAlerts, AlertServiceError } from '@/lib/alerts-service'
+import { logAndMessage } from '@/lib/api-error'
 import {
   readNarrativesCache,
   writeNarrativesCache,
@@ -128,12 +129,7 @@ export async function POST(
       return NextResponse.json({ error: e.message }, { status: e.status })
     }
     return NextResponse.json(
-      {
-        error:
-          e instanceof Error
-            ? `Narrative generation failed: ${e.message}`
-            : 'Narrative generation failed',
-      },
+      { error: logAndMessage('run.narrate', e, 'Narrative generation failed') },
       { status: 502 },
     )
   }
