@@ -33,7 +33,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
   const { resolvedTheme } = useTheme();
 
   const option = useMemo<EChartsOption>(() => {
-    const t = getChartTokens();
+    const t = getChartTokens(resolvedTheme);
     const { trainSteps, testSteps } = detail.channel;
     const isLstm = series.model === "lstm";
     const offset = series.offset;
@@ -100,7 +100,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
           symbol: "none",
           sampling: "lttb",
           animation: false,
-          lineStyle: { color: t.error, width: 1.2 },
+          lineStyle: { color: t.error, width: 1.4 },
           itemStyle: { color: t.error },
           emphasis: { disabled: true },
           markLine: {
@@ -126,6 +126,7 @@ export function ErrorChart({ detail, series }: ErrorChartProps) {
           type: "line",
           data: [] as Array<[number, number]>,
           symbol: "none",
+          itemStyle: { color: t.error },
           markArea: {
             data: intervalsToMarkAreaData(series.flagged, trainSteps),
             ...flaggedMarkArea(),

@@ -35,7 +35,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
   const { resolvedTheme } = useTheme();
 
   const option = useMemo<EChartsOption>(() => {
-    const t = getChartTokens();
+    const t = getChartTokens(resolvedTheme);
     const { trainSteps } = detail.channel;
     const total = trainSteps + detail.channel.testSteps;
     const isLstm = series.model === "lstm";
@@ -59,7 +59,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
       symbol: "none" as const,
       sampling: "lttb" as const,
       animation: false,
-      lineStyle: { color: t.test, width: 1 },
+      lineStyle: { color: t.test, width: 1.6 },
       itemStyle: { color: t.test },
       emphasis: { disabled: true },
       markArea: {
@@ -78,6 +78,9 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
       type: "line" as const,
       data: [] as Array<[number, number]>,
       symbol: "none" as const,
+      // explicit neutral color: without it the legend swatch falls back to
+      // ECharts' default palette (blue), which reads as a data series
+      itemStyle: { color: t.error },
       markArea: {
         data: intervalsToMarkAreaData(flagged, trainSteps),
         ...flaggedMarkArea(),

@@ -29,7 +29,7 @@ export function TelemetryChart({ detail }: TelemetryChartProps) {
   const { resolvedTheme } = useTheme();
 
   const option = useMemo<EChartsOption>(() => {
-    const t = getChartTokens();
+    const t = getChartTokens(resolvedTheme);
     const { trainSteps, testSteps } = detail.channel;
     const total = trainSteps + testSteps;
     const axis = {
@@ -101,7 +101,7 @@ export function TelemetryChart({ detail }: TelemetryChartProps) {
           symbol: "none",
           sampling: "lttb",
           animation: false,
-          lineStyle: { color: t.test, width: 1 },
+          lineStyle: { color: t.test, width: 1.4 },
           itemStyle: { color: t.test },
           emphasis: { disabled: true },
           markArea: {

@@ -78,7 +78,7 @@ export function AggregateBars({ baseline, lstm }: AggregateBarsProps) {
   const { resolvedTheme } = useTheme();
 
   const option = useMemo<EChartsOption>(() => {
-    const t = getChartTokens();
+    const t = getChartTokens(resolvedTheme);
     const axis = {
       axisLine: { lineStyle: { color: t.axis } },
       axisTick: { show: false },

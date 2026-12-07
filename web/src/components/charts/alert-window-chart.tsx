@@ -39,7 +39,7 @@ export function AlertWindowChart({
   const { resolvedTheme } = useTheme();
 
   const option = useMemo<EChartsOption>(() => {
-    const t = getChartTokens();
+    const t = getChartTokens(resolvedTheme);
     const s = Math.max(0, alert.windowStart);
     const e = Math.min(testValues.length - 1, alert.windowEnd);
     const data: Array<[number, number]> = [];
@@ -109,6 +109,7 @@ export function AlertWindowChart({
           type: "line",
           data: [] as Array<[number, number]>,
           symbol: "none",
+          itemStyle: { color: t.error },
           markArea: {
             data: intervalsToMarkAreaData([[alert.start, alert.end]], 0),
             ...flaggedMarkArea(),

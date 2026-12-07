@@ -4,9 +4,9 @@
  * (bright ink = primary series, dim ink = secondary), red is reserved for
  * anomaly semantics (labeled regions, threshold lines) and comes from the
  * same --destructive values the UI uses, and everything else is neutral.
- * Tokens are read from the document theme class so light/dark switches are
- * picked up on re-render (chart options are rebuilt when resolvedTheme
- * changes).
+ * Tokens are resolved from the theme system's resolvedTheme — next-themes
+ * flips the DOM class in a post-commit effect, so reading documentElement
+ * during render sees the previous theme and repaints one toggle late.
  */
 
 export interface ChartTokens {
@@ -64,9 +64,16 @@ const LIGHT_TOKENS: ChartTokens = {
   zoomFill: "rgba(108, 122, 137, 0.18)",
 };
 
-export function getChartTokens(): ChartTokens {
-  if (typeof document === "undefined") return DARK_TOKENS;
-  const isDark = document.documentElement.classList.contains("dark");
+export function getChartTokens(resolvedTheme?: string): ChartTokens {
+  // Prefer the theme system's resolved value (always in sync with the
+  // render). Fall back to the DOM class only when resolvedTheme is not
+  // known yet (pre-hydration edge); the pre-hydration script already set
+  // the correct class there, so the fallback is accurate.
+  const isDark =
+    resolvedTheme === "dark" || resolvedTheme === "light"
+      ? resolvedTheme === "dark"
+      : typeof document !== "undefined" &&
+        document.documentElement.classList.contains("dark");
   return isDark ? DARK_TOKENS : LIGHT_TOKENS;
 }
 
