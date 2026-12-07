@@ -210,22 +210,9 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* ASTRO scene utilities (DESIGN.md sections 3 and 10).                */
-/* Flat Deep Space chrome: a faint plotting lattice and the quiet      */
-/* starfield used by the hero. Nothing here decorates telemetry —      */
-/* chrome only, always paired with aria-hidden.                        */
+/* ASTRO scene utilities. Chrome only, never paired with telemetry —   */
+/* always used behind aria-hidden, pointer-inert layers.               */
 /* ------------------------------------------------------------------ */
-
-/* Plotting lattice: hairline grid that fades before mid-scene. The hero
-   is always dark (space), so the lines are ink-alpha on Deep Space. */
-.plot-grid {
-  background-image:
-    linear-gradient(to right, rgba(231, 231, 231, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(231, 231, 231, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
-  -webkit-mask-image: radial-gradient(120% 85% at 50% 0%, black 0%, transparent 64%);
-}
 
 /* A handful of stars breathe; disabled under prefers-reduced-motion. */
 .star-twinkle {
