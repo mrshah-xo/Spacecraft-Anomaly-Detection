@@ -6,10 +6,8 @@
  * mono telemetry table; FP/FN stay red as anomaly semantics.
  */
 
-import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { AlertTriangle, BrainCircuit, Copy, Gauge, RefreshCw, Table2 } from "lucide-react";
-import { toast } from "sonner";
+import { AlertTriangle, BrainCircuit, Gauge, RefreshCw, Table2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,46 +98,9 @@ function AggregateCard({
   );
 }
 
-function buildResumeLine(
-  lstm: Aggregate | null,
-  baseline: Aggregate | null,
-): string {
-  const anomaliesEvaluated = (a: Aggregate | null) =>
-    a ? a.byClass.point.total + a.byClass.contextual.total : 0;
-  const x = lstm ? `${(lstm.precision * 100).toFixed(1)}%` : "--%";
-  const y = lstm ? `${(lstm.recall * 100).toFixed(1)}%` : "--%";
-  const z = baseline ? `${(baseline.recall * 100).toFixed(1)}%` : "--%";
-
-  if (lstm) {
-    const evaluated = anomaliesEvaluated(lstm);
-    return `Built an LSTM anomaly detector with dynamic thresholding on real NASA SMAP and Curiosity rover telemetry, reaching ${x} precision and ${y} recall across the ${evaluated} expert-labeled anomalies on the ${lstm.channelsEvaluated} channel${lstm.channelsEvaluated === 1 ? "" : "s"} evaluated so far (versus ${z} recall for a z-score baseline).`;
-  }
-  if (baseline) {
-    const evaluated = anomaliesEvaluated(baseline);
-    return `Ran the 3-sigma z-score baseline on real NASA SMAP and Curiosity rover telemetry: ${z} recall across the ${evaluated} expert-labeled anomalies on ${baseline.channelsEvaluated} channel${baseline.channelsEvaluated === 1 ? "" : "s"}. LSTM runs can be queued from the channel explorer.`;
-  }
-  return "No detection runs completed yet — results appear here after the baseline seeds.";
-}
-
 export function ResultsDashboard() {
   const resultsQuery = useResults();
   const results = resultsQuery.data;
-
-  const resumeLine = useMemo(
-    () => buildResumeLine(results?.lstm ?? null, results?.baseline ?? null),
-    [results],
-  );
-
-  const copyResume = async () => {
-    try {
-      await navigator.clipboard.writeText(resumeLine);
-      toast.success("Resume line copied to clipboard");
-    } catch {
-      toast.error("Copy failed", {
-        description: "Your browser blocked clipboard access. Select the text manually.",
-      });
-    }
-  };
 
   return (
     <section id="results" className="border-y border-border bg-muted/20">
@@ -307,37 +268,6 @@ export function ResultsDashboard() {
                     </Table>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-
-            {/* Resume line generator */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Resume line</CardTitle>
-                <CardDescription>
-                  One sentence for your CV or README, filled from the live pipeline
-                  numbers.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="rounded-lg border border-border bg-muted/30 p-4 text-sm leading-relaxed">
-                  {resumeLine}
-                </p>
-                <div className="flex items-center gap-3">
-                  <Button
-                    onClick={copyResume}
-                    disabled={!results?.lstm}
-                    aria-label="Copy resume line to clipboard"
-                  >
-                    <Copy aria-hidden />
-                    Copy line
-                  </Button>
-                  {!results?.lstm && (
-                    <span className="text-xs text-muted-foreground">
-                      LSTM numbers appear once the first run completes.
-                    </span>
-                  )}
-                </div>
               </CardContent>
             </Card>
           </div>

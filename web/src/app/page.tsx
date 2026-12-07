@@ -9,7 +9,6 @@ import { ResultsDashboard } from "@/components/sections/results-dashboard";
 import { AlertFeed } from "@/components/sections/alert-feed";
 import { ChannelExplorer } from "@/components/sections/channel-explorer";
 import { NewcomerGuide } from "@/components/sections/newcomer-guide";
-import { ReadmeGenerator } from "@/components/sections/readme-generator";
 import { PartDivider } from "@/components/sections/section-heading";
 import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
 
@@ -17,7 +16,7 @@ import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
  * ASTRO page map (DESIGN.md section 5): the page is organized into five
  * named parts, each a categorized group of numbered chapters. The order is
  * the order a newcomer needs it: the mission, the data, how detection
- * works, the hands-on tools, then the handbook and handoff.
+ * works, the hands-on tools, then the handbook.
  *
  *   00  hero        mission
  *   PART I   — MISSION
@@ -32,7 +31,6 @@ import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
  *   06  #explorer   explorer (3D)
  *   PART V   — HANDBOOK
  *   07  #guide      newcomer guide
- *   08  #readme     handoff
  */
 export default function Home() {
   return (
@@ -53,7 +51,6 @@ export default function Home() {
           <SpacecraftExplorer />
           <PartDivider part="V" label="Handbook" className="mt-14" />
           <NewcomerGuide />
-          <ReadmeGenerator />
         </div>
       </main>
       <SiteFooter />
