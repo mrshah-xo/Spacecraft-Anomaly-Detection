@@ -24,6 +24,26 @@ from .config import VAL_FRACTION, WINDOW_LENGTH
 WINDOW = WINDOW_LENGTH  # single source of truth lives in config.py
 
 
+def effective_window(n_steps: int, window: int = WINDOW) -> int:
+    """The largest window a channel of n_steps can afford with a
+    leakage-free chronological train/val split.
+
+    split_train_val needs BOTH sides to form at least one full window:
+    n_val >= window+1 and n_train >= window+1, i.e. n >= 2*(window+1).
+    Two SMAP channels (D-12 ships 312 training steps, T-9 ships 439)
+    cannot afford the paper's L=250, so the window shrinks to fit instead
+    of the channel crashing out of the sweep. Every channel that can
+    afford the full window gets it unchanged, so the committed results,
+    checkpoints and signatures for the other 79 channels stay identical.
+    The shrunken value flows into train_signature, so per-channel
+    checkpoints keep caching correct.
+    """
+    if n_steps >= 2 * (window + 1):
+        return window
+    fit = max(1, n_steps // 2 - 1)
+    return max(1, min(window, fit))
+
+
 def data_dir() -> Path:
     return Path(__file__).resolve().parent.parent / "data"
 

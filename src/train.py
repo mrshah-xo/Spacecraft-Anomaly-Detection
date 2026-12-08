@@ -23,8 +23,8 @@ import torch
 from torch import nn
 
 from .config import (BATCH_SIZE, EARLY_STOP_PATIENCE, LEARNING_RATE,
-                     LSTM_DROPOUT, LSTM_UNITS, MAX_EPOCHS, MAX_TRAIN_WINDOWS,
-                     SEED, VAL_FRACTION, set_seed)
+                     LSTM_DROPOUT, LSTM_LAYERS, LSTM_UNITS, MAX_EPOCHS,
+                     MAX_TRAIN_WINDOWS, SEED, VAL_FRACTION, set_seed)
 from .data import (WINDOW, apply_scaling, fit_scaling, load_train,
                    make_windows, split_train_val)
 from .model import ChannelLSTM
@@ -34,6 +34,7 @@ def train_signature(window: int, max_epochs: int, patience: int, seed: int,
                     learning_rate: float = LEARNING_RATE,
                     batch_size: int = BATCH_SIZE,
                     lstm_units: int = LSTM_UNITS,
+                    lstm_layers: int = LSTM_LAYERS,
                     lstm_dropout: float = LSTM_DROPOUT,
                     max_train_windows: int = MAX_TRAIN_WINDOWS,
                     val_fraction: float = VAL_FRACTION) -> str:
@@ -42,13 +43,18 @@ def train_signature(window: int, max_epochs: int, patience: int, seed: int,
     Checkpoints are named <channel>.<signature>.pt: choosing the 'paper'
     preset after a 'turbo' run can never reuse the turbo-trained model, and
     editing ANY training setting in config.py (learning rate, batch size,
-    LSTM size, dropout, the window cap, the validation fraction -- not just
-    window/epochs/patience/seed) invalidates old caches automatically.
+    LSTM size, LAYER COUNT, dropout, the window cap, the validation
+    fraction -- not just window/epochs/patience/seed) invalidates old
+    caches automatically. The layer count matters as much as the unit
+    count: a checkpoint trained with LSTM_LAYERS=1 cannot load into a
+    2-layer model (state-dict shapes mismatch), so it must never be
+    selected after the config changes.
     """
     raw = (
-        "v2"
+        "v3"
         f"|window={window}|epochs={max_epochs}|patience={patience}|seed={seed}"
         f"|lr={learning_rate}|batch={batch_size}|units={lstm_units}"
+        f"|layers={lstm_layers}"
         f"|dropout={lstm_dropout}|cap={max_train_windows}|val={val_fraction}"
     )
     return hashlib.sha1(raw.encode()).hexdigest()[:8]
@@ -65,9 +71,16 @@ def _as_tensor(a: np.ndarray) -> torch.Tensor:
 def train_channel(chan_id: str, data_root=None, window: int = WINDOW,
                   max_epochs: int = MAX_EPOCHS,
                   patience: int = EARLY_STOP_PATIENCE,
-                  device: str = "cpu", verbose: bool = False, on_epoch=None):
-    """Train the LSTM for one channel. Returns (model, info)."""
-    set_seed()
+                  device: str = "cpu", verbose: bool = False, on_epoch=None,
+                  seed: int = SEED):
+    """Train the LSTM for one channel. Returns (model, info).
+
+    `seed` fixes every RNG before training starts; it defaults to the
+    config SEED so the plain sweep is unchanged, and the sweep passes each
+    --seeds value through so per-seed checkpoints and artifacts stay
+    reproducible (the seed is part of the checkpoint signature).
+    """
+    set_seed(seed)
     train = load_train(chan_id, data_root)
     mean, std = fit_scaling(train)
 
@@ -140,8 +153,8 @@ def train_channel(chan_id: str, data_root=None, window: int = WINDOW,
         "nFeatures": int(train.shape[1]),
         "nTrainWindows": int(len(y)),
         "nValWindows": int(len(y_va)),
-        "seed": SEED,
-        "signature": train_signature(window, max_epochs, patience, SEED),
+        "seed": int(seed),
+        "signature": train_signature(window, max_epochs, patience, seed),
     }
     return model, info
 

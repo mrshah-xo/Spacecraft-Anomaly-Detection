@@ -28,7 +28,8 @@ from . import detection
 from .baseline import detect_baseline
 from .config import EARLY_STOP_PATIENCE, MAX_EPOCHS, SEED
 from .data import (WINDOW, anomaly_classes, anomaly_sequences, apply_scaling,
-                   fit_scaling, load_labels, load_test, load_train, make_windows)
+                   effective_window, fit_scaling, load_labels, load_test,
+                   load_train, make_windows)
 from .detection import build_metrics
 from .model import predict as model_predict
 from .train import (checkpoint_path, load_model, models_dir, save_model,
@@ -141,7 +142,12 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         window, threshold = 0, threshold
     else:
         max_epochs = resolve_max_epochs(epochs=epochs, quick=quick)
-        signature = train_signature(window=WINDOW, max_epochs=max_epochs,
+        # short channels (D-12: 312 training steps, T-9: 439) cannot afford
+        # the paper's L=250 window with a leakage-free split; the sweep and
+        # the dashboard must agree on the adaptive window (it is part of the
+        # checkpoint signature, so both paths cache identically)
+        window_eff = effective_window(len(train))
+        signature = train_signature(window=window_eff, max_epochs=max_epochs,
                                     patience=EARLY_STOP_PATIENCE, seed=SEED)
         ckpt_file = checkpoint_path(models_dir_, chan_id, signature)
         if ckpt_file.exists() and not retrain:
@@ -154,8 +160,8 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
                 progress(5 + 60 * ep / max(1, total),
                          f"training model (epoch {ep}/{total})")
 
-            net, info = train_channel(chan_id, data_dir, max_epochs=max_epochs,
-                                      on_epoch=on_epoch)
+            net, info = train_channel(chan_id, data_dir, window=window_eff,
+                                      max_epochs=max_epochs, on_epoch=on_epoch)
             models_dir(models_dir_).mkdir(parents=True, exist_ok=True)
             save_model(net, info, ckpt_file)
 

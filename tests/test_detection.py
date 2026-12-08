@@ -11,8 +11,8 @@ import pytest
 from src.detection import (build_metrics, dynamic_threshold,
                            dynamic_thresholds, event_score,
                            event_score_by_class, map_events_to_test,
-                           prune_sequences, smooth_errors, threshold_score,
-                           to_sequences)
+                           point_score, prune_sequences, smooth_errors,
+                           threshold_score, to_sequences)
 
 
 # --------------------------------------------------------------------------
@@ -30,10 +30,65 @@ def test_point_detection_is_not_a_contextual_false_positive():
     assert m["perType"]["point"]["fp"] == 0
     assert m["perType"]["contextual"]["tp"] == 0
     assert m["perType"]["contextual"]["fn"] == 1
-    # a detection overlapping nothing is a false alarm for BOTH classes
+    # a detection overlapping nothing is attributed to its NEAREST labeled
+    # sequence and counted exactly once across the two class rows (third
+    # review: the old code duplicated every FP into BOTH class rows)
     m2 = build_metrics([[500, 510]], true, classes)
-    assert m2["perType"]["point"]["fp"] == 1
-    assert m2["perType"]["contextual"]["fp"] == 1
+    assert m2["perType"]["point"]["fp"] == 0    # 380 steps away from [100,120]
+    assert m2["perType"]["contextual"]["fp"] == 1  # only 120 steps from [300,380]
+    assert m2["fp"] == 1
+
+
+def test_per_class_fp_attribution_partitions_the_overall_fp():
+    # every unexplained detection lands in exactly one class row, so the
+    # per-class FP counts sum to the overall FP count (the old double
+    # attribution inflated the pooled per-class FP totals up to 2x)
+    pred = [[600, 610], [900, 910], [50, 60]]
+    true = [[1000, 1010], [200, 260]]
+    classes = ["point", "contextual"]
+    m = build_metrics(pred, true, classes)
+    assert m["fp"] == 3
+    assert m["perType"]["point"]["fp"] == 1       # [900,910] is 90 steps from the point label
+    assert m["perType"]["contextual"]["fp"] == 2  # the other two sit nearest the contextual label
+    assert m["perType"]["point"]["fp"] + m["perType"]["contextual"]["fp"] == m["fp"]
+
+
+def test_fp_tie_keeps_the_earlier_labeled_sequence():
+    # equidistant labels: the earlier one wins, so attribution is deterministic
+    pred = [[400, 410]]
+    true = [[300, 310], [500, 510]]
+    classes = ["contextual", "point"]
+    m = build_metrics(pred, true, classes)
+    assert m["perType"]["contextual"]["fp"] == 1
+    assert m["perType"]["point"]["fp"] == 0
+
+
+def test_no_labeled_anomalies_cannot_attribute_fp():
+    # a channel with no labels cannot blame an FP on any class: the false
+    # alarms stay in the overall event score only
+    m = build_metrics([[0, 5], [50, 60]], [], [])
+    assert m["fp"] == 2
+    assert m["perType"]["point"]["fp"] == 0
+    assert m["perType"]["contextual"]["fp"] == 0
+    assert m["perType"]["point"]["total"] == 0
+
+
+def test_point_score_counts_steps():
+    # event-level says 'both labeled intervals were found'; point-wise says
+    # 8 of 20 flagged steps were labeled, 8 of 13 labeled steps were flagged
+    out = point_score([[0, 9], [50, 59]], [[5, 14], [52, 54]])
+    assert out["tp"] == 8 and out["fp"] == 12 and out["total"] == 13
+    assert out["precision"] == 0.4
+    # rates come back unrounded from point_score; the sweep rounds at pooling
+    assert round(out["recall"], 4) == 0.6154
+
+
+def test_point_score_degenerate_inputs():
+    assert point_score([[10, 19]], [[10, 19]])["recall"] == 1.0
+    missed = point_score([], [[0, 5]])
+    assert missed["tp"] == 0 and missed["total"] == 6 and missed["recall"] == 0.0
+    spurious = point_score([[0, 5]], [])
+    assert spurious["fp"] == 6 and spurious["total"] == 0
 
 
 def test_event_score_by_class_reports_totals():

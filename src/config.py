@@ -70,7 +70,7 @@ BASELINE_Z = 3.0         # baseline: |value - train mean| > 3 * train std
 MAX_TORCH_THREADS = 1    # keep per-process threads at 1 so parallel channels scale
 
 
-def eval_signature() -> str:
+def eval_signature(seed: int = SEED) -> str:
     """Fingerprint of every setting that affects a cached per-channel result.
 
     results/runs/<chan>.<model>.json artifacts are stamped with this at write
@@ -80,11 +80,14 @@ def eval_signature() -> str:
     from different configs. Artifacts without a stamp (written before this
     existed) are always recomputed. Covers the same training settings as
     train.train_signature plus the detection constants, in one string, so the
-    cache is invalidated by either side.
+    cache is invalidated by either side. The seed is a parameter because a
+    multi-seed sweep caches one artifact per seed: results/runs/<chan>.lstm
+    .s<seed>.json files stamped with their own seed must never satisfy a
+    lookup for a different seed.
     """
     settings = (
         ("window", WINDOW_LENGTH), ("epochs", MAX_EPOCHS),
-        ("patience", EARLY_STOP_PATIENCE), ("seed", SEED),
+        ("patience", EARLY_STOP_PATIENCE), ("seed", seed),
         ("lr", LEARNING_RATE), ("batch", BATCH_SIZE),
         ("units", LSTM_UNITS), ("layers", LSTM_LAYERS),
         ("dropout", LSTM_DROPOUT), ("maxTrainWindows", MAX_TRAIN_WINDOWS),
@@ -93,7 +96,7 @@ def eval_signature() -> str:
         ("zStep", Z_GRID_STEP), ("pruneDrop", PRUNE_DROP),
         ("baselineZ", BASELINE_Z), ("thresholdBatch", THRESHOLD_BATCH),
     )
-    raw = "eval1|" + "|".join(f"{k}={v}" for k, v in settings)
+    raw = "eval2|" + "|".join(f"{k}={v}" for k, v in settings)
     return hashlib.sha1(raw.encode()).hexdigest()[:8]
 
 

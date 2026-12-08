@@ -59,6 +59,45 @@ def main() -> int:
     n_point = cl["point"]["baseline"]["total"]
     n_contextual = cl["contextual"]["baseline"]["total"]
 
+    # point-wise (per test step) companion table, pooled over all channels
+    sw = summary.get("stepwise", {})
+    step_md = ""
+    if sw:
+        def sw_row(name: str, m: dict) -> str:
+            return (f"| {name} | {m['precision'] * 100:.1f}% | {m['recall'] * 100:.1f}% | "
+                    f"{m['tp']:,} | {m['fp']:,} | {m['total']:,} |")
+        step_md = f"""Point-wise view ({sw['baseline']['total']:,} labeled test steps; a step counts as
+found when it is flagged, unlike the event-level table above):
+
+| Detector | Precision | Recall | TP steps | FP steps | Labeled steps |
+| --- | --- | --- | --- | --- | --- |
+{sw_row('z-score baseline (3 sigma)', sw['baseline'])}
+{sw_row('LSTM + dynamic threshold', sw['lstm'])}
+
+"""
+
+    # seed robustness: pooled event-level numbers per LSTM training seed
+    seeds = summary.get("seeds", {})
+    spread = summary.get("seedSpread")
+    seed_md = ""
+    if seeds and spread:
+        seed_rows = "\n".join(
+            f"| {s} | {seeds[s]['precision'] * 100:.1f}% | {seeds[s]['recall'] * 100:.1f}% | "
+            f"{seeds[s]['tp']} | {seeds[s]['fp']} | {seeds[s]['fn']} |"
+            for s in sorted(seeds, key=int))
+        seed_md = f"""Seed robustness (the LSTM re-trained with each of {len(seeds)} seeds):
+
+| Seed | Precision | Recall | TP | FP | FN |
+| --- | --- | --- | --- | --- | --- |
+{seed_rows}
+
+Across seeds: precision {spread['precisionMean'] * 100:.1f}% +/- {spread['precisionStd'] * 100:.1f},
+recall {spread['recallMean'] * 100:.1f}% +/- {spread['recallStd'] * 100:.1f}
+(recall {spread['recallMin'] * 100:.1f}% to {spread['recallMax'] * 100:.1f}%).
+The headline tables use the first seed only.
+
+"""
+
     md = f"""<!-- RESULTS_TABLE -->
 Event-level precision and recall over all {n_chans} channels ({n_anoms} labeled anomalies).
 An anomaly counts as found when any flagged sequence overlaps it.
@@ -69,7 +108,7 @@ An anomaly counts as found when any flagged sequence overlaps it.
 | z-score baseline (3 sigma) | {o['baseline']['precision'] * 100:.1f}% | {o['baseline']['recall'] * 100:.1f}% | {o['baseline']['tp']} | {o['baseline']['fp']} | {o['baseline']['fn']} |
 | LSTM + dynamic threshold | **{o['lstm']['precision'] * 100:.1f}%** | **{o['lstm']['recall'] * 100:.1f}%** | {o['lstm']['tp']} | {o['lstm']['fp']} | {o['lstm']['fn']} |
 
-Per spacecraft (the paper saw the same pattern: MSL is the harder spacecraft):
+{step_md}Per spacecraft (the paper saw the same pattern: MSL is the harder spacecraft):
 
 | Spacecraft / Detector | Precision | Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- |
@@ -87,10 +126,14 @@ Per anomaly class ({n_point} point, {n_contextual} contextual):
 {cl_row('contextual', 'baseline')}
 {cl_row('contextual', 'lstm')}
 
-*Reference: the NASA JPL paper reports 87.5% precision / 80.0% recall with this
+*The class table splits the same event-level scoring by anomaly class; the
+point-wise table above is the per-step companion view.*
+
+{seed_md}*Reference: the NASA JPL paper reports 87.5% precision / 80.0% recall with this
 method across both spacecraft (Hundman et al., 2018).*
 
-*Reproduce: `python3 -m src.run_all` (full sweep) then `python3 scripts/update_readme_results.py`.*
+*Reproduce: `python3 -m src.run_all` (full sweep; add `--seeds 42,7,2026` for
+the seed-robustness table) then `python3 scripts/update_readme_results.py`.*
 <!-- /RESULTS_TABLE -->"""
 
     readme = ROOT / "README.md"

@@ -224,6 +224,21 @@ def _rates(tp, fp, fn):
     }
 
 
+def _nearest_class(pred_seq: list, true_seqs: list, classes: list) -> str:
+    """Class of the labeled sequence nearest to a flagged sequence.
+
+    Distance is the gap in steps between the two intervals (0 when they
+    touch or overlap). Ties keep the earlier labeled sequence, so the
+    attribution is deterministic.
+    """
+    best_gap, best_kind = None, "contextual"
+    for t, kind in zip(true_seqs, classes):
+        gap = max(t[0] - pred_seq[1], pred_seq[0] - t[1], 0)
+        if best_gap is None or gap < best_gap:
+            best_gap, best_kind = gap, kind
+    return best_kind
+
+
 def event_score_by_class(pred_seqs: list, true_seqs: list, classes: list) -> dict:
     """Score point and contextual anomalies separately (per-type view).
 
@@ -232,23 +247,62 @@ def event_score_by_class(pred_seqs: list, true_seqs: list, classes: list) -> dic
     counted flagged sequences instead, so 3 flagged stretches overlapping
     one long labeled anomaly scored tp=3 against a total of 1 and run_all
     reported 300% recall.) fn = labeled sequences of that class that no
-    flagged sequence overlaps; fp = flagged sequences that overlap NO
-    labeled sequence of ANY class, attributed to every class. tp <= total
-    by construction, so per-class precision and recall are bounded [0, 1].
+    flagged sequence overlaps.
+
+    False positives (flagged sequences that overlap NO labeled sequence of
+    ANY class) are attributed to the class of their NEAREST labeled
+    sequence in test steps, so every false alarm is counted exactly once
+    across the two per-class rows. (Before this fix each false positive
+    was duplicated into BOTH rows, which inflated the pooled per-class FP
+    counts up to 2x and forced the point and contextual precisions to move
+    together.) Channels without labeled anomalies cannot attribute
+    anything: their false positives stay only in the overall event score
+    and both per-class rows report fp=0. tp <= total by construction, so
+    per-class precision and recall are bounded [0, 1].
     """
     found = [any(_overlaps(p, t) for p in pred_seqs) for t in true_seqs]
-    fp = int(sum(1 for p in pred_seqs if not any(_overlaps(p, t) for t in true_seqs)))
+    fp_seqs = [p for p in pred_seqs
+               if not any(_overlaps(p, t) for t in true_seqs)]
     out = {}
     for kind in ("point", "contextual"):
         tp = int(sum(f for f, c in zip(found, classes) if c == kind))
         total = int(sum(1 for c in classes if c == kind))
+        fp = sum(1 for p in fp_seqs
+                 if true_seqs and _nearest_class(p, true_seqs, classes) == kind)
         out[kind] = {"tp": tp, "fp": fp, "fn": total - tp, "total": total,
                      **_rates(tp, fp, total - tp)}
     return out
 
 
+def _step_set(seqs: list) -> set:
+    steps: set = set()
+    for s, e in seqs:
+        steps.update(range(int(s), int(e) + 1))
+    return steps
+
+
+def point_score(pred_seqs: list, true_seqs: list) -> dict:
+    """Point-wise (per test step) scoring, the companion to event_score.
+
+    Event-level scoring asks 'was each labeled INTERVAL found at all';
+    this view asks 'was each labeled STEP flagged'. A long contextual
+    anomaly only partially covered by a flagged stretch counts once at the
+    event level but fractionally here, so the two numbers answer different
+    questions and belong side by side. Returns pooled counts over steps:
+    tp = steps both flagged and labeled, fp = flagged but not labeled,
+    total = labeled steps; precision = tp / flagged, recall = tp / total.
+    """
+    pred = _step_set(pred_seqs)
+    true = _step_set(true_seqs)
+    tp = len(pred & true)
+    fp = len(pred - true)
+    total = len(true)
+    return {"tp": tp, "fp": fp, "total": total, **_rates(tp, fp, total - tp)}
+
+
 def build_metrics(pred_seqs: list, true_seqs: list, classes: list) -> dict:
-    """Event-level metrics for one channel: overall + per anomaly class.
+    """Event-level metrics for one channel: overall + per anomaly class
+    + the point-wise (per step) companion view.
 
     Lives here (not in evaluate.py) so the scoring glue can be unit-tested
     without importing torch.
@@ -259,6 +313,7 @@ def build_metrics(pred_seqs: list, true_seqs: list, classes: list) -> dict:
         "totalAnomalies": len(true_seqs),
         **_rates(tp, fp, fn),
         "perType": event_score_by_class(pred_seqs, true_seqs, classes),
+        "stepwise": point_score(pred_seqs, true_seqs),
     }
 
 
