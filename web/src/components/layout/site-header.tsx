@@ -1,17 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
+import { Menu, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useStatus } from "@/hooks/use-mission-data";
 
 /*
  * ASTRO header (DESIGN.md section 6): a 64px flat navbar on a hairline —
  * the ASTRO wordmark (black artwork on light, white artwork on dark),
- * five in-page links, one primary button. No glass, no glow; the pipeline
- * pill is real pipeline state and stays.
+ * seven in-page links, one primary button. No glass, no glow; the pipeline
+ * pill is real pipeline state and stays. Below lg the nav collapses into a
+ * Sheet behind a hamburger (phones otherwise have no way to reach sections).
  */
 
 const NAV_ITEMS = [
@@ -19,6 +28,8 @@ const NAV_ITEMS = [
   { href: "#channels", label: "Channels" },
   { href: "#method", label: "Method" },
   { href: "#results", label: "Results" },
+  { href: "#alerts", label: "Alerts" },
+  { href: "#explorer", label: "Explorer" },
   { href: "#guide", label: "Guide" },
 ];
 
@@ -45,7 +56,7 @@ function PipelinePill() {
   if (isLoading || !status) {
     return (
       <div
-        className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 text-[11px] text-muted-foreground sm:flex"
+        className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 text-[11px] text-muted-foreground lg:flex"
         aria-hidden
       >
         <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
@@ -62,12 +73,13 @@ function PipelinePill() {
 
   return (
     <div
-      className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-muted/40 px-3 text-[11px] font-medium text-muted-foreground xl:flex"
+      className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-muted/40 px-3 text-[11px] font-medium text-muted-foreground lg:flex"
       title={`LSTM pipeline: ${lstmDone} done, ${lstmQueued} queued, ${lstmRunning} running`}
     >
+      {/* amber = work in progress; red stays reserved for errors, muted = idle */}
       <span
         className={`h-1.5 w-1.5 rounded-full ${
-          busy ? "bg-destructive" : "bg-muted-foreground/50"
+          busy ? "bg-amber-500 motion-safe:animate-pulse" : "bg-muted-foreground/50"
         }`}
       />
       <span className="font-mono tabular-nums">LSTM {label}</span>
@@ -75,9 +87,55 @@ function PipelinePill() {
   );
 }
 
+function MobileNav({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle className="text-base">Navigation</SheetTitle>
+          <SheetDescription>Jump to a section</SheetDescription>
+        </SheetHeader>
+        <nav aria-label="Site sections" className="flex flex-col gap-1 p-4 pt-0">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => onOpenChange(false)}
+              className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Button asChild className="mt-3">
+            <a href="#alerts" onClick={() => onOpenChange(false)}>
+              Live alerts
+            </a>
+          </Button>
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
+      {/* First focusable element on the page: keyboard users can jump past
+          the seven-link nav straight to the content. */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Skip to content
+      </a>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="#overview"
@@ -128,8 +186,20 @@ export function SiteHeader() {
           <Button asChild>
             <a href="#alerts">Live alerts</a>
           </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu aria-hidden />
+          </Button>
         </div>
       </div>
+      <MobileNav open={menuOpen} onOpenChange={setMenuOpen} />
     </header>
   );
 }

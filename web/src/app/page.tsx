@@ -2,6 +2,7 @@
 
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { BackToTop } from "@/components/layout/back-to-top";
 import { Hero } from "@/components/sections/hero";
 import { MissionOverview } from "@/components/sections/mission-overview";
 import { MethodSection } from "@/components/sections/method-section";
@@ -36,7 +37,8 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="flex-1">
+      {/* #main: skip-link target (header offers "Skip to content") */}
+      <main id="main" className="flex-1">
         <Hero />
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <PartDivider part="I" label="Mission" className="mt-12" />
@@ -54,6 +56,7 @@ export default function Home() {
         </div>
       </main>
       <SiteFooter />
+      <BackToTop />
     </div>
   );
 }

@@ -116,6 +116,7 @@ interface AlertRowProps {
 function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: AlertRowProps) {
   const [narrative, setNarrative] = useState<string | null>(null);
   const [narrativeAt, setNarrativeAt] = useState<string | null>(null);
+  const [narrativeError, setNarrativeError] = useState<string | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const narrate = useNarrate(runId);
   const reviewStatus = useMissionStore(
@@ -128,6 +129,7 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
 
   const generateNarrative = () => {
     setPendingKey(`alert:${alert.index}`);
+    setNarrativeError(null);
     narrate.mutate(
       { mode: "alert", index: alert.index },
       {
@@ -137,6 +139,8 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
           toast.success(data.cached ? "Narrative loaded from cache" : "AI narrative generated");
         },
         onError: (err) => {
+          // inline message too — toasts vanish, reviewers need the failure visible
+          setNarrativeError(err.message);
           toast.error("AI narrative failed", {
             description: `${err.message} — the deterministic summary and evidence below remain available.`,
           });
@@ -245,6 +249,16 @@ function AlertRow({ alert, expanded, onToggle, runId, model, testValues }: Alert
             </div>
           )}
 
+          {narrativeError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive"
+            >
+              AI incident note failed: {narrativeError} The deterministic summary and
+              evidence above stay available.
+            </p>
+          )}
+
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -310,6 +324,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
   const [logText, setLogText] = useState<string | null>(null);
   const [logAt, setLogAt] = useState<string | null>(null);
   const [logPending, setLogPending] = useState(false);
+  const [logError, setLogError] = useState<string | null>(null);
   const narrate = useNarrate(runId);
 
   const payload = alertsQuery.data ?? null;
@@ -332,6 +347,7 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
 
   const generateLog = () => {
     setLogPending(true);
+    setLogError(null);
     narrate.mutate(
       { mode: "log" },
       {
@@ -341,6 +357,8 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
           toast.success(data.cached ? "Mission log loaded from cache" : "AI mission log generated");
         },
         onError: (err) => {
+          // inline message too — the toast alone disappears too fast
+          setLogError(err.message);
           toast.error("Mission log failed", { description: err.message });
         },
         onSettled: () => setLogPending(false),
@@ -392,6 +410,15 @@ export function AlertReview({ runId, model, testValues, testSteps }: AlertReview
             </p>
             <p className="whitespace-pre-line text-sm leading-relaxed">{logText}</p>
           </div>
+        )}
+
+        {logError && (
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs leading-relaxed text-destructive"
+          >
+            AI mission log failed: {logError}
+          </p>
         )}
 
         {alertsQuery.isError ? (

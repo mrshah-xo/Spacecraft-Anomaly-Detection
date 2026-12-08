@@ -38,34 +38,40 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
   const anyDone = channel.lstmRuns.some((r) => r.status === "done");
   const anyError = channel.lstmRuns.some((r) => r.status === "error");
 
+  /* Amber + pulse for "running" so it reads differently from the quiet grey
+     "no runs yet"; red stays failure, green stays done. */
   const lstmClass = anyActive
-    ? "bg-muted-foreground"
+    ? "bg-amber-500 motion-safe:animate-pulse"
     : anyDone
       ? "bg-success/80"
       : anyError
         ? "bg-destructive"
         : "bg-muted-foreground/50";
 
+  const lstmText = anyActive
+    ? "LSTM: running"
+    : anyDone
+      ? "LSTM: done"
+      : anyError
+        ? "LSTM: failed"
+        : "LSTM: no runs yet";
+  const baselineText = channel.baseline ? "baseline: done" : "baseline: none";
+
   return (
-    <span className="flex items-center gap-2" aria-hidden>
+    <span className="flex items-center gap-2">
+      {/* Dots stay decorative; each state is also carried as sr-only text so
+          the list row is meaningful without the title tooltips. */}
+      <span className="sr-only">{baselineText}</span>
       <span
-        title="z-score baseline available"
-        aria-label="Baseline status"
-        className={cn("h-1.5 w-1.5 rounded-full", channel.baseline ? "bg-success/80" : "bg-muted-foreground/50")}
+        title={baselineText}
+        aria-hidden
+        className={cn(
+          "h-1.5 w-1.5 rounded-full",
+          channel.baseline ? "bg-success/80" : "bg-muted-foreground/50",
+        )}
       />
-      <span
-        title={
-          anyActive
-            ? "LSTM run in progress"
-            : anyDone
-              ? "LSTM results available"
-              : anyError
-                ? "LSTM run failed"
-                : "No LSTM runs yet"
-        }
-        aria-label="LSTM status"
-        className={cn("h-1.5 w-1.5 rounded-full", lstmClass)}
-      />
+      <span className="sr-only">{lstmText}</span>
+      <span title={lstmText} aria-hidden className={cn("h-1.5 w-1.5 rounded-full", lstmClass)} />
     </span>
   );
 }

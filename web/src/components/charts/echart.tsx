@@ -9,7 +9,9 @@ export interface EChartProps {
   option: EChartsOption;
   height?: number;
   className?: string;
-  ariaLabel?: string;
+  /** Required: the container is role="img" and needs a real description of
+   *  what is plotted (channel, model, series) — no "chart" fallback. */
+  ariaLabel: string;
 }
 
 /**
@@ -64,7 +66,7 @@ export function EChart({ option, height = 320, className, ariaLabel }: EChartPro
     <div
       ref={containerRef}
       role="img"
-      aria-label={ariaLabel ?? "chart"}
+      aria-label={ariaLabel}
       className={`echart-container ${className ?? ""}`}
       style={{ width: "100%", height }}
     />

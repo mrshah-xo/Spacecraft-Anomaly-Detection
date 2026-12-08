@@ -120,7 +120,10 @@
   --secondary: #2a2a2a;
   --secondary-foreground: #e7e7e7;
   --muted: #2a2a2a;
-  --muted-foreground: #9f9f9f;
+  /* Bumped from #9f9f9f (6.81:1 on the canvas) so the very small 10-11px
+     muted text carries more headroom: #a9a9a9 measures 7.67:1 on #181616
+     and 6.11:1 on the #2a2a2a panels it mostly sits on. */
+  --muted-foreground: #a9a9a9;
   --accent: #2a2a2a;
   --accent-foreground: #e7e7e7;
   --success: #4caf50;
@@ -161,6 +164,9 @@
        smooth scrolling starves on software-rendered displays (Kowalski
        frequency rule — no animation on frequent actions). */
     scroll-behavior: auto;
+    /* Offset anchor landings by the 64px sticky header (+ breathing room),
+       matching the section[id] scroll-margin-top below. */
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-background text-foreground;

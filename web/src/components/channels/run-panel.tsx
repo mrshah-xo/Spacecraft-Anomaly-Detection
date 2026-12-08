@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock3,
+  ExternalLink,
   Gauge,
   Loader2,
   Play,
@@ -26,10 +27,14 @@ interface RunPanelProps {
   selectedRun: RunDetail | null | undefined;
 }
 
+/* Real pipeline values (src/config.py + src/run_channel.py): every preset
+   trains on the same L=250 window — they differ only in the training budget.
+   Turbo maps to the CLI's --quick cap (10 epochs), Fast passes --epochs 15,
+   Paper uses the MAX_EPOCHS default (25). No wall-clock claims: they vary
+   with hardware. */
 const PRESETS: Array<{
   value: LstmPreset;
   title: string;
-  window: number;
   epochs: number;
   hint: string;
   warn?: string;
@@ -37,26 +42,58 @@ const PRESETS: Array<{
   {
     value: "turbo",
     title: "Turbo",
-    window: 80,
-    epochs: 8,
-    hint: "Fastest pass, ~1 min per channel.",
+    epochs: 10,
+    hint: "Quick preset — the fewest epochs, fastest pass.",
   },
   {
     value: "fast",
     title: "Fast",
-    window: 100,
-    epochs: 12,
-    hint: "Balanced quality, ~3 min per channel.",
+    epochs: 15,
+    hint: "Middle budget — more epochs than Turbo.",
   },
   {
     value: "paper",
     title: "Paper",
-    window: 250,
-    epochs: 20,
-    hint: "Full Telemanom config (L=250, U=80).",
-    warn: "Can take 15+ minutes per channel.",
+    epochs: 25,
+    hint: "Paper settings — the full training budget.",
+    warn: "The slowest preset.",
   },
 ];
+
+type PresetDef = (typeof PRESETS)[number];
+
+function PresetCardBody({ p }: { p: PresetDef }) {
+  return (
+    <>
+      <span className="flex items-center justify-between">
+        <span className="text-sm font-semibold">{p.title}</span>
+        <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+          {p.epochs} epochs
+        </span>
+      </span>
+      <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">
+        {p.hint}
+      </span>
+      {p.warn && (
+        <span className="mt-1 flex items-center gap-1 text-[11px] text-primary">
+          <AlertTriangle className="h-3 w-3" aria-hidden />
+          {p.warn}
+        </span>
+      )}
+    </>
+  );
+}
+
+/* Factual note shared by both modes: the window claim is per-pipeline, not
+   per-preset (run_channel.py always trains on L=250). */
+function WindowNote() {
+  return (
+    <p className="text-[11px] leading-snug text-muted-foreground">
+      Every preset trains on the same L=250 sliding window — they differ only
+      in training epochs.
+    </p>
+  );
+}
 
 function statusIcon(status: string) {
   if (status === "done") {
@@ -112,13 +149,41 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
         </CardHeader>
         <CardContent className="space-y-3">
           {isSnapshot ? (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              This deployment serves precomputed detection runs from the real
-              NASA dataset. Training new LSTM runs needs the Python pipeline
-              with the dataset on disk — clone the repository and run it
-              locally, then queue runs here. The z-score baseline and every
-              baked run below stay fully explorable.
-            </p>
+            <div className="space-y-3">
+              {/* Presets stay visible (disabled) so the panel still shows what
+                  the pipeline offers; runs themselves can't be queued here. */}
+              <div
+                className="grid gap-2 opacity-60 select-none sm:grid-cols-3"
+                aria-label="Presets — disabled in this deployment"
+              >
+                {PRESETS.map((p) => (
+                  <div
+                    key={p.value}
+                    aria-disabled="true"
+                    className="min-h-11 rounded-lg border border-border p-3"
+                  >
+                    <PresetCardBody p={p} />
+                  </div>
+                ))}
+              </div>
+              <WindowNote />
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                This deployment serves precomputed detection runs from the real
+                NASA dataset. Training new LSTM runs needs the Python pipeline
+                with the dataset on disk — clone the repository and run the
+                pipeline locally to queue new runs. The z-score baseline and
+                every baked run below stay fully explorable.
+              </p>
+              <a
+                href="https://github.com/mrshah-xo/Spacecraft-Anomaly-Detection#getting-started"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Run locally
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
           ) : (
             <>
           <div
@@ -141,25 +206,13 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                       : "border-border hover:bg-accent",
                   )}
                 >
-                  <span className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">{p.title}</span>
-                    <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
-                      L={p.window}
-                    </span>
-                  </span>
-                  <span className="mt-1 block text-[11px] leading-snug text-muted-foreground">
-                    {p.hint}
-                  </span>
-                  {p.warn && (
-                    <span className="mt-1 flex items-center gap-1 text-[11px] text-primary">
-                      <AlertTriangle className="h-3 w-3" aria-hidden />
-                      {p.warn}
-                    </span>
-                  )}
+                  <PresetCardBody p={p} />
                 </button>
               );
             })}
           </div>
+
+          <WindowNote />
 
           <div className="flex flex-wrap items-center gap-3">
             <Button
