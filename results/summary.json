@@ -1,71 +1,142 @@
 {
   "overall": {
     "baseline": {
-      "tp": 1,
-      "fp": 0,
-      "fn": 2,
-      "precision": 1.0,
-      "recall": 0.3333
+      "tp": 32,
+      "fp": 543,
+      "fn": 73,
+      "precision": 0.0557,
+      "recall": 0.3048
     },
     "lstm": {
-      "tp": 2,
-      "fp": 0,
-      "fn": 1,
-      "precision": 1.0,
-      "recall": 0.6667
+      "tp": 23,
+      "fp": 14,
+      "fn": 82,
+      "precision": 0.6216,
+      "recall": 0.219
     }
   },
   "spacecraft": {
-    "SMAP": {
+    "MSL": {
       "baseline": {
-        "tp": 1,
-        "fp": 0,
-        "fn": 2,
-        "precision": 1.0,
-        "recall": 0.3333
+        "tp": 14,
+        "fp": 39,
+        "fn": 22,
+        "precision": 0.2642,
+        "recall": 0.3889
       },
       "lstm": {
-        "tp": 2,
-        "fp": 0,
-        "fn": 1,
-        "precision": 1.0,
-        "recall": 0.6667
+        "tp": 7,
+        "fp": 3,
+        "fn": 29,
+        "precision": 0.7,
+        "recall": 0.1944
+      }
+    },
+    "SMAP": {
+      "baseline": {
+        "tp": 18,
+        "fp": 504,
+        "fn": 51,
+        "precision": 0.0345,
+        "recall": 0.2609
+      },
+      "lstm": {
+        "tp": 16,
+        "fp": 11,
+        "fn": 53,
+        "precision": 0.5926,
+        "recall": 0.2319
       }
     }
   },
   "class": {
     "point": {
       "baseline": {
-        "tp": 1,
-        "fp": 0,
-        "total": 3,
-        "precision": 1.0,
-        "recall": 0.3333
+        "tp": 27,
+        "fp": 491,
+        "total": 62,
+        "precision": 0.0521,
+        "recall": 0.4355
       },
       "lstm": {
-        "tp": 2,
-        "fp": 0,
-        "total": 3,
-        "precision": 1.0,
-        "recall": 0.6667
+        "tp": 20,
+        "fp": 7,
+        "total": 62,
+        "precision": 0.7407,
+        "recall": 0.3226
       }
     },
     "contextual": {
       "baseline": {
-        "tp": 0,
-        "fp": 0,
-        "total": 0,
-        "precision": 0.0,
-        "recall": 0.0
+        "tp": 5,
+        "fp": 52,
+        "total": 43,
+        "precision": 0.0877,
+        "recall": 0.1163
       },
       "lstm": {
-        "tp": 0,
-        "fp": 0,
-        "total": 0,
-        "precision": 0.0,
-        "recall": 0.0
+        "tp": 3,
+        "fp": 7,
+        "total": 43,
+        "precision": 0.3,
+        "recall": 0.0698
       }
     }
   },
-  "channels": 3
+  "channels": 81,
+  "stepwise": {
+    "baseline": {
+      "tp": 11700,
+      "fp": 21766,
+      "total": 63738,
+      "precision": 0.3496,
+      "recall": 0.1836
+    },
+    "lstm": {
+      "tp": 991,
+      "fp": 120,
+      "total": 63738,
+      "precision": 0.892,
+      "recall": 0.0155
+    }
+  },
+  "seeds": {
+    "7": {
+      "tp": 21,
+      "fp": 13,
+      "fn": 84,
+      "precision": 0.6176,
+      "recall": 0.2
+    },
+    "42": {
+      "tp": 23,
+      "fp": 14,
+      "fn": 82,
+      "precision": 0.6216,
+      "recall": 0.219
+    },
+    "2026": {
+      "tp": 21,
+      "fp": 13,
+      "fn": 84,
+      "precision": 0.6176,
+      "recall": 0.2
+    }
+  },
+  "seedSpread": {
+    "precisionMean": 0.6189,
+    "precisionStd": 0.0023,
+    "recallMean": 0.2063,
+    "recallStd": 0.011,
+    "recallMin": 0.2,
+    "recallMax": 0.219
+  },
+  "lstmSeeds": [
+    42,
+    7,
+    2026
+  ],
+  "requestedChannels": 81,
+  "failedChannels": 0,
+  "failures": []
 }

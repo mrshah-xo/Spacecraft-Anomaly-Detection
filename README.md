@@ -4,44 +4,69 @@
 
 An LSTM anomaly detector with dynamic thresholding on real NASA SMAP satellite and Curiosity rover telemetry, with explainable alerts and a browser-based mission console — built for mission-operations engineers who need to review every flagged event, not just a score.
 
-Trained an LSTM to predict **normal** telemetry, then flagged the moments where reality stops matching the prediction. Evaluated with honest event-level scoring against the expert labels — the dataset ships 105 labeled anomalies across 81 channels (62 point, 43 contextual). **The committed results table below is a 3-channel smoke test**, not the full sweep; run `python3 -m src.run_all` to reproduce the full table.
+Trained an LSTM to predict **normal** telemetry, then flagged the moments where reality stops matching the prediction. Evaluated with honest event-level scoring against the expert labels — the dataset ships 105 labeled anomalies across 81 channels (62 point, 43 contextual). **The committed results table below is the full 81-channel sweep** — baseline plus LSTM for every channel, with the LSTM re-trained across three seeds (42, 7, 2026) so the variance is published, not hidden. Run `python3 -m src.run_all --seeds 42,7,2026` to reproduce it.
 
-![Detection example](results/figures/A-8.png)
+![Detection example](results/figures/T-3.png)
 
 ## Results
 
 <!-- RESULTS_TABLE -->
-Event-level precision and recall over all 3 channels (3 labeled anomalies).
+Event-level precision and recall over all 81 channels (105 labeled anomalies).
 An anomaly counts as found when any flagged sequence overlaps it.
 
 
 | Detector | Precision | Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- |
-| z-score baseline (3 sigma) | 100.0% | 33.3% | 1 | 0 | 2 |
-| LSTM + dynamic threshold | **100.0%** | **66.7%** | 2 | 0 | 1 |
+| z-score baseline (3 sigma) | 5.6% | 30.5% | 32 | 543 | 73 |
+| LSTM + dynamic threshold | **62.2%** | **21.9%** | 23 | 14 | 82 |
+
+Point-wise view (63,738 labeled test steps; a step counts as
+found when it is flagged, unlike the event-level table above):
+
+| Detector | Precision | Recall | TP steps | FP steps | Labeled steps |
+| --- | --- | --- | --- | --- | --- |
+| z-score baseline (3 sigma) | 35.0% | 18.4% | 11,700 | 21,766 | 63,738 |
+| LSTM + dynamic threshold | 89.2% | 1.6% | 991 | 120 | 63,738 |
 
 Per spacecraft (the paper saw the same pattern: MSL is the harder spacecraft):
 
 | Spacecraft / Detector | Precision | Recall | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- |
-| SMAP, baseline | 100.0% | 33.3% | 1 | 0 | 2 |
-| SMAP, LSTM | 100.0% | 66.7% | 2 | 0 | 1 |
-| MSL, baseline | n/a | n/a | - | - | - |
-| MSL, LSTM | n/a | n/a | - | - | - |
+| SMAP, baseline | 3.5% | 26.1% | 18 | 504 | 51 |
+| SMAP, LSTM | 59.3% | 23.2% | 16 | 11 | 53 |
+| MSL, baseline | 26.4% | 38.9% | 14 | 39 | 22 |
+| MSL, LSTM | 70.0% | 19.4% | 7 | 3 | 29 |
 
-Per anomaly class (3 point, 0 contextual):
+Per anomaly class (62 point, 43 contextual):
 
 | Class / Detector | Precision | Recall | TP | FP | Total |
 | --- | --- | --- | --- | --- | --- |
-| point, baseline | 100.0% | 33.3% | 1 | 0 | 3 |
-| point, lstm | 100.0% | 66.7% | 2 | 0 | 3 |
-| contextual, baseline | 0.0% | 0.0% | 0 | 0 | 0 |
-| contextual, lstm | 0.0% | 0.0% | 0 | 0 | 0 |
+| point, baseline | 5.2% | 43.5% | 27 | 491 | 62 |
+| point, lstm | 74.1% | 32.3% | 20 | 7 | 62 |
+| contextual, baseline | 8.8% | 11.6% | 5 | 52 | 43 |
+| contextual, lstm | 30.0% | 7.0% | 3 | 7 | 43 |
+
+*The class table splits the same event-level scoring by anomaly class; the
+point-wise table above is the per-step companion view.*
+
+Seed robustness (the LSTM re-trained with each of 3 seeds):
+
+| Seed | Precision | Recall | TP | FP | FN |
+| --- | --- | --- | --- | --- | --- |
+| 7 | 61.8% | 20.0% | 21 | 13 | 84 |
+| 42 | 62.2% | 21.9% | 23 | 14 | 82 |
+| 2026 | 61.8% | 20.0% | 21 | 13 | 84 |
+
+Across seeds: precision 61.9% +/- 0.2,
+recall 20.6% +/- 1.1
+(recall 20.0% to 21.9%).
+The headline tables use the first seed only.
 
 *Reference: the NASA JPL paper reports 87.5% precision / 80.0% recall with this
 method across both spacecraft (Hundman et al., 2018).*
 
-*Reproduce: `python3 -m src.run_all` (full sweep) then `python3 scripts/update_readme_results.py`.*
+*Reproduce: `python3 -m src.run_all` (full sweep; add `--seeds 42,7,2026` for
+the seed-robustness table) then `python3 scripts/update_readme_results.py`.*
 <!-- /RESULTS_TABLE -->
 
 These numbers come from `results/` and are refreshed by `python3 scripts/update_readme_results.py` after a sweep.
@@ -49,13 +74,13 @@ These numbers come from `results/` and are refreshed by `python3 scripts/update_
 ## The method
 
 1. **Load and plot one channel** — raw `.npy` train/test telemetry per channel, labeled anomalies shaded ([notebook](notebooks/01_channel_exploration.ipynb)).
-2. **Sliding windows** — the model sees the last 250 steps of every column (telemetry + commands) and predicts the next telemetry value. 250 is the window length the NASA JPL paper used.
+2. **Sliding windows** — the model sees the last 250 steps of every column (telemetry + commands) and predicts the next telemetry value. 250 is the window length the NASA JPL paper used. (Two very short channels — D-12 and T-9 — cannot afford a 250-step window with a leakage-free split, so their window shrinks to fit; see `effective_window` in `src/data.py`.)
 3. **Baseline first** — flag every step where the raw value is more than 3 standard deviations from the training mean, score it exactly like the model. It catches spikes but misses most contextual anomalies.
 4. **One LSTM per channel** — two layers of 80 units with 0.3 dropout (the paper's settings), trained on normal data to predict the next value, with the last part of the training file held out for validation and early stopping.
 5. **Compute and smooth the errors** — absolute prediction error on the test file, smoothed with an exponentially weighted moving average (span 30) so single noisy steps do not trigger alarms.
 6. **Pick the threshold without labels** — scan thresholds of mean error + 2.5 up to 12 standard deviations (the paper's `sd_lim` = 12) and keep the one that removes the most extreme error mass while flagging as few points and separate sequences as possible. The paper's nonparametric dynamic threshold — never tuned on the labeled anomalies.
 7. **Prune false alarms** — sort flagged sequences by their highest error and scan them strongest-first together with the largest below-threshold (normal) error: candidates whose peaks are less than 13% apart queue the stronger for removal, and a large drop (13% or more) between consecutive candidates RESETS the queue (Telemanom's reset — a big drop marks distinct anomalies rather than one cluster fading into noise). A sequence that barely rises above the normal level is pruned; distinct strong peaks all survive.
-8. **Evaluate on every channel** — event-level precision and recall (an anomaly counts as found if any flagged sequence overlaps it), reported for SMAP and MSL separately and for point vs contextual anomalies.
+8. **Evaluate on every channel** — event-level precision and recall (an anomaly counts as found if any flagged sequence overlaps it), reported for SMAP and MSL separately and for point vs contextual anomalies, with a point-wise per-step view and a three-seed robustness table published next to the headline numbers.
 9. **Visualize it** — telemetry, prediction, smoothed error and the threshold line, with the true anomaly shaded.
 
 Every run is reproducible: random seeds are fixed and each channel's metrics land in [`results/metrics.csv`](results/metrics.csv).
@@ -132,7 +157,7 @@ Real telemetry from NASA's SMAP satellite and the MSL Curiosity rover, released 
 
 ## Limitations
 
-- The committed LSTM results cover a **partial sweep** (17 of 81 channels under `results/runs/`; the z-score baseline covers all 81 and is recomputed for the deployment bundle with the app's own math). `results/summary.json` and `results/metrics.csv` predate that partial sweep and need regeneration — `python3 -m src.run_all` rewrites both.
+- Every headline number comes from the **full 81-channel sweep** (`results/summary.json`, `results/metrics.csv`): the z-score baseline and one LSTM per channel, with the LSTM re-trained under seeds 42, 7 and 2026 for the seed-robustness table (pooled recall 20.6% ± 1.1 — training is stable, the gap to the paper is the method, not the RNG). Trained weights and per-run artifacts are gitignored; `python3 -m src.run_all --seeds 42,7,2026` regenerates both.
 - Training is capped at 600 stride-sampled windows per channel (`MAX_TRAIN_WINDOWS` in `src/config.py`) so a full sweep stays fast; the validation split is a chronological tail of the raw series taken BEFORE windowing, so no validation target ever appears inside a training window.
 - Scaled values are clipped at ±100 training standard deviations (`apply_scaling` in `src/data.py`); near-constant training columns would otherwise blow the error scale into the thousands (D-5's dynamic threshold reached ~9.5e3 before the guard).
 - The pruning step implements the paper's 13% rule as a strongest-first scan with the largest below-threshold error as the final candidate: candidates less than 13% apart queue the stronger for removal, a large drop between consecutive candidates resets the queue (Telemanom's reset), so a cluster that fades gradually into the normal level is pruned while distinct strong peaks survive.
