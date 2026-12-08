@@ -9,6 +9,9 @@ Usage (run from the repository root):
     python3 -m src.run_channel --channel P-1 --run-id <id> \
         --data-dir ./data --models-dir ./models --artifacts-dir ./data/runs
 
+Pass --retrain to force a fresh training run even when a cached
+checkpoint exists (mirrors src.run_all --retrain).
+
 Progress goes to stdout as "PROGRESS <0-100>" lines. On success a
 <artifacts-dir>/<run-id>.result.json sidecar is written with the metrics.
 """
@@ -100,7 +103,7 @@ def resolve_max_epochs(epochs=None, quick=False) -> int:
 
 
 def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
-        epochs=None, quick=False, model="lstm"):
+        epochs=None, quick=False, model="lstm", retrain=False):
     labels = load_labels(data_dir)
     row = labels[labels["chan_id"] == chan_id].iloc[0]
     spacecraft = row["spacecraft"]
@@ -141,7 +144,7 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         signature = train_signature(window=WINDOW, max_epochs=max_epochs,
                                     patience=EARLY_STOP_PATIENCE, seed=SEED)
         ckpt_file = checkpoint_path(models_dir_, chan_id, signature)
-        if ckpt_file.exists():
+        if ckpt_file.exists() and not retrain:
             progress(10, "loading cached model")
             net, info = load_model(ckpt_file)
         else:
@@ -159,41 +162,64 @@ def run(chan_id, run_id, data_dir, models_dir_, artifacts_dir,
         window = int(info.get("window", WINDOW))
         progress(70, "scoring test telemetry")
         scaled_test = apply_scaling(test, mean, std)
-        X, _ = make_windows(scaled_test, window)
+
+        # Scoring context: the first `window` test steps have no full-width
+        # window of test history and were never scored (anomalies there
+        # always counted as misses). Prepend the last `window` TRAINING
+        # steps so every test step gets a full window, run detection over
+        # the concatenated series, then drop events inside the prepended
+        # context region and map the survivors back onto true test-step
+        # indices before scoring (labels only cover the test region -- see
+        # detection.map_events_to_test).
+        context = apply_scaling(train[-window:], mean, std)
+        series_cat = np.concatenate([context, scaled_test])
+        X, _ = make_windows(series_cat, window)
         prediction = model_predict(net, X)
         # errors are computed in the SCALED space the model was trained on;
         # this used to mix scaled predictions with the raw signal, so the
         # dashboard scored the same model differently from the sweep
-        errors = np.abs(prediction - scaled_test[window:, 0])
+        # error k belongs to concatenated-series step k + window; with a
+        # full window of context the first error lands on test step 0
+        errors = np.abs(prediction - series_cat[window:, 0])
         smoothed = detection.smooth_errors(errors)
-        threshold = detection.dynamic_threshold(smoothed)
-        unpruned = detection.to_sequences(smoothed > threshold, offset=window)
-        peaks = detection.sequence_peaks(unpruned, smoothed, window)
-        normal = smoothed[smoothed <= threshold]
+        thresholds = detection.dynamic_thresholds(smoothed)
+        # scalar reported to the dashboard: the per-step thresholds are all
+        # equal in the default global mode; with THRESHOLD_BATCH > 0 the max
+        # (most conservative cut) stands in for the batch-varying line
+        threshold = float(thresholds.max())
+        flags = smoothed > thresholds
+        unpruned_cat = detection.to_sequences(flags, offset=window)
+        peaks = detection.sequence_peaks(unpruned_cat, smoothed, window)
+        normal = smoothed[~flags]
         normal_peak = float(normal.max()) if normal.size else None
-        pred_seqs = detection.prune_sequences(unpruned, peaks, normal_peak=normal_peak)
+        pred_seqs_cat = detection.prune_sequences(unpruned_cat, peaks,
+                                                  normal_peak=normal_peak)
+        unpruned = detection.map_events_to_test(unpruned_cat, len(context))
+        pred_seqs = detection.map_events_to_test(pred_seqs_cat, len(context))
         progress(90, "writing artifacts")
 
         metrics = build_metrics(pred_seqs, true_seqs, classes)
+        offset = window - len(context)
         # raw-scale predictions so dashboard charts overlay the raw telemetry
         preds_raw = prediction * float(std[0]) + float(mean[0])
         run_json = {
-            "offset": window,
+            "offset": offset,
             "predictions": [round(float(v), 6) for v in preds_raw],
             "errors": [round(float(v), 6) for v in errors],
             "smoothed": [round(float(v), 6) for v in smoothed],
             "flagged": pred_seqs, "unpruned": unpruned,
-            "trainLoss": info["trainLoss"], "valLoss": info["valLoss"],
-            "epochsRun": info["epochsRun"], "bestEpoch": info.get("bestEpoch"),
+            # .get: older checkpoints may not carry these keys
+            "trainLoss": info.get("trainLoss"), "valLoss": info.get("valLoss"),
+            "epochsRun": info.get("epochsRun"), "bestEpoch": info.get("bestEpoch"),
         }
         alerts = build_alerts(pred_seqs, true_seqs, classes, signal, threshold,
-                              smoothed, window, float(mean[0]), float(std[0]))
+                              smoothed, offset, float(mean[0]), float(std[0]))
         result = {"threshold": threshold, "metrics": metrics,
                   "sequences": {"predicted": pred_seqs,
                                 "true": [list(t) for t in true_seqs]},
-                  "trainLoss": info["trainLoss"], "valLoss": info["valLoss"],
-                  "epochsRun": info["epochsRun"], "bestEpoch": info.get("bestEpoch"),
-                  "offset": window,
+                  "trainLoss": info.get("trainLoss"), "valLoss": info.get("valLoss"),
+                  "epochsRun": info.get("epochsRun"), "bestEpoch": info.get("bestEpoch"),
+                  "offset": offset,
                   "windowLength": window, "status": "done"}
         extra = {"model": "lstm", "preset": "paper",
                  "signature": signature, "maxEpochs": max_epochs}
@@ -220,6 +246,9 @@ def main():
     ap.add_argument("--artifacts-dir", default=None)
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--retrain", action="store_true",
+                    help="force a fresh training run even when a cached "
+                         "checkpoint exists (like src.run_all --retrain)")
     ap.add_argument("--model", default="lstm", choices=["lstm", "baseline"])
     args = ap.parse_args()
 
@@ -228,7 +257,8 @@ def main():
     models_dir_ = args.models_dir or str(root / "models")
     artifacts_dir = args.artifacts_dir or str(root / "data" / "runs")
     run(args.channel, args.run_id, data_dir, models_dir_, artifacts_dir,
-        epochs=args.epochs, quick=args.quick, model=args.model)
+        epochs=args.epochs, quick=args.quick, model=args.model,
+        retrain=args.retrain)
 
 
 if __name__ == "__main__":

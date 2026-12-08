@@ -24,31 +24,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import MAX_TORCH_THREADS, ensure_dirs  # noqa: E402
+from src.config import (MAX_TORCH_THREADS, ensure_dirs, eval_signature,
+                        set_seed)  # noqa: E402
 from src.data import load_labels  # noqa: E402
 
 
-def _eval_one(job: tuple[str, str, bool]) -> dict:
-    """Worker entry: evaluate one channel/model pair in its own process."""
-    chan_id, model, retrain = job
-    artifact_path = Path(__file__).resolve().parents[1] / "results" / "runs" / f"{chan_id}.{model}.json"
-    if artifact_path.exists() and not retrain:
-        # restart-safe: reuse the finished artifact instead of recomputing
-        artifact = json.loads(artifact_path.read_text())
-    else:
-        try:
-            import torch
-
-            torch.set_num_threads(MAX_TORCH_THREADS)
-        except ImportError:
-            pass
-        from src.evaluate import evaluate_channel
-
-        artifact = evaluate_channel(chan_id, model=model, retrain=retrain)
-        artifact_path.parent.mkdir(parents=True, exist_ok=True)
-        artifact_path.write_text(json.dumps(artifact))
+def _result_row(artifact: dict, model: str) -> dict:
+    """Extract the per-channel aggregate row from a run artifact."""
     return {
-        "chan_id": chan_id,
+        "chan_id": artifact["chan_id"],
         "spacecraft": artifact["spacecraft"],
         "model": model,
         "threshold": artifact["threshold"],
@@ -65,6 +49,38 @@ def _eval_one(job: tuple[str, str, bool]) -> dict:
         "contextualTp": artifact["metrics"]["perType"]["contextual"]["tp"],
         "contextualFp": artifact["metrics"]["perType"]["contextual"]["fp"],
     }
+
+
+def _eval_one(job: tuple[str, str, bool]) -> dict:
+    """Worker entry: evaluate one channel/model pair in its own process."""
+    chan_id, model, retrain = job
+    # seed the worker's RNGs at start: pool workers inherit (fork) or start
+    # fresh (spawn) with arbitrary state, and jobs run in arbitrary order,
+    # so every worker starts from the fixed seed to keep runs reproducible
+    set_seed()
+    artifact_path = Path(__file__).resolve().parents[1] / "results" / "runs" / f"{chan_id}.{model}.json"
+    signature = eval_signature()
+    if artifact_path.exists() and not retrain:
+        # restart-safe: reuse the finished artifact instead of recomputing,
+        # but ONLY when it was produced by the same config (stamped at write
+        # time). Unstamped artifacts (written before the stamp existed) and
+        # artifacts stamped by a different config are stale -> recompute.
+        cached = json.loads(artifact_path.read_text())
+        if cached.get("configSignature") == signature:
+            return _result_row(cached, model)
+    try:
+        import torch
+
+        torch.set_num_threads(MAX_TORCH_THREADS)
+    except ImportError:
+        pass
+    from src.evaluate import evaluate_channel
+
+    artifact = evaluate_channel(chan_id, model=model, retrain=retrain)
+    artifact["configSignature"] = signature
+    artifact_path.parent.mkdir(parents=True, exist_ok=True)
+    artifact_path.write_text(json.dumps(artifact))
+    return _result_row(artifact, model)
 
 
 def pooled(rows: list[dict]) -> dict:

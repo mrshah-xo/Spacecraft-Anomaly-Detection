@@ -5,30 +5,32 @@ This follows the NASA JPL paper's method (Hundman et al., 2018):
   - absolute prediction errors smoothed with an exponentially weighted
     moving average (span 30) so single noisy steps do not trigger alarms;
   - a nonparametric dynamic threshold picked WITHOUT looking at labels:
-    scan z-scores from 2.5 up to 10 and keep the cut with the best score
-    (relative mean/std change of the errors kept below the cut, penalized
-    by flagged volume and sequence count -- the paper's eq. 2);
+    scan z-scores from 2.5 up to 12 (the paper's sd_lim) and keep the cut
+    with the best score (relative mean/std change of the errors kept below
+    the cut, penalized by flagged volume and sequence count -- the paper's
+    eq. 2). By default one threshold is selected over the whole series;
+    config.THRESHOLD_BATCH switches to the paper's per-batch selection;
   - pruning of false positives: sequences are sorted by peak error
-    (strongest first) and a sequence is discarded when its peak is less
-    than 13% below the peak of the PREVIOUS sequence in that sorted order;
-    the strongest sequence is discarded when it does not exceed the largest
-    below-threshold (normal) error by 13%, so a lone weak sequence can be
-    pruned too;
+    (strongest first) and scanned together with the largest below-threshold
+    (normal) error, Telemanom-style: peaks less than 13% apart queue the
+    stronger one for removal, and a large ratio drop between consecutive
+    peaks RESETS the queue (see prune_sequences);
   - event-level scoring: an anomaly counts as found if ANY flagged
     sequence overlaps it. Scoring point by point would let long
     anomalies count far more than short ones, and the numbers would not
     be comparable with the paper.
 
-Flagged step numbers are relative to the window predictions, so they are
-shifted by the window length before being compared with
-anomaly_sequences (whose indices are test-file steps).
+Flagged step numbers can be relative to the window predictions; callers
+shift them by the window length (and, when scoring with a prepended
+training context, map them back onto true test steps via
+map_events_to_test) before comparing with anomaly_sequences.
 """
 
 import numpy as np
 import pandas as pd
 
-from .config import (PRUNE_DROP, SMOOTHING_SPAN, Z_GRID_START, Z_GRID_STOP,
-                     Z_GRID_STEP)
+from .config import (PRUNE_DROP, SMOOTHING_SPAN, THRESHOLD_BATCH,
+                     Z_GRID_START, Z_GRID_STOP, Z_GRID_STEP)
 
 SMOOTH_SPAN = SMOOTHING_SPAN
 THRESHOLD_ZGRID = np.arange(Z_GRID_START, Z_GRID_STOP, Z_GRID_STEP)
@@ -69,6 +71,35 @@ def dynamic_threshold(e: np.ndarray, zs=None) -> float:
     return best
 
 
+def dynamic_thresholds(e, zs=None, batch: int | None = None) -> np.ndarray:
+    """Per-step detection thresholds for a (smoothed) error series.
+
+    Two modes, selected by config.THRESHOLD_BATCH (or the `batch` override):
+
+      batch == 0 (default): ONE dynamic threshold is selected over the whole
+        series and broadcast to every step. This preserves the behaviour the
+        committed results were produced with, so numbers stay comparable.
+
+      batch > 0: Telemanom-style batch selection, as the paper does -- the
+        series is cut into consecutive batches of that many steps (the last
+        batch may be short) and each batch picks its own best z cut from its
+        OWN mean/std. Thresholding per batch lets the cut track slow drifts
+        in the error level instead of being dominated by the loudest region.
+
+    Returns an array the same length as `e`; callers flag with e > thresholds.
+    Pruning stays a single global 13% pass in both modes (a deviation from
+    Telemanom, which prunes per batch, but it keeps one scoring path).
+    """
+    e = np.asarray(e, dtype=float)
+    batch = THRESHOLD_BATCH if batch is None else batch
+    if batch and batch > 0 and len(e) > batch:
+        out = np.empty_like(e)
+        for start in range(0, len(e), batch):
+            out[start:start + batch] = dynamic_threshold(e[start:start + batch], zs)
+        return out
+    return np.full(len(e), dynamic_threshold(e, zs))
+
+
 def to_sequences(flags: np.ndarray, offset: int = 0) -> list:
     """Group consecutive flagged steps into [start, end] intervals and
     shift them back into original test-file step numbers via `offset`."""
@@ -79,43 +110,92 @@ def to_sequences(flags: np.ndarray, offset: int = 0) -> list:
     return [[int(s[0] + offset), int(s[-1] + offset)] for s in splits]
 
 
+def map_events_to_test(seqs: list, context_len: int) -> list:
+    """Map flagged [start, end] intervals from concatenated-series steps back
+    onto true test-step indices.
+
+    Scoring context: the first `window` test steps cannot form a full window
+    of test history, so the series handed to the detector is the last
+    `window` TRAINING steps followed by the test series. Without it the
+    first window-length test steps were never scored and anomalies there
+    always counted as misses. Detected events that fall entirely inside the
+    prepended context region (training data, not test telemetry) are DROPPED;
+    events straddling the boundary are clipped to the first test step.
+    Labels only cover the test region, so the mapping keeps scoring aligned
+    (concatenated-series step s corresponds to test step s - context_len).
+    """
+    out = []
+    for s, e in seqs:
+        t_start = max(int(s), context_len) - context_len
+        t_end = int(e) - context_len
+        if t_end < 0:
+            continue  # entirely inside the prepended training context
+        out.append([t_start, t_end])
+    return out
+
+
 def prune_sequences(seqs: list, peaks: list, drop: float = PRUNE_DROP,
                     normal_peak: float | None = None) -> list:
-    """Prune false positives (the paper's 13% rule).
+    """Prune false positives (the paper's 13% rule, with Telemanom's reset).
 
-    Sequences are sorted by peak error, strongest first. A sequence is
-    discarded when its peak is less than `drop` (13%) below the peak of
-    the PREVIOUS sequence in that sorted order (adjacent comparison,
-    whether or not the previous one survived -- the paper compares
-    neighbouring sequences, not the last kept one).
+    Sequences are sorted by peak error, strongest first.
 
-    The strongest sequence has no previous sequence, so it is compared
-    against `normal_peak`, the largest error that stayed below the
-    threshold: if it does not exceed the normal error by at least `drop`,
-    it is discarded too. Without this, a lone weak sequence could never
-    be pruned (the first sequence used to be kept unconditionally).
+    With `normal_peak` (the largest error that stayed below the threshold --
+    the production path always provides it) the scan mirrors Telemanom's
+    ``Errors.prune_anoms`` (khundman/telemanom, telemanom/errors.py): the
+    sorted peaks are walked WITH the normal level appended as a sentinel,
+    and for every consecutive pair whose relative drop is below `drop` the
+    STRONGER member is queued for removal; when a pair instead drops
+    substantially (ratio >= drop) the queue is RESET -- Telemanom undoes the
+    earlier removals at that point, because a large drop between
+    consecutive candidates marks them as distinct anomalies rather than one
+    cluster fading away. Whatever is still queued at the end is discarded.
+    The reset is what keeps peaks like 10, 9.5, 9.0 above a normal level of
+    2.0 all alive: the small drops inside the cluster queue removals, then
+    the cliff down to the normal level wipes the queue -- while a cluster
+    that fades gradually into the normal level is pruned entirely. NOTE: the
+    exact ratio and the mark-the-stronger rule follow the original
+    implementation's spirit; our scan marks by sorted position, where the
+    original matches peaks by float equality (which misfires on duplicate
+    peaks).
 
-    `normal_peak=None` keeps the old keep-first behaviour (used by tests
-    and callers that have no error series at hand).
+    `normal_peak=None` keeps the old legacy behaviour (used by tests and
+    callers that have no error series at hand): the strongest sequence is
+    kept unconditionally and each later one survives when its peak is at
+    least `drop` below the PREVIOUS sequence in that sorted order (adjacent
+    comparison, whether or not the previous one survived).
     """
     order = sorted(range(len(seqs)), key=lambda i: -peaks[i])
     if not order:
         return []
-    kept: list[int] = []
-    for pos, i in enumerate(order):
-        if pos == 0:
-            # strongest sequence: its reference is the largest NORMAL error,
-            # which sits BELOW the peak -- it survives only when it exceeds
-            # the normal error by at least `drop`
-            if normal_peak is not None and normal_peak > 0 \
-                    and (peaks[i] - normal_peak) / normal_peak < drop:
+
+    if normal_peak is None:
+        kept: list[int] = []
+        for pos, i in enumerate(order):
+            if pos == 0:
+                kept.append(i)
                 continue
-            kept.append(i)
-            continue
-        ref = peaks[order[pos - 1]]
-        if ref <= 0 or (ref - peaks[i]) / ref >= drop:
-            kept.append(i)
-    return [seqs[i] for i in sorted(kept)]
+            ref = peaks[order[pos - 1]]
+            if ref <= 0 or (ref - peaks[i]) / ref >= drop:
+                kept.append(i)
+        return [seqs[i] for i in sorted(kept)]
+
+    # Telemanom-style scan: candidate peaks strongest-first, with the normal
+    # level as the final sentinel candidate.
+    scan = [peaks[i] for i in order] + [normal_peak]
+    to_remove: set[int] = set()
+    for k in range(len(scan) - 1):
+        stronger, weaker = scan[k], scan[k + 1]
+        ratio = (stronger - weaker) / stronger if stronger > 0 else 0.0
+        if ratio < drop:
+            # not distinct from its weaker neighbour: queue the stronger
+            to_remove.add(order[k])
+        else:
+            # Telemanom reset: a large ratio drop means everything queued so
+            # far (all scored above the current, weaker candidate) is a set
+            # of distinct anomalies -- restore them.
+            to_remove.clear()
+    return [seqs[i] for i in sorted(set(order) - to_remove)]
 
 
 def sequence_peaks(seqs: list, smoothed: np.ndarray, offset: int) -> list:
@@ -147,24 +227,23 @@ def _rates(tp, fp, fn):
 def event_score_by_class(pred_seqs: list, true_seqs: list, classes: list) -> dict:
     """Score point and contextual anomalies separately (per-type view).
 
-    Per class: tp = flagged sequences overlapping at least one labeled
-    sequence of THAT class; fn = labeled sequences of that class no
+    Per class: tp = LABELED sequences of that class that any flagged
+    sequence overlaps -- the same direction as `event_score`. (The old code
+    counted flagged sequences instead, so 3 flagged stretches overlapping
+    one long labeled anomaly scored tp=3 against a total of 1 and run_all
+    reported 300% recall.) fn = labeled sequences of that class that no
     flagged sequence overlaps; fp = flagged sequences that overlap NO
-    labeled sequence of ANY class. A detection that correctly flags a
-    point anomaly is therefore never counted against the contextual
-    class (it used to be, which understated per-class precision).
+    labeled sequence of ANY class, attributed to every class. tp <= total
+    by construction, so per-class precision and recall are bounded [0, 1].
     """
-    unmatched = [p for p in pred_seqs if not any(_overlaps(p, t) for t in true_seqs)]
+    found = [any(_overlaps(p, t) for p in pred_seqs) for t in true_seqs]
+    fp = int(sum(1 for p in pred_seqs if not any(_overlaps(p, t) for t in true_seqs)))
     out = {}
     for kind in ("point", "contextual"):
-        seqs = [t for t, c in zip(true_seqs, classes) if c == kind]
-        if seqs:
-            tp = int(sum(any(_overlaps(p, t) for t in seqs) for p in pred_seqs))
-            fn = int(sum(not any(_overlaps(p, t) for p in pred_seqs) for t in seqs))
-            fp = len(unmatched)
-        else:
-            tp, fp, fn, _ = 0, 0, 0, len(seqs)
-        out[kind] = {"tp": tp, "fp": fp, "fn": fn, "total": len(seqs), **_rates(tp, fp, fn)}
+        tp = int(sum(f for f, c in zip(found, classes) if c == kind))
+        total = int(sum(1 for c in classes if c == kind))
+        out[kind] = {"tp": tp, "fp": fp, "fn": total - tp, "total": total,
+                     **_rates(tp, fp, total - tp)}
     return out
 
 

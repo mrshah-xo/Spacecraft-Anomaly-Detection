@@ -2,17 +2,20 @@
 
 One small LSTM per channel, trained on nominal training data to predict
 the next telemetry value, with the last part of the training file held
-out for validation and early stopping. Random seeds are fixed so every
-run is reproducible.
+out for validation and early stopping. The train/validation split is
+chronological on the RAW series (before windowing), so no window
+straddles the split and validation targets never appear inside training
+windows. Random seeds are fixed so every run is reproducible.
 
-All training settings live in config.py (single source of truth). A
-checkpoint is keyed by (channel, config signature), so changing the
-window, epochs, patience or seed invalidates stale caches instead of
-silently reusing a model trained with different settings.
+All training settings live in config.py (single source of truth): the
+window, epochs, patience, seed, learning rate, batch size, LSTM size and
+dropout, the training-window cap and the validation fraction. A
+checkpoint is keyed by (channel, config signature), so editing any of
+them invalidates stale caches instead of silently reusing a model
+trained with different settings.
 """
 
 import hashlib
-import random
 from pathlib import Path
 
 import numpy as np
@@ -20,34 +23,39 @@ import torch
 from torch import nn
 
 from .config import (BATCH_SIZE, EARLY_STOP_PATIENCE, LEARNING_RATE,
-                     MAX_EPOCHS, SEED, VAL_FRACTION)
-from .data import WINDOW, apply_scaling, fit_scaling, load_train, make_windows
+                     LSTM_DROPOUT, LSTM_UNITS, MAX_EPOCHS, MAX_TRAIN_WINDOWS,
+                     SEED, VAL_FRACTION, set_seed)
+from .data import (WINDOW, apply_scaling, fit_scaling, load_train,
+                   make_windows, split_train_val)
 from .model import ChannelLSTM
 
-# training windows overlap heavily; stride-sampling to this many keeps the
-# shape diversity while keeping a full 82-channel sweep inside an hour
-MAX_TRAIN_WINDOWS = 600
 
-
-def train_signature(window: int, max_epochs: int, patience: int, seed: int) -> str:
+def train_signature(window: int, max_epochs: int, patience: int, seed: int,
+                    learning_rate: float = LEARNING_RATE,
+                    batch_size: int = BATCH_SIZE,
+                    lstm_units: int = LSTM_UNITS,
+                    lstm_dropout: float = LSTM_DROPOUT,
+                    max_train_windows: int = MAX_TRAIN_WINDOWS,
+                    val_fraction: float = VAL_FRACTION) -> str:
     """Short fingerprint of a training config.
 
     Checkpoints are named <channel>.<signature>.pt: choosing the 'paper'
-    preset after a 'turbo' run can never reuse the turbo-trained model,
-    and editing the config invalidates old caches automatically.
+    preset after a 'turbo' run can never reuse the turbo-trained model, and
+    editing ANY training setting in config.py (learning rate, batch size,
+    LSTM size, dropout, the window cap, the validation fraction -- not just
+    window/epochs/patience/seed) invalidates old caches automatically.
     """
-    raw = f"v1|window={window}|epochs={max_epochs}|patience={patience}|seed={seed}"
+    raw = (
+        "v2"
+        f"|window={window}|epochs={max_epochs}|patience={patience}|seed={seed}"
+        f"|lr={learning_rate}|batch={batch_size}|units={lstm_units}"
+        f"|dropout={lstm_dropout}|cap={max_train_windows}|val={val_fraction}"
+    )
     return hashlib.sha1(raw.encode()).hexdigest()[:8]
 
 
 def checkpoint_path(models_root, chan_id: str, signature: str) -> Path:
     return models_dir(models_root) / f"{chan_id}.{signature}.pt"
-
-
-def set_seed(seed: int = SEED):
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
 
 
 def _as_tensor(a: np.ndarray) -> torch.Tensor:
@@ -62,17 +70,20 @@ def train_channel(chan_id: str, data_root=None, window: int = WINDOW,
     set_seed()
     train = load_train(chan_id, data_root)
     mean, std = fit_scaling(train)
-    X, y = make_windows(apply_scaling(train, mean, std), window)
 
-    # stride-sample the overlapping windows (keeps the last one)
+    # Leakage-free validation: split the RAW series chronologically FIRST,
+    # then window each side independently (data.split_train_val). The old
+    # window-then-split order put validation targets inside training inputs
+    # (overlapping windows share window-1 steps), so early stopping was
+    # optimistic.
+    train_part, val_part = split_train_val(train, VAL_FRACTION, window)
+    X, y = make_windows(apply_scaling(train_part, mean, std), window)
+    X_va, y_va = make_windows(apply_scaling(val_part, mean, std), window)
+
+    # stride-sample the overlapping TRAINING windows (keeps the last one)
     if len(y) > MAX_TRAIN_WINDOWS:
         keep = np.linspace(0, len(y) - 1, MAX_TRAIN_WINDOWS).astype(int)
         X, y = X[keep], y[keep]
-
-    # last part of the training file for validation, chronological split
-    n_val = max(1, int(len(y) * VAL_FRACTION))
-    X_tr, y_tr = X[:-n_val], y[:-n_val]
-    X_va, y_va = X[-n_val:], y[-n_val:]
 
     model = ChannelLSTM(train.shape[1]).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
@@ -80,7 +91,7 @@ def train_channel(chan_id: str, data_root=None, window: int = WINDOW,
 
     # windows materialized once; batches are plain tensor indexing, which is
     # several times faster than converting every window per epoch on CPU
-    X_tr_t, y_tr_t = _as_tensor(X_tr), _as_tensor(y_tr)
+    X_tr_t, y_tr_t = _as_tensor(X), _as_tensor(y)
     X_va_t, y_va_t = _as_tensor(X_va), _as_tensor(y_va)
     n_train = len(y_tr_t)
 
@@ -127,6 +138,8 @@ def train_channel(chan_id: str, data_root=None, window: int = WINDOW,
         "bestEpoch": int(best_epoch),
         "window": int(window),
         "nFeatures": int(train.shape[1]),
+        "nTrainWindows": int(len(y)),
+        "nValWindows": int(len(y_va)),
         "seed": SEED,
         "signature": train_signature(window, max_epochs, patience, SEED),
     }
@@ -149,7 +162,7 @@ def load_model(path, device: str = "cpu"):
 
     weights_only=True: save_model only ever writes tensors and plain
     numbers/strings, so a tampered model file cannot execute code on load.
-    Old checkpoints (without bestEpoch/signature) still load.
+    Old checkpoints (without bestEpoch/signature/nTrainWindows) still load.
     """
     ckpt = torch.load(path, map_location=device, weights_only=True)
     model = ChannelLSTM(int(ckpt["nFeatures"]))
@@ -157,5 +170,6 @@ def load_model(path, device: str = "cpu"):
     model.to(device).eval()
     info = {k: ckpt[k] for k in
             ("trainLoss", "valLoss", "epochsRun", "bestEpoch", "window",
-             "nFeatures", "seed", "signature") if k in ckpt}
+             "nFeatures", "nTrainWindows", "nValWindows", "seed",
+             "signature") if k in ckpt}
     return model, info

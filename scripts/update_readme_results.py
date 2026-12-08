@@ -14,6 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = re.compile(r"<!-- RESULTS_TABLE -->.*?<!-- /RESULTS_TABLE -->", re.DOTALL)
+# the SMAP/MSL labeled_anomalies.csv has 82 rows with P-2 shipped twice, so a
+# complete sweep covers exactly 81 unique channels
+EXPECTED_CHANNELS = 81
 
 
 def fmt(m: dict) -> str:
@@ -28,6 +31,19 @@ def main() -> int:
     n_anoms = o["baseline"]["tp"] + o["baseline"]["fn"]
     n_chans = summary["channels"]
     failed = summary.get("failedChannels", 0)
+
+    # never publish a partial or partly-failed sweep as if it were final
+    if failed:
+        print(f"ERROR: results/summary.json reports {failed} failed channel(s); "
+              "refusing to update README.md. Re-run `python3 -m src.run_all` "
+              "until every channel succeeds, then retry.", file=sys.stderr)
+        return 1
+    if n_chans != EXPECTED_CHANNELS:
+        print(f"ERROR: results/summary.json covers {n_chans} channel(s), "
+              f"expected {EXPECTED_CHANNELS}; refusing to update README.md "
+              "with a partial sweep. Run the full sweep with "
+              "`python3 -m src.run_all` first.", file=sys.stderr)
+        return 1
 
     def sc_row(name: str, key: str, m: str) -> str:
         # a partial sweep (e.g. the smoke test) may not cover both spacecraft

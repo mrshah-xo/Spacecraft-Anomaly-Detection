@@ -8,9 +8,11 @@ score formula. Everything here imports numpy/pandas only -- no torch.
 import numpy as np
 import pytest
 
-from src.detection import (build_metrics, dynamic_threshold, event_score,
-                           event_score_by_class, prune_sequences,
-                           smooth_errors, threshold_score, to_sequences)
+from src.detection import (build_metrics, dynamic_threshold,
+                           dynamic_thresholds, event_score,
+                           event_score_by_class, map_events_to_test,
+                           prune_sequences, smooth_errors, threshold_score,
+                           to_sequences)
 
 
 # --------------------------------------------------------------------------
@@ -48,6 +50,42 @@ def test_build_metrics_conserves_anomaly_count():
     m = build_metrics([[0, 5]], [[0, 5], [50, 60], [100, 110]],
                       ["point", "contextual", "point"])
     assert m["tp"] + m["fn"] == m["totalAnomalies"] == 3
+
+
+# --------------------------------------------------------------------------
+# Bug 1 (second review): per-class tp counted FLAGGED sequences overlapping a
+# labeled sequence of that class, while the overall event_score counts
+# LABELED anomalies that were found. Three flagged stretches over one long
+# labeled anomaly scored per-class tp=3 against total=1 -> recall 3.0 (300%)
+# --------------------------------------------------------------------------
+
+def test_per_class_recall_cannot_exceed_one():
+    # regression: the old code returned perType point recall = 3.0 here
+    pred = [[0, 10], [2, 8], [4, 6]]
+    true = [[0, 10]]
+    classes = ["point"]
+    m = build_metrics(pred, true, classes)
+    assert m["perType"]["point"]["tp"] == 1
+    assert m["perType"]["point"]["total"] == 1
+    assert m["perType"]["point"]["recall"] == 1.0
+    assert 0.0 <= m["perType"]["point"]["precision"] <= 1.0
+    # the overall event score was already correct: one labeled anomaly found
+    assert m["tp"] == 1 and m["totalAnomalies"] == 1
+
+
+def test_per_class_metrics_are_bounded_for_both_classes():
+    pred = [[0, 10], [1, 9], [2, 8], [200, 210]]
+    true = [[0, 10], [50, 70]]
+    classes = ["contextual", "point"]
+    m = build_metrics(pred, true, classes)
+    for kind in ("point", "contextual"):
+        view = m["perType"][kind]
+        assert 0.0 <= view["precision"] <= 1.0
+        assert 0.0 <= view["recall"] <= 1.0
+        assert view["tp"] <= view["total"]
+    # one labeled contextual anomaly found, the labeled point missed
+    assert m["perType"]["contextual"]["tp"] == 1
+    assert m["perType"]["point"]["fn"] == 1
 
 
 # --------------------------------------------------------------------------
@@ -90,6 +128,101 @@ def test_prune_empty_and_unsorted_input():
     seqs = [[20, 21], [0, 1]]
     peaks = [0.5, 1.0]
     assert prune_sequences(seqs, peaks) == [[20, 21], [0, 1]]
+
+
+# --------------------------------------------------------------------------
+# Bug 2 (second review): Telemanom resets earlier removals when the sorted
+# peaks drop substantially later in the list (khundman/telemanom
+# Errors.prune_anoms: the removal queue is cleared on a large ratio drop)
+# --------------------------------------------------------------------------
+
+def test_prune_reset_restores_earlier_removals():
+    # peaks 10, 9.5, 9.0 over a normal level of 2.0: the small drops inside
+    # the cluster queue the stronger sequences for removal, then the cliff
+    # down to the normal level (78% >= 13%) RESETS the queue, so all three
+    # survive as distinct anomalies (the old adjacent rule kept only 10.0)
+    seqs = [[0, 1], [10, 11], [20, 21]]
+    peaks = [10.0, 9.5, 9.0]
+    assert prune_sequences(seqs, peaks, normal_peak=2.0) == seqs
+
+
+def test_prune_cluster_fading_into_noise_is_pruned():
+    # without a cliff before the noise floor the queue survives to the end:
+    # the 9.0 -> 2.15 drop resets earlier removals, but 2.15 is only 7%
+    # above the normal level 2.0, so it stays queued and is dropped
+    seqs = [[0, 1], [10, 11], [20, 21], [30, 31]]
+    peaks = [10.0, 9.5, 9.0, 2.15]
+    assert prune_sequences(seqs, peaks, normal_peak=2.0) == \
+        [[0, 1], [10, 11], [20, 21]]
+
+
+def test_prune_lone_sequence_close_to_normal_is_dropped():
+    # telemanom's sentinel pair: a lone sequence within 13% of the largest
+    # below-threshold error is not distinct from noise
+    assert prune_sequences([[5, 9]], [0.35], normal_peak=0.32) == []
+    assert prune_sequences([[5, 9]], [3.0], normal_peak=0.5) == [[5, 9]]
+
+
+# --------------------------------------------------------------------------
+# Threshold batching (config.THRESHOLD_BATCH): 0 = one cut over the whole
+# series (committed-results behaviour), > 0 = telemanom-style per-batch cut
+# --------------------------------------------------------------------------
+
+def test_dynamic_thresholds_global_default_matches_scalar():
+    rng = np.random.default_rng(11)
+    e = np.abs(rng.normal(0, 1, 800))
+    e[300:330] += 10
+    t = dynamic_threshold(e)
+    arr = dynamic_thresholds(e)
+    assert arr.shape == e.shape
+    assert np.all(arr == t)
+    # an explicit batch larger than the series degrades to the global cut
+    assert np.all(dynamic_thresholds(e, batch=10_000) == t)
+
+
+def test_dynamic_thresholds_batch_tracks_local_error_level():
+    # two regimes: quiet noise (sigma 1) then loud noise (sigma 8). One
+    # global cut sits far above almost all quiet-region errors; per-batch
+    # selection picks a low cut for the quiet batches and a high one for
+    # the loud batches
+    rng = np.random.default_rng(5)
+    quiet = np.abs(rng.normal(0, 1, 500))
+    loud = np.abs(rng.normal(0, 8, 500))
+    e = np.concatenate([quiet, loud])
+    arr = dynamic_thresholds(e, batch=250)
+    assert arr.shape == e.shape
+    # one threshold per batch: constant within a batch, low for quiet,
+    # high for loud
+    assert arr[0] == arr[249] and arr[250] == arr[499]
+    assert arr[0] < arr[250]
+    # and the batched cut flags quiet-region errors the global cut misses
+    global_flags = e > dynamic_threshold(e)
+    batch_flags = e > arr
+    assert batch_flags[:250].sum() > global_flags[:250].sum()
+
+
+def test_dynamic_thresholds_batch_handles_degenerate_chunks():
+    # constant chunks have zero std; the fallback cut must not crash and
+    # must not flag anything
+    e = np.ones(10)
+    arr = dynamic_thresholds(e, batch=4)
+    assert arr.shape == e.shape
+    assert not np.any(e > arr)
+
+
+# --------------------------------------------------------------------------
+# scoring context: events detected over the concatenated (context + test)
+# series are dropped inside the prepended context and mapped onto test steps
+# --------------------------------------------------------------------------
+
+def test_map_events_to_test_drops_context_and_shifts():
+    # window = context length = 250: detected events are in concatenated-
+    # series steps; the context region is steps [0, 250)
+    cat = [[0, 10], [240, 300], [400, 410]]  # inside, straddling, pure test
+    assert map_events_to_test(cat, context_len=250) == [[0, 50], [150, 160]]
+    # no context at all: identity
+    assert map_events_to_test([[5, 9]], context_len=0) == [[5, 9]]
+    assert map_events_to_test([], 250) == []
 
 
 # --------------------------------------------------------------------------

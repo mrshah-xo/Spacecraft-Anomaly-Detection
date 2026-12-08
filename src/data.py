@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import WINDOW_LENGTH
+from .config import VAL_FRACTION, WINDOW_LENGTH
 
 WINDOW = WINDOW_LENGTH  # single source of truth lives in config.py
 
@@ -124,3 +124,29 @@ def make_windows(x: np.ndarray, window: int = WINDOW):
     X = np.lib.stride_tricks.as_strided(x, shape=shape, strides=strides)
     y = x[window:, 0]
     return X, y
+
+
+def split_train_val(x: np.ndarray, val_fraction: float = VAL_FRACTION,
+                    window: int = WINDOW):
+    """Chronological train/validation split of the RAW series, done BEFORE
+    windowing.
+
+    Each side is windowed independently afterwards (src/train.py), so no
+    window straddles the split and no validation target ever appears inside
+    a training window. The old window-then-split order leaked: consecutive
+    windows share window-1 steps, so a validation target was also an input
+    of several training windows and early stopping was optimistic.
+
+    The validation side is stretched to at least window+1 steps so it can
+    always form at least one full window (VAL_FRACTION of a short channel
+    would otherwise be too small to window). Raises ValueError when the
+    channel is too short for BOTH sides to form a window.
+    """
+    n_val = max(window + 1, int(len(x) * val_fraction))
+    n_train = len(x) - n_val
+    if n_train < window + 1:
+        raise ValueError(
+            f"channel too short ({len(x)} steps) for a leakage-free "
+            f"train/val split with window {window}: both sides need at "
+            f"least window+1 = {window + 1} steps")
+    return x[:n_train], x[n_train:]

@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from src.data import (anomaly_classes, anomaly_sequences, apply_scaling,
-                      fit_scaling, load_labels, make_windows)
+                      fit_scaling, load_labels, make_windows, split_train_val)
 
 
 def _write_labels(tmp_path, rows):
@@ -117,3 +117,43 @@ def test_anomaly_classes_padding():
         ["contextual", "point", "contextual", "point"]
     empty = {"class": "[]"}
     assert anomaly_classes(empty, n_sequences=2) == ["contextual", "contextual"]
+
+
+# --------------------------------------------------------------------------
+# validation leakage: the raw series is split chronologically BEFORE
+# windowing, so no window straddles the split and no validation target is
+# ever a training input (the old window-then-split shared 249/250 steps)
+# --------------------------------------------------------------------------
+
+def test_split_train_val_windows_do_not_straddle():
+    x = np.arange(1000.0).reshape(-1, 1)
+    train_part, val_part = split_train_val(x, val_fraction=0.1, window=250)
+    # 10% of 1000 = 100 steps is too small to window, so the val side is
+    # stretched to window+1
+    assert len(val_part) == 251
+    assert len(train_part) == 749
+    X_tr, y_tr = make_windows(train_part, 250)
+    X_va, y_va = make_windows(val_part, 250)
+    # every training input AND target stays inside the train part (the last
+    # window's inputs end one step before its target, train_part[-2])
+    assert float(y_tr[-1]) == float(train_part[-1, 0])
+    assert float(X_tr[-1, -1, 0]) == float(train_part[-2, 0])
+    # every validation input starts after the train part ends
+    assert float(X_va[0, 0, 0]) == float(val_part[0, 0])
+    assert float(y_va[0]) == float(val_part[250, 0])
+    # the sides are disjoint, contiguous slices of the original series
+    assert float(train_part[-1, 0]) < float(val_part[0, 0])
+
+
+def test_split_train_val_uses_fraction_when_channel_is_long():
+    x = np.arange(10000.0).reshape(-1, 1)
+    train_part, val_part = split_train_val(x, val_fraction=0.1, window=250)
+    assert len(val_part) == 1000  # exactly 10%: >= window+1, no stretching
+    assert len(train_part) == 9000
+
+
+def test_split_train_val_rejects_too_short_channels():
+    # 400 steps cannot give BOTH sides window+1 = 251 steps
+    with pytest.raises(ValueError):
+        split_train_val(np.arange(400.0).reshape(-1, 1), val_fraction=0.1,
+                        window=250)

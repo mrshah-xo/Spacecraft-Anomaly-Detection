@@ -6,9 +6,11 @@ the dashboard CLI (src.run_channel) build on:
   - baseline: flag steps more than 3 std devs from the training mean on the
     raw signal, score at the event level
   - lstm: train (or load a cached) per-channel model, predict the next
-    telemetry value over every test window, smooth the absolute error with
-    an EWMA, pick the dynamic threshold from the errors themselves (labels
-    are never touched), prune weak sequences with the 13% rule and score
+    telemetry value over every test window -- prepending the last training
+    steps as scoring context so the first test steps are scored too --
+    smooth the absolute error with an EWMA, pick the dynamic threshold from
+    the errors themselves (labels are never touched), prune weak sequences
+    with the 13% rule and score
 
 Every artifact records the exact config, the training info and the error
 series so figures can be regenerated afterwards.
@@ -73,7 +75,18 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
 
     window = int(info.get("window", WINDOW))
     scaled_test = apply_scaling(test, mean, std)
-    X, _ = make_windows(scaled_test, window)
+
+    # Scoring context: the first `window` test steps have no full-width
+    # window of test history. Without help they were never scored, so any
+    # anomaly there counted as a miss. Prepend the last `window` TRAINING
+    # steps (scaled with the same training statistics) so every test step
+    # gets a full window, run detection over the concatenated series, then
+    # drop detected events that fall inside the prepended context region and
+    # map the survivors back onto true test-step indices before scoring
+    # (labels only cover the test region -- see detection.map_events_to_test).
+    context = apply_scaling(train[-window:], mean, std)
+    series_cat = np.concatenate([context, scaled_test])
+    X, _ = make_windows(series_cat, window)
 
     # stream the windows through the model so long test files stay memory-safe
     n_windows = len(X)
@@ -83,21 +96,30 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
         preds_scaled[i:i + chunk] = model_predict(
             model_obj, np.ascontiguousarray(X[i:i + chunk]))
 
-    errors = np.abs(preds_scaled - scaled_test[window:, 0])
+    # error k belongs to concatenated-series step k + window; with a full
+    # window of context the first error lands exactly on test step 0
+    errors = np.abs(preds_scaled - series_cat[window:, 0])
     smoothed = detection.smooth_errors(errors)
-    threshold = detection.dynamic_threshold(smoothed)
-    unpruned = detection.to_sequences(smoothed > threshold, offset=window)
-    peaks = detection.sequence_peaks(unpruned, smoothed, window)
+    thresholds = detection.dynamic_thresholds(smoothed)
+    flags = smoothed > thresholds
+    unpruned_cat = detection.to_sequences(flags, offset=window)
+    peaks = detection.sequence_peaks(unpruned_cat, smoothed, window)
     # the largest error that stayed below the threshold bounds the strongest
     # sequence in the prune rule (so a lone weak sequence can be pruned too)
-    normal = smoothed[smoothed <= threshold]
+    normal = smoothed[~flags]
     normal_peak = float(normal.max()) if normal.size else None
-    pred_seqs = detection.prune_sequences(unpruned, peaks, normal_peak=normal_peak)
+    pred_seqs_cat = detection.prune_sequences(unpruned_cat, peaks,
+                                              normal_peak=normal_peak)
+
+    # concatenated-series steps -> true test steps; events inside the
+    # prepended training context are dropped here
+    pred_seqs = detection.map_events_to_test(pred_seqs_cat, len(context))
+    unpruned = detection.map_events_to_test(unpruned_cat, len(context))
 
     preds_raw = preds_scaled * float(std[0]) + float(mean[0])
     return {
         "chan_id": chan_id, "spacecraft": spacecraft, "model": "lstm",
-        "threshold": float(threshold),
+        "threshold": float(thresholds.max()),
         "metrics": build_metrics(pred_seqs, true_seqs, classes),
         "train": {"epochsRun": info.get("epochsRun"), "valLoss": info.get("valLoss"),
                   "trainLoss": info.get("trainLoss"), "seed": info.get("seed"),
@@ -106,7 +128,10 @@ def evaluate_channel(chan_id: str, model: str = "lstm", data_root=None,
                   "signature": info.get("signature")},
         "sequences": {"true": true_seqs, "pred": pred_seqs, "unpruned": unpruned},
         "series": {
-            "offset": window,
+            # offset of the first error/prediction within the TEST series:
+            # error k sits at test step k + window - len(context) (0 with a
+            # full window of context)
+            "offset": window - len(context),
             "smoothed": smoothed.tolist(),
             "predictions": preds_raw.tolist(),
             "flagged": pred_seqs,

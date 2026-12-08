@@ -1,0 +1,31 @@
+# Packaging metadata for the src/ pipeline. Purely additive: the pipeline
+# keeps running via `python3 -m src.*` from the repository root (the web
+# dashboard spawns `python3 -m src.run_channel` with cwd = repo root), and
+# tests run from the repo root with src/ on sys.path -- nothing here changes
+# that contract. Runtime dependencies mirror requirements.txt; dev extras
+# mirror requirements-dev.txt.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astro-anomaly-detection"
+version = "0.1.0"
+description = "LSTM anomaly detection with dynamic thresholding on NASA SMAP/MSL telemetry (Hundman et al., 2018)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "matplotlib>=3.8",
+    "torch>=2.2",
+    "kagglehub>=0.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+# explicit: flat-layout auto-discovery would choke on the multi-project
+# repo layout (src/, scripts/, tests/, web/, notebooks/)
+packages = ["src"]
