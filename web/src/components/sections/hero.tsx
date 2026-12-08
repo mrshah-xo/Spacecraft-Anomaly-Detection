@@ -14,12 +14,13 @@ import { Button } from "@/components/ui/button";
  * light-to-dark dusk in dark mode).
  *
  * Content is centered and staggered on entry. The frosted glass pill
- * carries three real numbers from the committed 81-channel snapshot
- * bundle (channels, runs, pooled event recall) — real data, not
- * decoration; tooltips carry the exact pooled counts. The starfield uses
- * a module-level seeded PRNG so server and client render the identical
- * star list (no hydration mismatch) and is masked to the dark upper half.
- * Every decorative layer is aria-hidden and pointer-inert.
+ * carries three real numbers from the committed full-sweep results
+ * (results/summary.json: 81 channels, 162 runs, pooled event recall) —
+ * real data, not decoration; tooltips carry the exact pooled counts. The
+ * starfield uses a module-level seeded PRNG so server and client render
+ * the identical star list (no hydration mismatch) and is masked to the
+ * dark upper half. Every decorative layer is aria-hidden and
+ * pointer-inert.
  */
 
 /* Deterministic starfield: a module-level seeded PRNG so the server and
@@ -53,8 +54,9 @@ const SCENE_GRADIENT = [
   "linear-gradient(180deg, #050a18 0%, #0a1633 16%, #0f2a61 34%, #1c4cc9 48%, #2e67e5 60%, #5588ee 70%, #8fb8f5 78%, #c8dffc 86%, #edf4fe 93%, #f7faff 100%)",
 ].join(", ");
 
-/* Real numbers, pooled from the committed snapshot bundle
-   (src/data/bundle — 81 baseline runs + 17 LSTM runs). */
+/* Real numbers, pooled from the committed full-sweep results
+   (results/summary.json — 81 baseline runs + 81 headline-seed LSTM runs;
+   the sweep also re-trains the LSTM under seeds 7 and 2026). */
 const STATS = [
   {
     label: "Channels",
@@ -63,13 +65,14 @@ const STATS = [
   },
   {
     label: "Runs",
-    value: "98",
-    title: "81 baseline z-score runs + 17 LSTM runs",
+    value: "162",
+    title:
+      "81 baseline z-score runs + 81 LSTM runs (headline seed; 2 extra seeds in results/)",
   },
   {
     label: "Recall",
-    value: "36.2%",
-    title: "Pooled baseline event recall: 38 true positives, 67 missed events",
+    value: "30.5%",
+    title: "Pooled baseline event recall: 32 true positives, 73 missed events",
   },
 ] as const;
 
@@ -151,7 +154,7 @@ export function Hero() {
           <span className="rounded-full bg-[#0b1e4b] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-100">
             New
           </span>
-          Baseline sweep complete &mdash; all 81 channels
+          Full sweep complete &mdash; 81 channels &times; 3 seeds
         </motion.a>
 
         <motion.h1
