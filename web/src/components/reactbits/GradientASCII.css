@@ -1,0 +1,18 @@
+/* GradientASCII (React Bits) — container and canvas sizing. The canvas is
+   absolutely positioned so the host section can stack base gradients,
+   scrims and welds around it without layout shifts. */
+
+.gradient-ascii-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.gradient-ascii-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

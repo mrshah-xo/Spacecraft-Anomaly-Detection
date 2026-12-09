@@ -3,23 +3,29 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import GradientASCII from "@/components/reactbits/GradientASCII";
 
 /**
- * ASTRO hero — "orbital dawn". A full-bleed vertical gradient sampled from
- * the brand reference: deep-space navy at the top, a royal-blue midband,
- * then a soft atmospheric fade to near-white at the bottom edge. Two
- * theme-adaptive blend strips weld the scene to the page canvas: the top
- * melts into the header background in dark mode, the bottom fades into
- * whatever canvas is active (near-invisible in light mode, a soft
- * light-to-dark dusk in dark mode).
+ * ASTRO hero — "orbital dawn" rendered as living signal. A deep-space base
+ * ramp sits under a GradientASCII light field (React Bits, horizon shape):
+ * a glowing terminator arch with an icy sky above it, drawn entirely from
+ * monospace glyphs that flicker, drift, and scramble under the cursor —
+ * telemetry decoded in real time. The canvas paints only light (dark areas
+ * stay transparent), so it composites over the base; a soft central scrim
+ * keeps the white headline readable over the brightest sky. The scene is
+ * theme-independent like before, and two blend strips weld it to the page:
+ * the top melts into the header canvas in dark mode, the bottom fades into
+ * whatever background is active.
  *
- * Content is centered and staggered on entry. The frosted glass pill
- * carries three real numbers from the committed full-sweep results
- * (results/summary.json: 81 channels, 162 runs, pooled event recall) —
- * real data, not decoration; tooltips carry the exact pooled counts. The
- * starfield uses a module-level seeded PRNG so server and client render
- * the identical star list (no hydration mismatch) and is masked to the
- * dark upper half. Every decorative layer is aria-hidden and
+ * The ASCII field listens for pointer/click events on window, so it stays
+ * pointer-inert here — hovering the hero still scrambles glyphs without
+ * ever blocking the CTAs. Content is centered and staggered on entry. The
+ * frosted glass pill carries three real numbers from the committed
+ * full-sweep results (results/summary.json: 81 channels, 162 runs, pooled
+ * event recall) — real data, not decoration; tooltips carry the exact
+ * pooled counts. The starfield uses a module-level seeded PRNG so server
+ * and client render the identical star list (no hydration mismatch) and is
+ * masked to the dark upper half. Every decorative layer is aria-hidden and
  * pointer-inert.
  */
 
@@ -44,15 +50,22 @@ function seededStars(count: number, seed: number) {
 
 const STARS = seededStars(84, 20261202);
 
-/* The reference gradient: top vignette for depth, a horizon glow around
-   the midband, a bright atmosphere at the base, and the vertical ramp
-   navy -> royal blue -> sky -> near-white. */
-const SCENE_GRADIENT = [
+/* Deep-space base the ASCII field renders over. The canvas only paints
+   light — dark areas stay transparent — so this ramp provides the night
+   side of the planet and the dark sky band at the top. */
+const SCENE_BASE = [
   "radial-gradient(120% 90% at 50% 0%, rgba(3, 7, 20, 0.55) 0%, rgba(3, 7, 20, 0) 55%)",
-  "radial-gradient(72% 44% at 50% 56%, rgba(147, 197, 253, 0.38) 0%, rgba(147, 197, 253, 0) 62%)",
-  "radial-gradient(90% 44% at 50% 100%, rgba(247, 250, 255, 0.92) 0%, rgba(247, 250, 255, 0) 58%)",
-  "linear-gradient(180deg, #050a18 0%, #0a1633 16%, #0f2a61 34%, #1c4cc9 48%, #2e67e5 60%, #5588ee 70%, #8fb8f5 78%, #c8dffc 86%, #edf4fe 93%, #f7faff 100%)",
+  "linear-gradient(180deg, #030711 0%, #071022 34%, #0a1633 64%, #10214f 100%)",
 ].join(", ");
+
+/* Soft central scrim so the white headline keeps its contrast over the
+   brightest part of the ASCII sky (the glow concentrates top-center). */
+const SCENE_SCRIM =
+  "radial-gradient(88% 64% at 50% 42%, rgba(2, 6, 20, 0.5) 0%, rgba(2, 6, 20, 0.16) 52%, rgba(2, 6, 20, 0) 78%)";
+
+/* The ASCII atlas font — the site's declared mono for telemetry contexts. */
+const ASCII_FONT =
+  '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 /* Real numbers, pooled from the committed full-sweep results
    (results/summary.json — 81 baseline runs + 81 headline-seed LSTM runs;
@@ -84,8 +97,31 @@ export function Hero() {
       aria-label="ASTRO — spacecraft anomaly detection"
       className="relative overflow-hidden"
     >
-      {/* The scene: reference gradient + glow layers. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: SCENE_GRADIENT }} />
+      {/* The scene: deep-space base + GradientASCII horizon field + scrim.
+          All decorative layers stay aria-hidden and pointer-inert; the
+          ASCII canvas reacts to the cursor via window-level listeners. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0" style={{ background: SCENE_BASE }} />
+        <div className="absolute inset-0">
+          <GradientASCII
+            shape="horizon"
+            cellSize={18}
+            density={0.8}
+            glyphOpacity={0.85}
+            gradientOpacity={0.9}
+            glow={0.3}
+            flicker={0.28}
+            softness={0.62}
+            flow={0.55}
+            speed={0.9}
+            grain={0.07}
+            variation={3}
+            clickEffect="wave"
+            fontFamily={ASCII_FONT}
+          />
+        </div>
+        <div className="absolute inset-0" style={{ background: SCENE_SCRIM }} />
+      </div>
 
       {/* Dark-mode weld: melt the navy top into the warm header canvas. */}
       <div
@@ -127,7 +163,7 @@ export function Hero() {
         aria-hidden
         animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute left-[5%] top-[34%] hidden items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75 backdrop-blur-md lg:flex"
+        className="pointer-events-none absolute left-[5%] top-[34%] hidden items-center gap-2 rounded-full border border-white/25 bg-[#0b1e4b]/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md lg:flex"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
         LSTM &middot; seq_len 128
@@ -136,7 +172,7 @@ export function Hero() {
         aria-hidden
         animate={reduceMotion ? undefined : { y: [0, 7, 0] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-        className="pointer-events-none absolute right-[5%] top-[46%] hidden items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/75 backdrop-blur-md lg:flex"
+        className="pointer-events-none absolute right-[5%] top-[46%] hidden items-center gap-2 rounded-full border border-white/25 bg-[#0b1e4b]/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md lg:flex"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
         P-2 &middot; anomaly flagged
@@ -149,7 +185,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 py-1 pl-1.5 pr-4 text-xs text-sky-100 backdrop-blur-md outline-none transition-colors hover:border-white/35 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/70"
+          className="flex items-center gap-2.5 rounded-full border border-white/25 bg-[#0b1e4b]/40 py-1 pl-1.5 pr-4 text-xs text-sky-100 backdrop-blur-md outline-none transition-colors hover:border-white/40 hover:bg-[#0b1e4b]/55 focus-visible:ring-2 focus-visible:ring-white/70"
         >
           <span className="rounded-full bg-[#0b1e4b] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-100">
             New
@@ -197,7 +233,7 @@ export function Hero() {
           <Button
             asChild
             variant="outline"
-            className="h-11 rounded-full border-white/30 bg-white/10 px-6 text-sm font-medium text-white shadow-none backdrop-blur-md hover:border-white/50 hover:bg-white/20 hover:text-white dark:bg-white/10 dark:hover:bg-white/20"
+            className="h-11 rounded-full border-white/30 bg-[#0b1e4b]/35 px-6 text-sm font-medium text-white shadow-none backdrop-blur-md hover:border-white/50 hover:bg-[#0b1e4b]/55 hover:text-white dark:bg-[#0b1e4b]/35 dark:hover:bg-[#0b1e4b]/55"
           >
             <a href="#method">Read the method</a>
           </Button>
