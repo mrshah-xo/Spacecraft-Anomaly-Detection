@@ -122,6 +122,20 @@ interface LstmArtifact {
   }
 }
 
+/** Baseline artifact written by src/run_all.py for every channel. */
+interface BaselineArtifact {
+  chan_id: string
+  spacecraft: string
+  model: string
+  threshold: number
+  metrics: RunMetrics
+  sequences: {
+    true: Array<[number, number]>
+    pred: Array<[number, number]>
+    unpruned: Array<[number, number]>
+  }
+}
+
 async function main() {
   const csv = await fs.readFile(path.join(DATA_ROOT, 'labeled_anomalies.csv'), 'utf8')
   const rows = parseLabeledAnomalies(csv)
@@ -138,6 +152,26 @@ async function main() {
   const channels: BundleChannel[] = []
   const runs: BundleRun[] = []
   const now = new Date().toISOString()
+
+  // ---- baseline artifacts: real runs produced by src/run_all.py; a missing
+  // artifact (no sweep in this checkout) falls back to the TS recomputation
+  const baselineArtifacts = new Map<string, BaselineArtifact>()
+  try {
+    const baselineFiles = (await fs.readdir(RESULTS_RUNS_DIR)).filter((f) =>
+      f.endsWith('.baseline.json'),
+    )
+    for (const file of baselineFiles) {
+      const artifact = JSON.parse(
+        await fs.readFile(path.join(RESULTS_RUNS_DIR, file), 'utf8'),
+      ) as BaselineArtifact
+      baselineArtifacts.set(artifact.chan_id, artifact)
+    }
+    if (baselineArtifacts.size) {
+      console.log(`python baseline artifacts found: ${baselineArtifacts.size}`)
+    }
+  } catch {
+    console.warn(`No baseline artifacts at ${RESULTS_RUNS_DIR} — baselines will be recomputed in TS.`)
+  }
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]
@@ -180,9 +214,24 @@ async function main() {
       kind: row.kinds[k] ?? 'contextual',
     }))
 
-    // ---- baseline run: same math as the live seed path (src/lib/seed.ts) ----
+    // ---- baseline run: prefer the REAL python pipeline artifact written by
+    // src/run_all.py (results/runs/<chan>.baseline.json) so the dashboard
+    // pools exactly the numbers the README reports; the TS recomputation
+    // below is only the fallback for checkouts without a sweep. The z series
+    // for the interactive chart is always computed here (identical z math,
+    // and the python artifact does not carry the series).
     const { train, test, commandActivity } = await loadChannelValues(row.chanId)
-    const baseline = await runBaselineForChannel(row.chanId, trueSeqs)
+    const tsBaseline = await runBaselineForChannel(row.chanId, trueSeqs)
+    const pyBaseline = baselineArtifacts.get(row.chanId)
+    const baseline = pyBaseline
+      ? {
+          sequences: pyBaseline.sequences.pred.map((p) => [p[0], p[1]] as [number, number]),
+          zSeries: tsBaseline.zSeries,
+          threshold: pyBaseline.threshold,
+          metrics: pyBaseline.metrics,
+        }
+      : tsBaseline
+    const baselineSource = pyBaseline ? 'pipeline' : 'recomputed'
     const baselineAlerts = explainRun({
       channelId: row.chanId,
       spacecraft: row.spacecraft,
@@ -208,7 +257,7 @@ async function main() {
       status: 'done',
       stage: 'Complete',
       progress: 1,
-      config: { zScore: 3 },
+      config: { zScore: 3, source: baselineSource },
       threshold: baseline.threshold,
       metrics: baseline.metrics,
       sequences: {
@@ -361,7 +410,7 @@ async function main() {
   }
   const runsPayload = {
     generatedAt: now,
-    note: 'baseline runs recomputed with src/lib/anomaly math; LSTM runs are artifacts from results/runs (real training runs by src/run_channel.py)',
+    note: 'baseline and LSTM runs are real artifacts from results/runs (python pipeline, src/run_all.py); TS recomputation only fills in the interactive z-series and any missing baseline',
     runs,
   }
   await fs.writeFile(path.join(BUNDLE_DIR, 'channels.json'), JSON.stringify(channelsPayload))
