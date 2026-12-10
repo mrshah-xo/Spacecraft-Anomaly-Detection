@@ -59,6 +59,15 @@
    * data; the chrome stays neutral.
    */
   --radius: 6px;
+  /*
+   * ASTRO type system, self-hosted (see src/app/layout.tsx). The families
+   * ship via @fontsource-variable packages instead of next/font/google,
+   * which broke Vercel's Turbopack build (font import-map resolution
+   * failure under a restored build cache).
+   */
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-space-grotesk: "Space Grotesk Variable", var(--font-inter);
+  --font-jetbrains-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   --background: #f5f9ff;
   --foreground: #111827;
   --card: #ffffff;
@@ -170,9 +179,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* next/font defines --font-inter on <body>, so the body sets the
-       family itself (html-level preflight can't see the variable). */
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    /* --font-inter is defined on :root above (self-hosted families), so
+       the body sets the family directly. */
+    font-family: var(--font-inter);
   }
   ::selection {
     background: rgba(74, 144, 226, 0.24);

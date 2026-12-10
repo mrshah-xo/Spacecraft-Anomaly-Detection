@@ -1,36 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import "./globals.css";
-import { Providers } from "@/components/providers";
-
-/*
- * ASTRO type system (DESIGN.md section 4, docs/brand/design-package.md):
+/* ASTRO type system (DESIGN.md section 4, docs/brand/design-package.md):
  * two families, non-overlapping roles, plus the code substitution.
  *  - Space Grotesk 600/700 : headings, tracking -0.02em
  *  - Inter 400/500/600     : body and interface, line-height 1.6
  *  - JetBrains Mono 400/500: telemetry, indexes, figures (the declared
  *    substitute for code/data contexts)
+ *
+ * All three ship self-hosted via @fontsource-variable packages (woff2 +
+ * font-display: swap, weight axes 300-700 / 100-900 / 100-800). They
+ * replaced next/font/google after Vercel's Turbopack build failed to
+ * resolve its generated font modules under a restored build cache
+ * ("Can't resolve '@vercel/turbopack-next/internal/font/google/font'").
+ * The CSS variables --font-inter / --font-space-grotesk /
+ * --font-jetbrains-mono are defined in :root in globals.css.
  */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "./globals.css";
+import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
   title: "ASTRO — Spacecraft Anomaly Detection",
@@ -66,9 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground`}
-      >
+      <body className="antialiased bg-background text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>
