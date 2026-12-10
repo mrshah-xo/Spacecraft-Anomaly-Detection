@@ -158,27 +158,7 @@ export function Hero() {
         ))}
       </div>
 
-      {/* Floating telemetry chips — dataset vocabulary, purely decorative. */}
-      <motion.div
-        aria-hidden
-        animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute left-[5%] top-[34%] hidden items-center gap-2 rounded-full border border-white/25 bg-[#0b1e4b]/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md lg:flex"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
-        LSTM &middot; seq_len 128
-      </motion.div>
-      <motion.div
-        aria-hidden
-        animate={reduceMotion ? undefined : { y: [0, 7, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-        className="pointer-events-none absolute right-[5%] top-[46%] hidden items-center gap-2 rounded-full border border-white/25 bg-[#0b1e4b]/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md lg:flex"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-        P-2 &middot; anomaly flagged
-      </motion.div>
-
-      {/* Content: badge, headline, subhead, actions, frosted stat pill. */}
+      {/* Content: badge, headline, actions, frosted stat pill. */}
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-4 pb-24 pt-20 text-center sm:px-6 sm:pt-24 lg:min-h-[92svh] lg:justify-center lg:pb-32">
         <motion.a
           href="#results"
@@ -203,23 +183,11 @@ export function Hero() {
           <span className="block italic">found in the noise</span>
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut", delay: 0.16 }}
-          className="mt-6 max-w-xl text-balance text-sm leading-relaxed text-sky-100/85 md:text-base"
-        >
-          ASTRO learns what normal telemetry looks like for every SMAP and
-          MSL channel with per-channel LSTMs, then flags the exact moments
-          reality stops matching &mdash; every detection scored against
-          expert labels.
-        </motion.p>
-
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut", delay: 0.24 }}
-          className="mt-9 flex flex-wrap items-center justify-center gap-4"
+          className="mt-10 flex flex-wrap items-center justify-center gap-4"
         >
           <Button
             asChild
