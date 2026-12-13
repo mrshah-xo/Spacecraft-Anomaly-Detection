@@ -27,6 +27,14 @@ import { cn } from "@/lib/utils";
 import { useMissionStore } from "@/lib/store";
 import { useChannels, useStatus } from "@/hooks/use-mission-data";
 
+function Kbd({ children }: { children: string }) {
+  return (
+    <kbd className="rounded border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+      {children}
+    </kbd>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <span className="flex items-baseline gap-1.5">
@@ -40,9 +48,15 @@ function StatusStrip({ onToggleList }: { onToggleList: () => void }) {
   const { data: status, isLoading } = useStatus();
   // Total telemetry rows across the fleet (train + test), from the shared
   // channels cache — the real "how much data are we watching" number.
-  const { data: channels } = useChannels();
+  const { data: channels, dataUpdatedAt } = useChannels();
   const telemetrySteps =
     channels?.reduce((acc, ch) => acc + ch.trainSteps + ch.testSteps, 0) ?? null;
+  // DSN-Now-style last-updated clock — the feed refreshes every few seconds,
+  // so this quietly proves the console is live.
+  const updatedLabel =
+    dataUpdatedAt > 0
+      ? `updated ${new Date(dataUpdatedAt).toISOString().slice(11, 19)} UTC`
+      : null;
 
   return (
     <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-muted/20 px-3 py-2 sm:px-4">
@@ -57,7 +71,12 @@ function StatusStrip({ onToggleList }: { onToggleList: () => void }) {
         Channels
       </Button>
 
-      <p className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground md:block">
+      <p className="hidden items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground md:flex">
+        {/* live dot — meaningful: the channels feed really is refetching */}
+        <span
+          aria-hidden
+          className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse"
+        />
         Mission console
       </p>
 
@@ -93,7 +112,15 @@ function StatusStrip({ onToggleList }: { onToggleList: () => void }) {
         </span>
       )}
 
-      <span className="ml-auto flex items-center gap-2">
+      <span className="ml-auto flex items-center gap-3">
+        {updatedLabel && (
+          <span
+            className="hidden font-mono text-[10px] tabular-nums text-muted-foreground lg:block"
+            aria-label={`Channel data last updated ${updatedLabel}`}
+          >
+            {updatedLabel}
+          </span>
+        )}
         <Badge
           variant="outline"
           className="gap-1.5 border-border bg-background px-2 py-0 font-mono text-[10px] text-muted-foreground"
@@ -101,11 +128,38 @@ function StatusStrip({ onToggleList }: { onToggleList: () => void }) {
           <Database className="h-3 w-3" aria-hidden />
           real SMAP / MSL
         </Badge>
-        <kbd className="hidden rounded border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground lg:block">
-          Esc exit
-        </kbd>
+        <Kbd>Esc</Kbd>
       </span>
     </div>
+  );
+}
+
+/**
+ * Console footer — the IDE-style status bar that anchors the app frame:
+ * keycap shortcuts on the left, data provenance on the right. Replaces the
+ * "unfinished" empty edge below the panes.
+ */
+function ConsoleFooter() {
+  return (
+    <footer className="flex h-9 shrink-0 items-center gap-x-4 border-t border-border bg-muted/20 px-3 sm:px-4">
+      <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+        <Kbd>Esc</Kbd>
+        exit console
+      </span>
+      <span className="hidden shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:flex">
+        <Kbd>/</Kbd>
+        search channels
+      </span>
+      <span
+        aria-hidden
+        className="ml-auto hidden truncate font-mono text-[10px] tracking-wide text-muted-foreground md:block"
+      >
+        NASA SMAP · MSL telemetry — Telemanom expert labels
+      </span>
+      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground md:ml-4">
+        ASTRO console
+      </span>
+    </footer>
   );
 }
 
@@ -128,10 +182,33 @@ export function ConsoleWorkspace() {
 
   // Move focus into the workspace on mount so keyboard users land inside the
   // app frame, and Esc is a first-class exit (OpenMCT/Grafana convention).
+  // "/" focuses the channel search, like every file/save dialog.
   useEffect(() => {
     workspaceRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") toggleConsole();
+      if (e.key === "Escape") {
+        toggleConsole();
+        return;
+      }
+      if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        const t = e.target as HTMLElement | null;
+        if (
+          t &&
+          (t.tagName === "INPUT" ||
+            t.tagName === "TEXTAREA" ||
+            t.tagName === "SELECT" ||
+            t.isContentEditable)
+        ) {
+          return; // already typing somewhere
+        }
+        e.preventDefault();
+        document.getElementById("channel-search")?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -156,7 +233,7 @@ export function ConsoleWorkspace() {
         <aside
           aria-label="Channel list"
           className={cn(
-            "min-h-0 shrink-0 flex-col xl:flex xl:w-[280px] xl:border-r xl:border-border",
+            "relative min-h-0 shrink-0 flex-col xl:flex xl:w-[280px] xl:border-r xl:border-border",
             listOpen ? "flex" : "hidden",
           )}
         >
@@ -181,10 +258,10 @@ export function ConsoleWorkspace() {
         <div
           role="region"
           aria-label="Channel analysis"
-          className="scroll-slim min-h-0 flex-1 overflow-y-auto p-3 sm:p-4"
+          className="scroll-slim relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4"
         >
           <div className="mx-auto max-w-4xl space-y-4">
-            <ChannelDetail />
+            <ChannelDetail stickyHeader />
             {/* Inspector moves into the flow below xl; same component, cached
                 queries — zero extra requests. */}
             <div className="xl:hidden" aria-label="Channel inspector">
@@ -196,11 +273,13 @@ export function ConsoleWorkspace() {
         {/* Right — inspector (xl only). */}
         <aside
           aria-label="Channel inspector"
-          className="scroll-slim hidden min-h-0 w-[340px] shrink-0 overflow-y-auto border-l border-border p-3 xl:block"
+          className="scroll-slim relative hidden min-h-0 w-[340px] shrink-0 overflow-y-auto border-l border-border p-3 xl:block"
         >
           <ConsoleInspector />
         </aside>
       </div>
+
+      <ConsoleFooter />
     </motion.div>
   );
 }

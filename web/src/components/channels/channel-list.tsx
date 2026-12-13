@@ -132,6 +132,8 @@ export function ChannelList({
             placeholder="Search channel, e.g. P-1"
             aria-label="Search channels by id"
             className="h-10 pl-9"
+            // The console's "/" shortcut jumps here by id (one list per view).
+            id={console_ ? "channel-search" : undefined}
           />
         </div>
         <div className="grid grid-cols-2 gap-2">

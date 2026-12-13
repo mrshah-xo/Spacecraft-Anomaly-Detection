@@ -19,6 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FleetPulse } from "@/components/console/fleet-pulse";
 import { cn } from "@/lib/utils";
 import { useMissionStore } from "@/lib/store";
 import { isRunActive, useChannel, useChannels } from "@/hooks/use-mission-data";
@@ -252,6 +253,10 @@ export function ConsoleInspector() {
           )}
         </CardContent>
       </Card>
+
+      {/* Fleet pulse — whole-mission aggregates and a quick-jump list, the
+          DSN-Now-style "network at a glance" under the per-channel tools. */}
+      <FleetPulse />
     </div>
   );
 }

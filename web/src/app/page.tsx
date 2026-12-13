@@ -60,8 +60,12 @@ export default function Home() {
 
   if (consoleOpen) {
     // App frame: lock the viewport so the three panes scroll independently.
+    // `relative` pins every absolutely-positioned descendant (sr-only labels,
+    // etc.) to this frame so its overflow-hidden actually clips them — without
+    // it, sr-only spans resolve against the root and stretch the document into
+    // a scrollable black void below the console (bug seen in production).
     return (
-      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <div className="relative flex h-dvh flex-col overflow-hidden bg-background text-foreground">
         <SiteHeader />
         <ConsoleWorkspace />
       </div>

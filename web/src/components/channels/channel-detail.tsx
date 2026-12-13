@@ -23,6 +23,7 @@ import { ErrorChart } from "@/components/charts/error-chart";
 import { AlertReview } from "@/components/channels/alert-review";
 import { MetricsCards } from "@/components/channels/metrics-cards";
 import { RunPanel } from "@/components/channels/run-panel";
+import { cn } from "@/lib/utils";
 import { useMissionStore, type DetectionView } from "@/lib/store";
 import { isRunActive, useChannel, useChannels, useRun, useRunSeries } from "@/hooks/use-mission-data";
 import type { RunDetail } from "@/lib/types";
@@ -76,7 +77,12 @@ function RunErrorAlert({ run }: { run: RunDetail }) {
   );
 }
 
-export function ChannelDetail() {
+export function ChannelDetail({
+  /** Console-only: pin the channel header card to the top of its scroll pane. */
+  stickyHeader = false,
+}: {
+  stickyHeader?: boolean;
+} = {}) {
   const selectedId = useMissionStore((s) => s.selectedChannelId);
   const detectionView = useMissionStore((s) => s.detectionView);
   const setDetectionView = useMissionStore((s) => s.setDetectionView);
@@ -316,8 +322,16 @@ export function ChannelDetail() {
 
   return (
     <div className="space-y-4">
-      {/* Channel header */}
-      <Card>
+      {/* Channel header — in the console it sticks under the pane edge so the
+          channel identity (id, spacecraft, anomaly badges) stays visible while
+          the operator scrolls long telemetry and detection charts. The
+          narrative page keeps it in flow (the site header already sticks). */}
+      <Card
+        className={cn(
+          stickyHeader &&
+            "sticky top-0 z-20 bg-card/85 shadow-sm backdrop-blur-md",
+        )}
+      >
         <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4">
           <span className="flex items-center gap-2">
             <Satellite className="h-4 w-4 text-muted-foreground" aria-hidden />
