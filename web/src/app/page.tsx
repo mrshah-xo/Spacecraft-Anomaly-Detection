@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BackToTop } from "@/components/layout/back-to-top";
@@ -12,6 +13,8 @@ import { ChannelExplorer } from "@/components/sections/channel-explorer";
 import { NewcomerGuide } from "@/components/sections/newcomer-guide";
 import { PartDivider } from "@/components/sections/section-heading";
 import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
+import { ConsoleWorkspace } from "@/components/console/console-workspace";
+import { useMissionStore } from "@/lib/store";
 
 /*
  * ASTRO page map (DESIGN.md section 5): the page is organized into five
@@ -30,10 +33,41 @@ import { SpacecraftExplorer } from "@/components/3d/spacecraft-explorer";
  *   05  #alerts     alerts
  *   PART IV  — TOOLS
  *   06  #explorer   explorer (3D)
- *   PART V   — HANDBOOK
+ *   PART V  — HANDBOOK
  *   07  #guide      newcomer guide
+ *
+ * `#console` swaps all of the above for the dedicated mission console —
+ * the operator workspace (status strip, channels, analysis, inspector).
+ * The URL hash is the source of truth: it is deep-linkable and the browser
+ * Back button exits the console like navigating back from an app view.
  */
 export default function Home() {
+  const consoleOpen = useMissionStore((s) => s.consoleOpen);
+
+  // Keep the store in step with the URL hash: covers deep links (/ #console),
+  // reloads inside the console, and the Back button after exiting.
+  useEffect(() => {
+    const syncFromHash = () => {
+      const open = window.location.hash === "#console";
+      if (useMissionStore.getState().consoleOpen !== open) {
+        useMissionStore.setState({ consoleOpen: open });
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
+  if (consoleOpen) {
+    // App frame: lock the viewport so the three panes scroll independently.
+    return (
+      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+        <SiteHeader />
+        <ConsoleWorkspace />
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex min-h-screen flex-col">
       <SiteHeader />

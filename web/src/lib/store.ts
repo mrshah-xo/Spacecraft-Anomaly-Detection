@@ -18,6 +18,12 @@ interface MissionStore {
    * localStorage so the review board survives reloads.
    */
   reviewStatus: Record<string, AlertReviewState>;
+  /**
+   * Whether the full-screen mission console workspace replaces the narrative
+   * page. `#console` in the URL is the source of truth (deep-linkable); the
+   * hashchange listener in page.tsx keeps this flag in sync.
+   */
+  consoleOpen: boolean;
 
   selectChannel: (channelId: string | null) => void;
   selectRun: (channelId: string, runId: string) => void;
@@ -26,6 +32,8 @@ interface MissionStore {
   setDetectionView: (view: DetectionView) => void;
   setReviewStatus: (runId: string, alertIndex: number, state: AlertReviewState) => void;
   clearReviewStatus: (runId: string, alertIndex: number) => void;
+  /** Flip console mode and keep the URL hash in step (Back button exits). */
+  toggleConsole: () => void;
 }
 
 export const useMissionStore = create<MissionStore>()(
@@ -35,6 +43,7 @@ export const useMissionStore = create<MissionStore>()(
       selectedRunByChannel: {},
       detectionView: "lstm",
       reviewStatus: {},
+      consoleOpen: false,
 
       selectChannel: (channelId) => set({ selectedChannelId: channelId }),
       selectRun: (channelId, runId) =>
@@ -63,6 +72,26 @@ export const useMissionStore = create<MissionStore>()(
           delete next[`${runId}:${alertIndex}`];
           return { reviewStatus: next };
         }),
+      toggleConsole: () => {
+        const next = !useMissionStore.getState().consoleOpen;
+        set({ consoleOpen: next });
+        try {
+          // URL hash is the shareable source of truth. Setting the hash fires
+          // the page-level hashchange listener (which re-syncs the store);
+          // clearing it leaves the bare path so Back returns to the console.
+          if (next && typeof window !== "undefined") {
+            window.location.hash = "console";
+          } else if (typeof window !== "undefined") {
+            window.history.pushState(
+              null,
+              "",
+              window.location.pathname + window.location.search,
+            );
+          }
+        } catch {
+          // history/hash APIs can throw in exotic embeds; mode still flips
+        }
+      },
     }),
     {
       name: "mission-review-status",

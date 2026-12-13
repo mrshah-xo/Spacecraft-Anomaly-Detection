@@ -76,11 +76,17 @@ function StatusDots({ channel }: { channel: ChannelListItem }) {
   );
 }
 
-export function ChannelList() {
+export function ChannelList({
+  variant = "section",
+}: {
+  /** "section" fits the narrative page; "console" fills the console pane. */
+  variant?: "section" | "console";
+}) {
   const channelsQuery = useChannels();
   const [search, setSearch] = useState("");
   const [spacecraft, setSpacecraft] = useState<SpacecraftFilter>("all");
   const [anomalyType, setAnomalyType] = useState<AnomalyFilter>("all");
+  const console_ = variant === "console";
 
   const channels = channelsQuery.data;
   const filtered = useMemo(() => {
@@ -99,11 +105,16 @@ export function ChannelList() {
   }, [channels, search, spacecraft, anomalyType]);
 
   return (
-    <Card className="flex h-fit flex-col">
+    <Card
+      className={cn(
+        "flex h-fit flex-col",
+        console_ && "h-full border-none bg-transparent shadow-none",
+      )}
+    >
       <CardHeader className="gap-3 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Radar className="h-4 w-4 text-muted-foreground" aria-hidden />
-          Channel Explorer
+          Channels
           {channels && (
             <span className="ml-auto font-mono text-xs font-normal tabular-nums text-muted-foreground">
               {filtered.length}/{channels.length}
@@ -147,7 +158,7 @@ export function ChannelList() {
           </Select>
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className={cn("pt-0", console_ && "flex min-h-0 flex-1 flex-col")}>
         {channelsQuery.isLoading ? (
           <div className="space-y-2" aria-hidden>
             {Array.from({ length: 8 }).map((_, i) => (
@@ -173,20 +184,33 @@ export function ChannelList() {
             <p className="text-sm text-muted-foreground">No channels match the filters.</p>
           </div>
         ) : (
-          <ChannelRows channels={filtered} />
+          <ChannelRows
+            channels={filtered}
+            scrollClassName={console_ ? "max-h-none min-h-0 flex-1" : undefined}
+          />
         )}
       </CardContent>
     </Card>
   );
 }
 
-function ChannelRows({ channels }: { channels: ChannelListItem[] }) {
+function ChannelRows({
+  channels,
+  scrollClassName,
+}: {
+  channels: ChannelListItem[];
+  /** Overrides the default 520px cap (console pane fills its column). */
+  scrollClassName?: string;
+}) {
   const selectedId = useMissionStore((s) => s.selectedChannelId);
   const selectChannel = useMissionStore((s) => s.selectChannel);
 
   return (
     <div
-      className="scroll-slim max-h-[520px] space-y-1 overflow-y-auto pr-1"
+      className={cn(
+        "scroll-slim max-h-[520px] space-y-1 overflow-y-auto pr-1",
+        scrollClassName,
+      )}
       role="listbox"
       aria-label="Telemetry channels"
     >

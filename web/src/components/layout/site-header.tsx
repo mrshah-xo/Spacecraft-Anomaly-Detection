@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Menu, Sun, Moon } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, Menu, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useStatus } from "@/hooks/use-mission-data";
+import { useMissionStore } from "@/lib/store";
 
 /*
  * ASTRO header (DESIGN.md section 6): a 64px flat navbar on a hairline —
@@ -21,6 +22,10 @@ import { useStatus } from "@/hooks/use-mission-data";
  * seven in-page links, one primary button. No glass, no glow; the pipeline
  * pill is real pipeline state and stays. Below lg the nav collapses into a
  * Sheet behind a hamburger (phones otherwise have no way to reach sections).
+ *
+ * Console mode swaps the narrative anchors for an app frame: section links
+ * hide, the primary CTA becomes the exit, and the mobile Sheet lists the
+ * console actions instead of page sections.
  */
 
 const NAV_ITEMS = [
@@ -94,29 +99,56 @@ function MobileNav({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const consoleOpen = useMissionStore((s) => s.consoleOpen);
+  const toggleConsole = useMissionStore((s) => s.toggleConsole);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle className="text-base">Navigation</SheetTitle>
-          <SheetDescription>Jump to a section</SheetDescription>
+          <SheetDescription>
+            {consoleOpen ? "Console actions" : "Jump to a section"}
+          </SheetDescription>
         </SheetHeader>
         <nav aria-label="Site sections" className="flex flex-col gap-1 p-4 pt-0">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => onOpenChange(false)}
-              className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          {consoleOpen ? (
+            <Button
+              variant="outline"
+              className="justify-start"
+              onClick={() => {
+                toggleConsole();
+                onOpenChange(false);
+              }}
             >
-              {item.label}
-            </Link>
-          ))}
-          <Button asChild className="mt-3">
-            <a href="#alerts" onClick={() => onOpenChange(false)}>
-              Live alerts
-            </a>
-          </Button>
+              <ArrowLeft aria-hidden />
+              Exit console
+            </Button>
+          ) : (
+            <>
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => onOpenChange(false)}
+                  className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Button
+                variant="outline"
+                className="mt-3 justify-start"
+                onClick={() => {
+                  toggleConsole();
+                  onOpenChange(false);
+                }}
+              >
+                <LayoutDashboard aria-hidden />
+                Open console
+              </Button>
+            </>
+          )}
         </nav>
       </SheetContent>
     </Sheet>
@@ -125,6 +157,8 @@ function MobileNav({
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const consoleOpen = useMissionStore((s) => s.consoleOpen);
+  const toggleConsole = useMissionStore((s) => s.toggleConsole);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
@@ -140,7 +174,7 @@ export function SiteHeader() {
         <Link
           href="#overview"
           className="flex min-w-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="ASTRO — back to overview"
+          aria-label={consoleOpen ? "ASTRO — exit console to overview" : "ASTRO — back to overview"}
         >
           {/* Brand wordmark: black artwork on the light canvas, white
               artwork on Deep Space. Pure logo swap — same box both themes. */}
@@ -165,17 +199,19 @@ export function SiteHeader() {
           <span className="sr-only">ASTRO</span>
         </Link>
 
-        <nav aria-label="Sections" className="ml-4 hidden items-center gap-1 lg:flex">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {!consoleOpen && (
+          <nav aria-label="Sections" className="ml-4 hidden items-center gap-1 lg:flex">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-md px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           <p className="hidden font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground xl:block">
@@ -183,9 +219,22 @@ export function SiteHeader() {
           </p>
           <PipelinePill />
           <ThemeToggle />
-          <Button asChild>
-            <a href="#alerts">Live alerts</a>
-          </Button>
+          {consoleOpen ? (
+            <Button variant="outline" onClick={toggleConsole}>
+              <ArrowLeft aria-hidden />
+              Exit console
+            </Button>
+          ) : (
+            <>
+              <Button onClick={toggleConsole} title="Dedicated analysis workspace (adds #console to the URL)">
+                <LayoutDashboard aria-hidden />
+                Console
+              </Button>
+              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+                <a href="#alerts">Live alerts</a>
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
