@@ -88,6 +88,18 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
       silent: true,
     };
 
+    /* The legend lists "Labeled anomaly" but the red regions are a markArea
+       on the Test series — without this phantom carrier series ECharts
+       warns "Labeled anomaly series not exists" on every render. */
+    const labeledLegendSeries = {
+      name: "Labeled anomaly",
+      type: "line" as const,
+      data: [] as Array<[number, number]>,
+      symbol: "none" as const,
+      itemStyle: { color: t.danger },
+      silent: true,
+    };
+
     const seriesOut: EChartsOption["series"] = [testSeries];
     if (isLstm && series.model === "lstm") {
       seriesOut.push({
@@ -103,6 +115,7 @@ export function DetectionChart({ detail, series }: DetectionChartProps) {
       });
     }
     seriesOut.push(flaggedSeries);
+    seriesOut.push(labeledLegendSeries);
 
     return {
       animation: false,

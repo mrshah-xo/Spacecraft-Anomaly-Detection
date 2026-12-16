@@ -37,7 +37,7 @@ function Delta({ value }: { value: number }) {
         <ArrowDownRight className="h-3 w-3" aria-hidden />
       )}
       {up ? "+" : ""}
-      {points.toFixed(1)} pts vs baseline
+      {points.toFixed(1)} pts
     </span>
   );
 }
@@ -85,7 +85,7 @@ export function MetricsCards({
     if (!baseline) return null;
     const delta = (metrics?.[metric] ?? 0) - baseline[metric];
     return (
-      <span className="flex items-center gap-2">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
           baseline {pct(baseline[metric])}
         </span>

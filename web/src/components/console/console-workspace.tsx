@@ -229,12 +229,15 @@ export function ConsoleWorkspace() {
 
       <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
         {/* Left — channels. Always visible from xl up; a toggleable drawer
-            below so phones still reach the full list without a modal. */}
+            below so phones still reach the full list without a modal. While
+            the drawer is open on mobile it takes over the pane (flex-1) and
+            the center pane steps aside, so the list scrolls inside the frame
+            instead of running under the console footer. */}
         <aside
           aria-label="Channel list"
           className={cn(
-            "relative min-h-0 shrink-0 flex-col xl:flex xl:w-[280px] xl:border-r xl:border-border",
-            listOpen ? "flex" : "hidden",
+            "relative min-h-0 flex-col xl:flex xl:w-[280px] xl:shrink-0 xl:border-r xl:border-border",
+            listOpen ? "flex max-xl:flex-1" : "hidden",
           )}
         >
           <div className="scroll-slim min-h-0 flex-1 overflow-y-auto p-3 sm:p-4 xl:p-3">
@@ -258,7 +261,10 @@ export function ConsoleWorkspace() {
         <div
           role="region"
           aria-label="Channel analysis"
-          className="scroll-slim relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4"
+          className={cn(
+            "scroll-slim relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4",
+            listOpen && "max-xl:hidden",
+          )}
         >
           <div className="mx-auto max-w-4xl space-y-4">
             <ChannelDetail stickyHeader />

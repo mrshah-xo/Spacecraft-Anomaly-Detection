@@ -287,7 +287,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
         </CardHeader>
         <CardContent>
           {channelItem.baseline ? (
-            <div className="grid grid-cols-5 gap-2 text-center">
+            <div className="grid grid-cols-5 gap-1 text-center sm:gap-2">
               {(
                 [
                   ["P", channelItem.baseline.precision, "text-foreground"],
@@ -297,11 +297,16 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                   ["FN", channelItem.baseline.fn, "text-destructive"],
                 ] as Array<[string, number, string]>
               ).map(([label, value, color]) => (
-                <div key={label} className="rounded-lg bg-muted/40 px-2 py-2">
+                <div key={label} className="min-w-0 rounded-lg bg-muted/40 px-1 py-2 sm:px-2">
                   <p className="text-[10px] font-medium uppercase text-muted-foreground">
                     {label}
                   </p>
-                  <p className={cn("mt-1 font-mono text-sm font-semibold tabular-nums", color)}>
+                  <p
+                    className={cn(
+                      "mt-1 font-mono text-xs font-semibold tabular-nums sm:text-sm",
+                      color,
+                    )}
+                  >
                     {label === "P" || label === "R"
                       ? `${(value * 100).toFixed(1)}%`
                       : value}
@@ -359,7 +364,7 @@ export function RunPanel({ channelItem, selectedRun }: RunPanelProps) {
                     >
                       {run.preset}
                     </Badge>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="min-w-0 truncate text-xs text-muted-foreground">
                       {isRunActive(run.status)
                         ? `${run.stage || "Working"} · ${Math.round(run.progress * 100)}%`
                         : run.status === "done"

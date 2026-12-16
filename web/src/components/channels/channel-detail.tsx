@@ -189,8 +189,8 @@ export function ChannelDetail({
         <div className="space-y-3">
           <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
             <BrainCircuit className="h-4 w-4 text-muted-foreground" aria-hidden />
-            {run.stage || "Training"} — {Math.round(run.progress * 100)}%. Charts load
-            automatically when the run completes.
+            {run.stage || "Training"} — {Math.round(run.progress * 100)}%. Charts
+            load when the run completes.
           </p>
           <DetectionSkeleton />
         </div>

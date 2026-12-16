@@ -142,7 +142,7 @@ export function ChannelList({
               <SelectValue placeholder="Spacecraft" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All spacecraft</SelectItem>
+              <SelectItem value="all">All craft</SelectItem>
               <SelectItem value="SMAP">SMAP</SelectItem>
               <SelectItem value="MSL">MSL</SelectItem>
             </SelectContent>
@@ -152,10 +152,10 @@ export function ChannelList({
               <SelectValue placeholder="Anomalies" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All channels</SelectItem>
-              <SelectItem value="point">Point anomalies</SelectItem>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="point">Point</SelectItem>
               <SelectItem value="contextual">Contextual</SelectItem>
-              <SelectItem value="none">No anomalies</SelectItem>
+              <SelectItem value="none">None</SelectItem>
             </SelectContent>
           </Select>
         </div>
